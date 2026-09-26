@@ -26,3 +26,4 @@ models/*.onnx
 !.vscode/extensions.json
 .DS_Store
 *:Zone.Identifier
+src/generated/
