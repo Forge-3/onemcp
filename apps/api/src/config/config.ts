@@ -41,6 +41,17 @@ export const ApiEnvSchema = z
     EMBEDDINGS_MODEL: z.string().default('Xenova/bge-small-en-v1.5'),
     EMBEDDINGS_CACHE_DIR: z.string().default('./models'),
     ALERT_WEBHOOK_URL: z.string().optional(),
+    /** Dashboard agent demo (optional). */
+    ANTHROPIC_API_KEY: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    AGENT_MODEL: z.string().default('claude-opus-5'),
+    /** Gateway URL reachable from the api container (defaults to GATEWAY_PUBLIC_URL). */
+    GATEWAY_INTERNAL_URL: z
+      .url()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
     /** Max sign-up/login attempts per IP (and IP+email) per 5 minutes. */
     AUTH_THROTTLE_MAX: z.coerce.number().int().min(1).default(10),
   })

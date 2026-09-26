@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { AdminController } from './admin/admin.controller.js';
+import { AgentController } from './agent/agent.controller.js';
 import { BillingController } from './billing/billing.controller.js';
 import { LedgerService } from './billing/ledger.service.js';
 import { StripeService } from './billing/stripe.service.js';
@@ -38,6 +39,7 @@ import { WorkersService } from './workers/workers.service.js';
     CatalogController,
     AdminController,
     OAuthController,
+    AgentController,
   ],
   providers: [
     JwtService,

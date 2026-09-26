@@ -10,6 +10,7 @@ const bare = computed(() => route.meta.public === true);
 const nav = [
   { to: '/', label: 'Przegląd', icon: '◎' },
   { to: '/connect', label: 'Podłącz agenta', icon: '⚡' },
+  { to: '/agent', label: 'Agent (demo)', icon: '✦' },
   { to: '/playground', label: 'Playground', icon: '▶' },
   { to: '/catalog', label: 'Katalog źródeł', icon: '☰' },
   { to: '/usage', label: 'Zużycie', icon: '▦' },
