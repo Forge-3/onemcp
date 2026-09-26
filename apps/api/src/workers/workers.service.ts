@@ -7,6 +7,7 @@ import {
 import { appendAudit, getAccountBalance, withSystem, type Db } from '@onemcp/db';
 import {
   billingKeys,
+  CHANNELS,
   CONSUMER_GROUPS,
   LUA_RELEASE,
   Money,
@@ -185,6 +186,16 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
             at: new Date(a.at),
           }),
         );
+      } else if (m.event.type === 'mcp_tool_changed') {
+        await this.onMcpToolChanged(
+          m.event as unknown as {
+            connector: string;
+            capabilityId: string;
+            tool: string;
+            reason: string;
+            manifestHash: string;
+          },
+        );
       } else if (m.event.type === 'key_used') {
         const k = m.event as unknown as { keyId: string; at: string };
         await withSystem(this.db, 'events: api key lastUsedAt', (tx) =>
@@ -192,6 +203,56 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         );
       }
     }
+  }
+
+  /**
+   * OMCP-602: an upstream MCP tool no longer matches its pinned hash → unpublish the connector version
+   * (status `review`) on every gateway and alert the operator. Re-import + approve restores it.
+   */
+  async onMcpToolChanged(e: {
+    connector: string;
+    capabilityId: string;
+    tool: string;
+    reason: string;
+    manifestHash: string;
+  }): Promise<void> {
+    const changed = await withSystem(this.db, 'mcp rug-pull: unpublish connector', async (tx) => {
+      const v = await tx.connectorVersion.findFirst({
+        where: { manifestHash: e.manifestHash, status: 'published' },
+        include: { connector: true },
+      });
+      if (!v) return false;
+      await tx.connectorVersion.update({
+        where: { id: v.id },
+        data: {
+          status: 'review',
+          reviewNotes: `Upstream tool "${e.tool}": ${e.reason} (auto-blocked ${new Date().toISOString()})`,
+        },
+      });
+      if (v.connector.currentVersionId === v.id)
+        await tx.connector.update({
+          where: { id: v.connectorId },
+          data: { currentVersionId: null },
+        });
+      await appendAudit(tx, {
+        orgId: null,
+        actor: 'system',
+        action: 'catalog.version.auto_review',
+        target: `${e.connector}@${v.version}`,
+        payload: { tool: e.tool, reason: e.reason },
+      });
+      return true;
+    });
+    if (!changed) return;
+    await this.redis.publish(
+      CHANNELS.catalogChanged,
+      JSON.stringify({ connector: e.connector, reason: 'mcp_tool_changed' }),
+    );
+    await this.alerts.send(
+      'mcp_tool_changed',
+      `Connector ${e.connector}: tool "${e.tool}" ${e.reason}; unpublished pending review`,
+      { connector: e.connector },
+    );
   }
 
   /** Release reservations whose TTL passed without capture/release (gateway crash, timeout). */

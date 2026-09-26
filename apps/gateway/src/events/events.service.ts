@@ -12,6 +12,13 @@ export class EventsService {
     @Inject(LOGGER) private readonly log: Logger,
   ) {}
 
+  /** Control-plane signals (e.g. `mcp_tool_changed`) consumed by the api worker. */
+  emitRaw(event: Record<string, unknown> & { type: string }): void {
+    this.redis
+      .xadd(STREAMS.events, 'MAXLEN', '~', '1000000', '*', 'event', JSON.stringify(event))
+      .catch((e: unknown) => this.log.error({ err: e, type: event.type }, 'event publish failed'));
+  }
+
   emit(event: UsageEventMessage | AuditEventMessage): void {
     this.redis
       .xadd(STREAMS.events, 'MAXLEN', '~', '1000000', '*', 'event', JSON.stringify(event))

@@ -6,7 +6,9 @@ import { CONFIG, type GatewayConfig } from './config/config.js';
 import { SafeHttpClient } from '@onemcp/connector-sdk';
 import { EventsService } from './events/events.service.js';
 import { CredentialsService } from './execution/credentials.service.js';
-import { ExecutorService, SAFE_HTTP } from './execution/executor.service.js';
+import { ExecutorService } from './execution/executor.service.js';
+import { SAFE_HTTP } from './egress/tokens.js';
+import { McpUpstreamService } from './adapters/mcp-upstream.service.js';
 import { RateLimiterService } from './execution/rate-limiter.service.js';
 import { ResponseCacheService } from './execution/response-cache.service.js';
 import { HealthController } from './health/health.controller.js';
@@ -30,6 +32,7 @@ import { OrgService } from './policy/org.service.js';
     EventsService,
     ExecutorService,
     MetaToolsService,
+    McpUpstreamService,
     {
       provide: SAFE_HTTP,
       inject: [CONFIG],
