@@ -17,7 +17,7 @@ import type { AuthResult } from '../auth/auth.service.js';
 import { BudgetService, type Reservation } from '../billing/budget.service.js';
 import { CatalogService, type RuntimeCapability } from '../catalog/catalog.service.js';
 import { CONFIG, type GatewayConfig } from '../config/config.js';
-import { EgressError, SafeHttpClient } from '../egress/safe-http.js';
+import { EgressError, SafeHttpClient } from '@onemcp/connector-sdk';
 import { EventsService } from '../events/events.service.js';
 import { LOGGER, REDIS } from '../infra/tokens.js';
 import { MetricsService } from '../observability/metrics.js';

@@ -1,0 +1,75 @@
+import { z } from 'zod';
+
+const bool = z
+  .enum(['true', 'false', '1', '0', ''])
+  .optional()
+  .transform((v) => v === 'true' || v === '1');
+
+export const ApiEnvSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    API_HOST: z.string().default('0.0.0.0'),
+    API_PORT: z.coerce.number().int().min(0).max(65535).default(4100),
+    API_PUBLIC_URL: z.url().default('http://localhost:4100'),
+    WEB_PUBLIC_URL: z.url().default('http://localhost:3000'),
+    GATEWAY_PUBLIC_URL: z.url().default('http://localhost:4000'),
+    /** Extra CORS origins (comma-separated). CORS is fail-closed: only WEB_PUBLIC_URL + these. */
+    CORS_ORIGINS: z.string().default(''),
+    DATABASE_URL: z.string().min(1),
+    REDIS_URL: z.string().min(1),
+    AUTH_JWT_SECRET: z.string().min(32, 'AUTH_JWT_SECRET must be ≥ 32 chars'),
+    AUTH_ISSUER: z.string().optional(),
+    API_KEY_PEPPER: z.string().min(16),
+    KMS_PROVIDER: z.string().default('local'),
+    KMS_LOCAL_MASTER_KEY: z.string().optional(),
+    STRIPE_SECRET_KEY: z.string().optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().optional(),
+    /** Demo only: top-ups are credited immediately without Stripe. Refused in production. */
+    BILLING_DEMO_TOPUP: bool,
+    ALLOW_SIGNUP: z
+      .enum(['true', 'false', '1', '0', ''])
+      .optional()
+      .transform((v) => v !== 'false' && v !== '0'),
+    WORKERS_ENABLED: z
+      .enum(['true', 'false', '1', '0', ''])
+      .optional()
+      .transform((v) => v !== 'false' && v !== '0'),
+    EMBEDDINGS_PROVIDER: z.enum(['auto', 'onnx', 'hash']).default('auto'),
+    EMBEDDINGS_MODEL: z.string().default('Xenova/bge-small-en-v1.5'),
+    EMBEDDINGS_CACHE_DIR: z.string().default('./models'),
+    ALERT_WEBHOOK_URL: z.string().optional(),
+    /** Max sign-up/login attempts per IP (and IP+email) per 5 minutes. */
+    AUTH_THROTTLE_MAX: z.coerce.number().int().min(1).default(10),
+  })
+  .superRefine((e, ctx) => {
+    if (e.NODE_ENV === 'production' && e.BILLING_DEMO_TOPUP) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BILLING_DEMO_TOPUP'],
+        message: 'forbidden in production',
+      });
+    }
+    if (e.NODE_ENV === 'production' && e.AUTH_JWT_SECRET === 'change-me') {
+      ctx.addIssue({ code: 'custom', path: ['AUTH_JWT_SECRET'], message: 'set a random secret' });
+    }
+  });
+
+export type ApiConfig = z.infer<typeof ApiEnvSchema>;
+export const CONFIG = Symbol('API_CONFIG');
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
+  const r = ApiEnvSchema.safeParse(env);
+  if (!r.success) {
+    throw new Error(
+      `Invalid api configuration:\n${r.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n')}`,
+    );
+  }
+  return r.data;
+}
+
+export function issuer(c: ApiConfig): string {
+  return c.AUTH_ISSUER ?? c.API_PUBLIC_URL;
+}

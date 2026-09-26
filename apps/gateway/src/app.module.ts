@@ -3,7 +3,7 @@ import { AuthService } from './auth/auth.service.js';
 import { BudgetService } from './billing/budget.service.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { CONFIG, type GatewayConfig } from './config/config.js';
-import { SafeHttpClient } from './egress/safe-http.js';
+import { SafeHttpClient } from '@onemcp/connector-sdk';
 import { EventsService } from './events/events.service.js';
 import { CredentialsService } from './execution/credentials.service.js';
 import { ExecutorService, SAFE_HTTP } from './execution/executor.service.js';

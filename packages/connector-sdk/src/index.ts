@@ -9,3 +9,5 @@ export * from './search/index.js';
 export * from './embeddings/embedder.js';
 export * from './openapi/import.js';
 export * from './har/import.js';
+export * from './egress/safe-http.js';
+export * from './egress/ip.js';

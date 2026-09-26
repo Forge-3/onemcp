@@ -1,8 +1,8 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { isBlockedAddress } from '../src/egress/ip.js';
-import { EgressError, SafeHttpClient } from '../src/egress/safe-http.js';
+import { isBlockedAddress } from '../src/index.js';
+import { EgressError, SafeHttpClient } from '../src/index.js';
 
 let server: Server;
 let port: number;

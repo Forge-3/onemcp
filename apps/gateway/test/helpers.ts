@@ -294,8 +294,7 @@ export async function callTool(
   client: Client,
   name: string,
   args: Record<string, unknown>,
-): Promise<{ isError: boolean; body: any }> {
-  // eslint-disable-line @typescript-eslint/no-explicit-any -- test helper returns arbitrary JSON
+): Promise<{ isError: boolean; body: AnyJson }> {
   const r = (await client.callTool({ name, arguments: args })) as {
     isError?: boolean;
     content: { type: string; text: string }[];
@@ -310,3 +309,6 @@ export function randomSlug(prefix: string): string {
 export function newDb(): Db {
   return createDb({ url: process.env.DATABASE_URL!, max: 4 });
 }
+
+/** Parsed JSON of unknown shape (tests assert on it freely). */
+export type AnyJson = ReturnType<typeof JSON.parse>;
