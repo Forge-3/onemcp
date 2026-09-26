@@ -1,0 +1,54 @@
+import { Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { AdminController } from './admin/admin.controller.js';
+import { BillingController } from './billing/billing.controller.js';
+import { LedgerService } from './billing/ledger.service.js';
+import { StripeService } from './billing/stripe.service.js';
+import { StripeWebhookController } from './billing/webhook.controller.js';
+import { CatalogController } from './catalog/catalog.controller.js';
+import { CatalogAdminService } from './catalog/catalog.service.js';
+import { AuthGuard } from './common/auth.guard.js';
+import { AllExceptionsFilter } from './common/exception.filter.js';
+import { CredentialsController } from './credentials/credentials.controller.js';
+import { HealthController } from './health/health.controller.js';
+import { ApiKeysController } from './identity/api-keys.controller.js';
+import { AuthController } from './identity/auth.controller.js';
+import { JwtService } from './identity/jwt.service.js';
+import { OrgController } from './identity/org.controller.js';
+import { InfraModule } from './infra/infra.module.js';
+import { OAuthController } from './oauth/oauth.controller.js';
+import { PoliciesController } from './policies/policies.controller.js';
+import { UsageController } from './usage/usage.controller.js';
+import { AlertsService } from './workers/alerts.service.js';
+import { InvoicingService } from './workers/invoicing.service.js';
+import { WorkersService } from './workers/workers.service.js';
+
+@Module({
+  imports: [InfraModule],
+  controllers: [
+    HealthController,
+    AuthController,
+    OrgController,
+    ApiKeysController,
+    CredentialsController,
+    PoliciesController,
+    BillingController,
+    StripeWebhookController,
+    UsageController,
+    CatalogController,
+    AdminController,
+    OAuthController,
+  ],
+  providers: [
+    JwtService,
+    LedgerService,
+    StripeService,
+    CatalogAdminService,
+    AlertsService,
+    InvoicingService,
+    WorkersService,
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+  ],
+})
+export class AppModule {}

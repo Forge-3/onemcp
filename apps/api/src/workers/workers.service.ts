@@ -1,0 +1,311 @@
+import {
+  Inject,
+  Injectable,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
+import { appendAudit, getAccountBalance, withSystem, type Db } from '@onemcp/db';
+import {
+  billingKeys,
+  CONSUMER_GROUPS,
+  LUA_RELEASE,
+  Money,
+  STREAMS,
+  type AuditEventMessage,
+  type CaptureEvent,
+  type ReleaseEvent,
+  type ReserveEvent,
+  type UsageEventMessage,
+} from '@onemcp/shared';
+import { Redis } from 'ioredis';
+import type { Logger } from 'pino';
+import { LedgerService } from '../billing/ledger.service.js';
+import { CONFIG, type ApiConfig } from '../config/config.js';
+import { DB, LOGGER, REDIS } from '../infra/tokens.js';
+import { AlertsService } from './alerts.service.js';
+import { InvoicingService } from './invoicing.service.js';
+import { StreamConsumer, type StreamMessage } from './stream-consumer.js';
+
+/**
+ * Background jobs of the control plane (docs/billing.md):
+ * - billing outbox → ledger + Reservation rows, usage/audit/key_used events → Postgres,
+ * - sweep of expired reservations (alert), reconciliation Redis ↔ ledger every minute (alert),
+ * - low-balance alerts, monthly postpaid invoicing.
+ */
+@Injectable()
+export class WorkersService implements OnApplicationBootstrap, OnApplicationShutdown {
+  readonly billing: StreamConsumer;
+  readonly events: StreamConsumer;
+  private timers: NodeJS.Timeout[] = [];
+  private readonly blocking: Redis;
+
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(REDIS) private readonly redis: Redis,
+    @Inject(LedgerService) private readonly ledger: LedgerService,
+    @Inject(AlertsService) private readonly alerts: AlertsService,
+    @Inject(InvoicingService) private readonly invoicing: InvoicingService,
+    @Inject(CONFIG) private readonly cfg: ApiConfig,
+    @Inject(LOGGER) private readonly log: Logger,
+  ) {
+    // XREADGROUP BLOCK needs its own connection.
+    this.blocking = new Redis(cfg.REDIS_URL, { maxRetriesPerRequest: null });
+    this.billing = new StreamConsumer(
+      this.blocking,
+      STREAMS.billing,
+      CONSUMER_GROUPS.ledger,
+      (b) => this.handleBilling(b),
+      log,
+    );
+    this.events = new StreamConsumer(
+      this.blocking.duplicate(),
+      STREAMS.events,
+      CONSUMER_GROUPS.events,
+      (b) => this.handleEvents(b),
+      log,
+    );
+  }
+
+  onApplicationBootstrap(): void {
+    if (!this.cfg.WORKERS_ENABLED) return;
+    this.billing.start();
+    this.events.start();
+    const every = (ms: number, name: string, fn: () => Promise<unknown>) =>
+      this.timers.push(
+        setInterval(
+          () =>
+            void fn().catch((e: unknown) => this.log.error({ err: e, job: name }, 'job failed')),
+          ms,
+        ),
+      );
+    every(10_000, 'sweep', () => this.sweepExpired());
+    every(60_000, 'reconcile', () => this.reconcile());
+    every(3_600_000, 'invoicing', () => this.invoicing.runMonthly());
+    this.log.info('workers started');
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    for (const t of this.timers) clearInterval(t);
+    await Promise.all([this.billing.stop(), this.events.stop()]);
+    this.blocking.disconnect();
+  }
+
+  async handleBilling(batch: StreamMessage[]): Promise<void> {
+    for (const m of batch) {
+      const e = m.event;
+      if (e.type === 'reserve') {
+        const r = e as unknown as ReserveEvent;
+        await withSystem(this.db, 'outbox: reservation held', (tx) =>
+          tx.reservation.upsert({
+            where: { id: r.reservationId },
+            update: {},
+            create: {
+              id: r.reservationId,
+              orgId: r.orgId,
+              keyId: r.keyId,
+              capabilityId: r.capabilityId,
+              idempotencyKey: r.idempotencyKey,
+              amountMicros: BigInt(r.amountMicros),
+              status: 'held',
+              expiresAt: new Date(r.expiresAt),
+              createdAt: new Date(r.at),
+            },
+          }),
+        );
+      } else if (e.type === 'capture') {
+        const c = e as unknown as CaptureEvent;
+        await withSystem(this.db, 'outbox: capture → ledger', async (tx) => {
+          await this.ledger.postCapture(tx, c);
+          if (c.reservationId) {
+            await tx.reservation.updateMany({
+              where: { id: c.reservationId },
+              data: {
+                status: 'captured',
+                capturedMicros: BigInt(c.totalMicros),
+                settledAt: new Date(c.at),
+              },
+            });
+          }
+        });
+      } else if (e.type === 'release') {
+        const r = e as unknown as ReleaseEvent;
+        await withSystem(this.db, 'outbox: reservation released', (tx) =>
+          tx.reservation.updateMany({
+            where: { id: r.reservationId, status: 'held' },
+            data: {
+              status: r.reason === 'expired' ? 'expired' : 'released',
+              settledAt: new Date(r.at),
+            },
+          }),
+        );
+      } else {
+        this.log.warn({ type: e.type, id: m.id }, 'unknown billing event');
+      }
+    }
+  }
+
+  async handleEvents(batch: StreamMessage[]): Promise<void> {
+    const usage = batch
+      .filter((m) => m.event.type === 'usage')
+      .map((m) => m.event as unknown as UsageEventMessage);
+    if (usage.length) {
+      await withSystem(this.db, 'events: usage insert', (tx) =>
+        tx.usageEvent.createMany({
+          skipDuplicates: true,
+          data: usage.map((u) => ({
+            id: u.id,
+            orgId: u.orgId,
+            keyId: u.keyId,
+            capabilityId: u.capabilityId,
+            providerSlug: u.providerSlug,
+            status: u.status,
+            errorCode: u.errorCode,
+            latencyMs: u.latencyMs,
+            upstreamLatencyMs: u.upstreamLatencyMs,
+            costMicros: BigInt(u.costMicros),
+            cached: u.cached,
+            credentialMode: u.credentialMode,
+            responseBytes: u.responseBytes,
+            correlationId: u.correlationId,
+            createdAt: new Date(u.at),
+          })),
+        }),
+      );
+    }
+    for (const m of batch) {
+      if (m.event.type === 'audit') {
+        const a = m.event as unknown as AuditEventMessage;
+        await withSystem(this.db, 'events: audit', (tx) =>
+          appendAudit(tx, {
+            orgId: a.orgId,
+            actor: a.actor,
+            action: a.action,
+            target: a.target,
+            payload: { ...a.payload, streamId: m.id },
+            at: new Date(a.at),
+          }),
+        );
+      } else if (m.event.type === 'key_used') {
+        const k = m.event as unknown as { keyId: string; at: string };
+        await withSystem(this.db, 'events: api key lastUsedAt', (tx) =>
+          tx.apiKey.updateMany({ where: { id: k.keyId }, data: { lastUsedAt: new Date(k.at) } }),
+        );
+      }
+    }
+  }
+
+  /** Release reservations whose TTL passed without capture/release (gateway crash, timeout). */
+  async sweepExpired(now = Date.now()): Promise<number> {
+    const members = await this.redis.zrangebyscore(
+      billingKeys.expiryIndex,
+      0,
+      now,
+      'LIMIT',
+      0,
+      200,
+    );
+    let released = 0;
+    for (const member of members) {
+      const [orgId, id] = member.split('|') as [string, string];
+      const ev: ReleaseEvent = {
+        type: 'release',
+        reservationId: id,
+        orgId,
+        reason: 'expired',
+        at: new Date().toISOString(),
+      };
+      const r = await this.redis.eval(
+        LUA_RELEASE,
+        4,
+        billingKeys.balance(orgId),
+        billingKeys.reservation(orgId, id),
+        billingKeys.expiryIndex,
+        STREAMS.billing,
+        member,
+        JSON.stringify(ev),
+      );
+      if (r === 1) {
+        released++;
+        this.log.warn(
+          { orgId, reservationId: id },
+          'ALERT reservation expired without capture/release — released',
+        );
+      }
+    }
+    if (released)
+      await this.alerts.send(
+        'reservation_expired',
+        `${released} reservation(s) expired and were released`,
+        { released },
+      );
+    return released;
+  }
+
+  /**
+   * Compare the Redis mirror with the ledger. Only when the billing outbox is fully drained (otherwise the
+   * difference is just in-flight captures). Mismatch → alert (no automatic correction).
+   */
+  async reconcile(): Promise<{ checked: number; mismatches: number; skipped?: string }> {
+    const groups = (await this.redis
+      .xinfo('GROUPS', STREAMS.billing)
+      .catch(() => [])) as unknown[][];
+    const g = groups
+      .map((row) =>
+        Object.fromEntries(
+          Array.from({ length: row.length / 2 }, (_, i) => [row[i * 2], row[i * 2 + 1]]),
+        ),
+      )
+      .find((x) => x.name === CONSUMER_GROUPS.ledger);
+    if (
+      g &&
+      (Number(g.pending) > 0 || (g.lag !== undefined && g.lag !== null && Number(g.lag) > 0))
+    ) {
+      return { checked: 0, mismatches: 0, skipped: 'outbox not drained' };
+    }
+    const orgs = await withSystem(this.db, 'reconcile: orgs', (tx) =>
+      tx.org.findMany({
+        select: {
+          id: true,
+          billingMode: true,
+          policy: { select: { lowBalanceAlertMicros: true } },
+        },
+      }),
+    );
+    let checked = 0;
+    let mismatches = 0;
+    for (const org of orgs) {
+      const bal = await this.redis.hmget(billingKeys.balance(org.id), 'wallet', 'held');
+      if (bal[0] === null) continue;
+      checked++;
+      const account = org.billingMode === 'postpaid' ? 'receivable' : 'wallet';
+      const ledger = await withSystem(this.db, 'reconcile: ledger balance', (tx) =>
+        getAccountBalance(tx, org.id, account),
+      );
+      const redisWallet = BigInt(bal[0] ?? '0');
+      if (redisWallet !== ledger) {
+        mismatches++;
+        this.log.error(
+          { orgId: org.id, redis: redisWallet.toString(), ledger: ledger.toString() },
+          'ALERT reconciliation mismatch',
+        );
+        await this.alerts.send(
+          'reconciliation_mismatch',
+          `Org ${org.id}: redis ${redisWallet} ≠ ledger ${ledger}`,
+          { orgId: org.id },
+        );
+      }
+      const low = org.policy?.lowBalanceAlertMicros;
+      if (org.billingMode === 'prepaid' && low !== null && low !== undefined && ledger < low) {
+        const key = `omcp:alert:lowbal:${org.id}:${new Date().toISOString().slice(0, 10)}`;
+        if (await this.redis.set(key, '1', 'EX', 86_400, 'NX')) {
+          await this.alerts.send(
+            'low_balance',
+            `Org ${org.id} balance ${Money.toUsdString(ledger)} below ${Money.toUsdString(low)}`,
+            { orgId: org.id },
+          );
+        }
+      }
+    }
+    return { checked, mismatches };
+  }
+}
