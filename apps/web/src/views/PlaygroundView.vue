@@ -1,0 +1,306 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import ErrorNote from '../components/ErrorNote.vue';
+import PageHeader from '../components/PageHeader.vue';
+import { get } from '../lib/api';
+import { argsSkeleton, pretty } from '../lib/format';
+import { callTool, listTools, tokens, type ToolResult } from '../lib/mcp';
+
+interface Card {
+  id: string;
+  summary: string;
+  args: string;
+  cost: string;
+  latency?: string;
+  status?: string;
+}
+interface Described {
+  id: string;
+  summary: string;
+  input_schema: {
+    properties?: Record<string, { type?: string; description?: string; default?: unknown }>;
+    required?: string[];
+  };
+  output_hint?: string;
+  cost: string;
+  example_args?: Record<string, unknown>;
+}
+
+const examples = [
+  'jaka jest cena ETH w USD?',
+  'ostatni blok ethereum',
+  'kurs EUR NBP',
+  'pogoda w Krakowie',
+  'firma po numerze KRS',
+  'company LEI lookup',
+  'TVL aave',
+  'cena złota',
+];
+const query = ref('jaka jest cena ETH w USD?');
+const cards = ref<Card[]>([]);
+const searchRes = ref<ToolResult | null>(null);
+const selected = ref<Described | null>(null);
+const argsText = ref('{}');
+const fields = ref('');
+const maxTokens = ref(800);
+const cursor = ref<string | null>(null);
+const result = ref<ToolResult | null>(null);
+const error = ref<string | null>(null);
+const busy = ref(false);
+const balance = ref<string>('');
+const ctx = ref<{ meta: number; classic: number; caps: number } | null>(null);
+
+onMounted(async () => {
+  try {
+    const [tools, catalog] = await Promise.all([
+      listTools(),
+      get<{ capabilities: { id: string; summary: string; inputSchema: unknown }[] }[]>(
+        '/v1/catalog',
+      ),
+    ]);
+    const caps = catalog.flatMap((c) => c.capabilities);
+    ctx.value = {
+      meta: tokens(JSON.stringify(tools)),
+      classic: tokens(
+        JSON.stringify(
+          caps.map((c) => ({ name: c.id, description: c.summary, inputSchema: c.inputSchema })),
+        ),
+      ),
+      caps: caps.length,
+    };
+    await refreshBalance();
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
+});
+
+async function refreshBalance() {
+  const b = await callTool('onemcp_balance', {});
+  balance.value = (b.body as { balance?: string }).balance ?? '';
+}
+
+async function search(q = query.value) {
+  query.value = q;
+  error.value = null;
+  busy.value = true;
+  try {
+    searchRes.value = await callTool('onemcp_search', { query: q, limit: 6 });
+    cards.value = (searchRes.value.body as { results?: Card[] }).results ?? [];
+    if (searchRes.value.isError) error.value = pretty(searchRes.value.body);
+  } catch (e) {
+    error.value = (e as Error).message;
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function pick(c: Card) {
+  error.value = null;
+  result.value = null;
+  cursor.value = null;
+  const r = await callTool('onemcp_describe', { ids: [c.id] });
+  if (r.isError) {
+    error.value = pretty(r.body);
+    return;
+  }
+  selected.value = (r.body as { capabilities: Described[] }).capabilities[0] ?? null;
+  if (selected.value)
+    argsText.value = pretty(argsSkeleton(selected.value.input_schema, selected.value.example_args));
+  fields.value = '';
+}
+
+async function call(next = false) {
+  if (!selected.value) return;
+  error.value = null;
+  busy.value = true;
+  try {
+    const args = JSON.parse(argsText.value || '{}') as Record<string, unknown>;
+    const f = fields.value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    result.value = await callTool('onemcp_call', {
+      id: selected.value.id,
+      args,
+      max_tokens: maxTokens.value,
+      ...(f.length ? { fields: f } : {}),
+      ...(next && cursor.value ? { cursor: cursor.value } : {}),
+    });
+    cursor.value =
+      (result.value.body as { meta?: { next_cursor?: string | null } }).meta?.next_cursor ?? null;
+    await refreshBalance();
+  } catch (e) {
+    error.value =
+      e instanceof SyntaxError ? 'Argumenty muszą być poprawnym JSON.' : (e as Error).message;
+  } finally {
+    busy.value = false;
+  }
+}
+
+const meta = computed(
+  () => (result.value?.body as { meta?: Record<string, unknown> } | undefined)?.meta ?? null,
+);
+const errBody = computed(() =>
+  result.value?.isError
+    ? (result.value.body as { error: { code: string; message: string } }).error
+    : null,
+);
+</script>
+
+<template>
+  <PageHeader
+    title="Playground"
+    subtitle="To samo, co widzi agent: search → describe → call. Każde wywołanie idzie przez gateway, z rozliczeniem i limitami Twojej organizacji."
+  >
+    <div class="card !py-2 text-sm">
+      Saldo: <b class="tabular-nums">{{ balance || '…' }}</b>
+    </div>
+  </PageHeader>
+
+  <div v-if="ctx" class="card mb-5 flex flex-wrap items-center gap-6 !py-3 text-sm">
+    <div>
+      <span class="text-muted">Kontekst agenta z onemcp:</span>
+      <b class="text-emerald-300">~{{ ctx.meta }} tokenów</b> (4 narzędzia)
+    </div>
+    <div>
+      <span class="text-muted">Bez onemcp ({{ ctx.caps }} narzędzi z pełnymi schematami):</span>
+      <b class="text-rose-300">~{{ ctx.classic.toLocaleString('pl-PL') }} tokenów</b>
+    </div>
+    <div class="text-muted">
+      Oszczędność: <b class="text-white">{{ Math.round((1 - ctx.meta / ctx.classic) * 100) }}%</b> i
+      rośnie z każdym źródłem.
+    </div>
+  </div>
+
+  <ErrorNote :error="error" class="mb-4" />
+
+  <div class="grid gap-5 xl:grid-cols-5">
+    <section class="card xl:col-span-2">
+      <form class="flex gap-2" @submit.prevent="search()">
+        <input
+          v-model="query"
+          class="input"
+          placeholder="Czego potrzebuje agent? (dowolny język)"
+        />
+        <button class="btn" :disabled="busy">Szukaj</button>
+      </form>
+      <div class="mt-2 flex flex-wrap gap-1.5">
+        <button v-for="e in examples" :key="e" class="badge hover:bg-line" @click="search(e)">
+          {{ e }}
+        </button>
+      </div>
+      <div v-if="searchRes" class="mt-3 text-xs text-muted">
+        onemcp_search · {{ searchRes.ms }} ms · odpowiedź ~{{ tokens(searchRes.bytes) }} tokenów
+      </div>
+      <div class="mt-2 space-y-2">
+        <button
+          v-for="c in cards"
+          :key="c.id"
+          class="block w-full rounded-lg border border-line bg-ink p-3 text-left hover:border-accent"
+          :class="selected?.id === c.id ? '!border-accent' : ''"
+          @click="pick(c)"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="mono text-accent2">{{ c.id }}</span>
+            <span
+              class="badge"
+              :class="
+                c.cost === 'free'
+                  ? '!text-emerald-300'
+                  : c.cost.startsWith('byok')
+                    ? '!text-amber-300'
+                    : ''
+              "
+              >{{ c.cost }}</span
+            >
+          </div>
+          <div class="mt-1 text-sm text-slate-300">{{ c.summary }}</div>
+          <div class="mt-1 text-xs text-muted">
+            args: {{ c.args || '—' }}<span v-if="c.latency"> · {{ c.latency }}</span
+            ><span v-if="c.status" class="text-amber-300"> · {{ c.status }}</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section class="card xl:col-span-3">
+      <div v-if="!selected" class="grid h-full place-items-center py-16 text-sm text-muted">
+        Wybierz capability z wyników wyszukiwania.
+      </div>
+      <template v-else>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="mono text-accent2">{{ selected.id }}</div>
+            <div class="mt-1 text-sm text-slate-300">{{ selected.summary }}</div>
+            <div v-if="selected.output_hint" class="mt-1 text-xs text-muted">
+              zwraca: <span class="mono">{{ selected.output_hint }}</span>
+            </div>
+          </div>
+          <span class="badge">{{ selected.cost }}</span>
+        </div>
+        <div class="mt-4 grid gap-3 md:grid-cols-2">
+          <div>
+            <label class="label">args (JSON)</label>
+            <textarea v-model="argsText" rows="7" class="input mono" spellcheck="false" />
+            <div class="mt-1 space-y-0.5 text-xs text-muted">
+              <div v-for="(p, k) in selected.input_schema.properties" :key="k">
+                <span class="mono text-slate-300"
+                  >{{ k }}{{ selected.input_schema.required?.includes(String(k)) ? '' : '?' }}</span
+                >
+                — {{ p.description ?? p.type }}
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="label">fields (projekcja, po przecinku)</label>
+              <input
+                v-model="fields"
+                class="input mono"
+                placeholder="np. ethereum.usd albo [*].name"
+              />
+            </div>
+            <div>
+              <label class="label">max_tokens: {{ maxTokens }}</label>
+              <input
+                v-model.number="maxTokens"
+                type="range"
+                min="50"
+                max="5000"
+                step="50"
+                class="w-full accent-[#6d5efc]"
+              />
+            </div>
+            <div class="flex gap-2">
+              <button class="btn" :disabled="busy" @click="call(false)">▶ onemcp_call</button>
+              <button v-if="cursor" class="btn-ghost" :disabled="busy" @click="call(true)">
+                Następna strona →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="result" class="mt-5">
+          <div
+            v-if="errBody"
+            class="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm"
+          >
+            <b class="mono">{{ errBody.code }}</b> — {{ errBody.message }}
+          </div>
+          <div v-if="meta" class="mb-2 flex flex-wrap gap-2 text-xs">
+            <span class="badge">koszt {{ meta.cost }}</span>
+            <span class="badge">{{ meta.cached ? 'z cache' : 'na żywo' }}</span>
+            <span class="badge">źródło {{ meta.source }}</span>
+            <span class="badge">{{ meta.latency_ms }} ms</span>
+            <span class="badge">~{{ tokens(result.bytes) }} tokenów</span>
+            <span v-if="meta.truncated" class="badge !text-amber-300">przycięte do max_tokens</span>
+            <span class="badge !text-amber-200">untrusted: dane z zewnątrz</span>
+          </div>
+          <pre
+            class="mono max-h-[480px] overflow-auto rounded-lg border border-line bg-ink p-3 text-slate-200"
+            >{{ pretty(result.body) }}</pre>
+        </div>
+      </template>
+    </section>
+  </div>
+</template>
