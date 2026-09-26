@@ -1,0 +1,59 @@
+schema: onemcp/connector@1
+provider:
+  slug: coingecko
+  name: CoinGecko
+  homepage: https://www.coingecko.com
+  trust_tier: verified
+
+adapter: http-manifest
+
+base_url: https://pro-api.coingecko.com/api/v3
+egress:
+  allow_hosts: [pro-api.coingecko.com]
+
+auth:
+  type: header
+  name: x-cg-pro-api-key
+  credential: coingecko
+  byok: required # dopóki legal.resale_approved = false
+
+defaults:
+  timeout_ms: 5000
+  cache_ttl_s: 15
+  rate_limit: { rps: 20 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 150
+  markup_bps: 3000
+
+legal:
+  resale_approved: false
+  tos_url: https://www.coingecko.com/en/api_terms
+  notes: 'Czekamy na umowę partnerską.'
+
+capabilities:
+  - id: coingecko.price.simple
+    title: Simple price
+    summary: Current price of one or more coins in given fiat/crypto currencies.
+    tags: [crypto, price, market]
+    request:
+      method: GET
+      path: /simple/price
+      query:
+        ids: '{{args.ids}}'
+        vs_currencies: '{{args.vs_currencies}}'
+    input_schema:
+      type: object
+      required: [ids, vs_currencies]
+      properties:
+        ids:
+          type: string
+          description: "Comma-separated CoinGecko coin ids, e.g. 'bitcoin,ethereum'"
+        vs_currencies:
+          type: string
+          description: "Comma-separated currencies, e.g. 'usd,pln'"
+    response:
+      select: '$'
+      output_hint: '{ <coin>: { <currency>: number } }'
+    cache_ttl_s: 10
