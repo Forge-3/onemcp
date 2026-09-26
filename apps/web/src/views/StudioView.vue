@@ -39,7 +39,7 @@ const notes = ref('');
 const error = ref<string | null>(null);
 const msg = ref<string | null>(null);
 
-const kind = ref<'openapi' | 'har' | 'manifest'>('openapi');
+const kind = ref<'openapi' | 'har' | 'manifest' | 'mcp'>('openapi');
 const provider = ref('');
 const content = ref('');
 const importResult = ref<unknown>(null);
@@ -122,7 +122,9 @@ const placeholder = computed(() =>
     ? 'Wklej specyfikację OpenAPI 3.x (JSON lub YAML)…'
     : kind.value === 'har'
       ? 'Wklej nagranie HAR z DevTools (Network → Save all as HAR)…'
-      : 'Wklej manifest.yaml…',
+      : kind.value === 'mcp'
+        ? 'URL serwera MCP (Streamable HTTP), np. https://mcp.deepwiki.com/mcp — definicje narzędzi zostaną przypięte (hash)'
+        : 'Wklej manifest.yaml…',
 );
 </script>
 
@@ -140,13 +142,21 @@ const placeholder = computed(() =>
         <h2 class="mb-3 font-semibold">Importuj źródło</h2>
         <div class="mb-3 flex gap-2">
           <button
-            v-for="k in ['openapi', 'har', 'manifest'] as const"
+            v-for="k in ['openapi', 'har', 'mcp', 'manifest'] as const"
             :key="k"
             class="btn-ghost"
             :class="kind === k ? '!border-accent' : ''"
             @click="kind = k"
           >
-            {{ k === 'openapi' ? 'OpenAPI' : k === 'har' ? 'HAR' : 'Manifest' }}
+            {{
+              k === 'openapi'
+                ? 'OpenAPI'
+                : k === 'har'
+                  ? 'HAR'
+                  : k === 'mcp'
+                    ? 'Serwer MCP'
+                    : 'Manifest'
+            }}
           </button>
         </div>
         <input
