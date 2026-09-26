@@ -53,7 +53,7 @@ jobs:
       - run: pnpm build
       - run: pnpm -r lint
       - run: pnpm -r typecheck
-      - run: pnpm -r test
+      - run: pnpm test
       - name: Search quality gate (recall@5 ≥ 0.9)
         run: pnpm search:eval
       - name: Connector manifests

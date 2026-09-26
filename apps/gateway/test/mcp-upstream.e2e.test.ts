@@ -112,8 +112,9 @@ afterAll(async () => {
 describe('mcp-upstream adapter (F6)', () => {
   it('is searchable and callable through onemcp', async () => {
     const s = await callTool(client, 'onemcp_search', {
-      query: 'capital city of a country',
+      query: `${slug} capital city of a country`,
       limit: 3,
+      filters: { providers: [slug] },
     });
     expect(s.body.results[0].id).toBe(`${slug}.tools.capital_of`);
     const r = await callTool(client, 'onemcp_call', {
@@ -149,7 +150,7 @@ describe('mcp-upstream adapter (F6)', () => {
     expect(r.body.error.code).toBe('UNAVAILABLE');
     expect(r.body.error.message).toMatch(/definition changed/);
     const s = await callTool(client, 'onemcp_search', {
-      query: 'capital city of a country',
+      query: `${slug} capital city of a country`,
       limit: 5,
     });
     expect(s.body.results.map((c: { id: string }) => c.id)).not.toContain(

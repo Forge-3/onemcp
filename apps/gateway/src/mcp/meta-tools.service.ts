@@ -107,7 +107,7 @@ export class MetaToolsService {
           return true;
         },
         boost: (c) =>
-          (this.executor.breaker.isDegraded(c.providerSlug) ? 0.5 : 1) * (usable(c) ? 1 : 0.4),
+          (this.executor.breaker.isDegraded(c.providerSlug) ? 0.5 : 1) * (usable(c) ? 1 : 0.8),
       }),
     );
     const results: SearchCard[] = await Promise.all(
