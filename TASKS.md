@@ -13,7 +13,7 @@
   - DoD: PROJECT_CONTEXT, ARCHITECTURE, PLAN, TASKS, AGENTS, CLAUDE, SECURITY, README, docs/*, root configs, docker-compose.
 - [~] OMCP-002 Git i CI
   - DoD: repo na GitLab/GitHub, `.github/workflows/ci.yml` uruchamia `pnpm i --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`. Branch protection na `main`.
-  - Stan: workflow z Postgres+pgvector i Redis w infra/ci/github-ci.yml — do skopiowania do .github/workflows (sesja agenta bez uprawnienia `workflow`); branch protection do ustawienia ręcznie.
+  - Stan: workflow z Postgres+pgvector i Redis na runner self-hosted `[self-hosted, Linux, X64]` w infra/ci/github-ci.yml — do skopiowania do .github/workflows (sesja agenta bez uprawnienia `workflow`); branch protection do ustawienia ręcznie.
 - [x] OMCP-003 `packages/shared`
   - DoD: pakiet ESM z buildem (`tsc`), eksportuje `Money` (BigInt micro-units, `fromUsd`, `toUsdString`, bez float), `OnemcpError` (kody z docs/meta-tools.md), typy `RequestContext`. Testy Vitest dla `Money`.
 - [x] OMCP-004 Scaffold `apps/gateway`
