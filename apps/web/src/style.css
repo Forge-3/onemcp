@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #0b1020;
+  --color-panel: #121932;
+  --color-panel2: #19223f;
+  --color-line: #26305a;
+  --color-muted: #8f98b8;
+  --color-accent: #6d5efc;
+  --color-accent2: #22c3a6;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: #e6e9f2;
+}
+.card {
+  @apply rounded-xl border border-line bg-panel p-5;
+}
+.btn {
+  @apply inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50;
+}
+.btn-ghost {
+  @apply inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm text-slate-200 hover:bg-panel2 disabled:opacity-50;
+}
+.input {
+  @apply w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm text-white outline-none focus:border-accent;
+}
+.label {
+  @apply mb-1 block text-xs font-medium tracking-wide text-muted uppercase;
+}
+.tbl {
+  @apply w-full text-left text-sm;
+}
+.tbl th {
+  @apply border-b border-line py-2 pr-3 text-xs font-medium tracking-wide text-muted uppercase;
+}
+.tbl td {
+  @apply border-b border-line/60 py-2 pr-3 align-top;
+}
+.badge {
+  @apply inline-block rounded-md bg-panel2 px-2 py-0.5 text-xs text-slate-300;
+}
+.mono {
+  @apply font-mono text-xs;
+}

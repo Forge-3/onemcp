@@ -125,6 +125,8 @@ export class McpController {
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     } as unknown as ConstructorParameters<typeof StreamableHTTPServerTransport>[0]);
+    // Headers set by hooks (CORS, correlation id) live on the Fastify reply; carry them over before hijacking.
+    for (const [k, v] of Object.entries(reply.getHeaders())) if (v !== undefined) reply.raw.setHeader(k, v as string);
     reply.hijack();
     reply.raw.on('close', () => {
       void transport.close();

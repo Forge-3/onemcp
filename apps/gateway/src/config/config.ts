@@ -44,6 +44,9 @@ export const GatewayEnvSchema = z
     OTEL_EXPORTER_OTLP_ENDPOINT: z.string().optional(),
     METRICS_TOKEN: z.string().optional(),
     AUTH_ISSUER: z.string().optional(),
+    WEB_PUBLIC_URL: z.url().default('http://localhost:3000'),
+    /** Extra browser origins allowed to call /mcp (comma-separated). Fail-closed. */
+    GATEWAY_CORS_ORIGINS: z.string().default(''),
   })
   .superRefine((e, ctx) => {
     if (e.NODE_ENV === 'production') {
