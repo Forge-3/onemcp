@@ -56,6 +56,7 @@ export class CredentialsService implements OnModuleInit {
         if (!orgId) {
           this.platform.clear();
           this.byok.clear();
+          this.orgNames.clear();
         }
       } catch {
         this.byok.clear();
@@ -93,6 +94,23 @@ export class CredentialsService implements OnModuleInit {
   private async decrypt(s: StoredSecret): Promise<string> {
     if (!this.kms) throw new OnemcpError('INTERNAL', 'Credential store is not configured.');
     return decryptSecret(this.kms, s);
+  }
+
+  private readonly orgNames = new LRUCache<string, Set<string>>({ max: 20_000, ttl: 60_000 });
+
+  /** Names of the org's active BYOK credentials (one cached query; used to rank search results). */
+  async byokNames(orgId: string): Promise<Set<string>> {
+    const hit = this.orgNames.get(orgId);
+    if (hit) return hit;
+    const rows = await withOrg(this.db, orgId, (tx) =>
+      tx.credential.findMany({
+        where: { orgId, mode: 'byok', revokedAt: null },
+        select: { name: true },
+      }),
+    );
+    const names = new Set(rows.map((r) => r.name));
+    this.orgNames.set(orgId, names);
+    return names;
   }
 
   /** Whether the org has a BYOK credential for this capability (for search cards). */

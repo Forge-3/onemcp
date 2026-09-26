@@ -2,7 +2,7 @@
   "name": "onemcp",
   "private": true,
   "type": "module",
-  "description": "onemcp — search engine and unified billing layer for AI tools (MCP, APIs, websites)",
+  "description": "onemcp \u2014 search engine and unified billing layer for AI tools (MCP, APIs, websites)",
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
@@ -19,7 +19,12 @@
     "connector:validate": "pnpm --filter @onemcp/connector-sdk cli validate --all ../../connectors",
     "connector:publish": "pnpm --filter @onemcp/connector-sdk cli publish --all ../../connectors --approve",
     "connector:readme": "pnpm --filter @onemcp/connector-sdk cli readme --all ../../connectors",
-    "search:eval": "pnpm --filter @onemcp/connector-sdk eval --min-recall5 0.9"
+    "search:eval": "pnpm --filter @onemcp/connector-sdk eval --min-recall5 0.9",
+    "demo": "pnpm build && node scripts/setup.mjs && node scripts/start.mjs",
+    "demo:setup": "node scripts/setup.mjs",
+    "demo:start": "node scripts/start.mjs",
+    "demo:agent": "node packages/cli/dist/demo-agent.js",
+    "bench": "pnpm --filter @onemcp/gateway bench"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

@@ -84,6 +84,10 @@ export class MetaToolsService {
     const f = input.filters;
     const maxCost = f?.max_cost_usd !== undefined ? Money.fromUsd(f.max_cost_usd.toFixed(6)) : null;
     const providers = f?.providers?.length ? new Set(f.providers) : null;
+    const byokNames = await this.credentials.byokNames(ctx.orgId);
+    // Sources this org cannot use right now (BYOK required, no key) rank lower — but stay discoverable.
+    const usable = (c: RuntimeCapability) =>
+      c.byok !== 'required' || byokNames.has(c.manifest.auth.credential ?? '');
     const hits = await this.metrics.time('search', 'search', () =>
       this.catalog.searchIndex().query(input.query, {
         limit: input.limit ?? 5,
@@ -99,7 +103,8 @@ export class MetaToolsService {
             return false;
           return true;
         },
-        boost: (c) => (this.executor.breaker.isDegraded(c.providerSlug) ? 0.5 : 1),
+        boost: (c) =>
+          (this.executor.breaker.isDegraded(c.providerSlug) ? 0.5 : 1) * (usable(c) ? 1 : 0.4),
       }),
     );
     const results: SearchCard[] = await Promise.all(

@@ -11,14 +11,14 @@ Crypto market data (public API, free tier).
 
 ## Capabilities
 
-| Capability                     | Opis                                                                                                           | Koszt / wywołanie |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `coingecko.price.simple`       | Current price of one or more coins (e.g. bitcoin, ethereum) in fiat or crypto currencies, optional 24h change. | $0.0001           |
-| `coingecko.coins.search`       | Find CoinGecko coin ids by name or ticker symbol (e.g. 'solana', 'PEPE') before asking for prices.             | $0.0001           |
-| `coingecko.coins.markets`      | Top coins ranked by market cap with price, volume, 24h change and supply (paginated).                          | $0.0001           |
-| `coingecko.coins.market_chart` | Historical price, market cap and volume series of a coin for the last N days.                                  | $0.0001           |
-| `coingecko.market.global`      | Global cryptocurrency market overview — total market cap, 24h volume and BTC/ETH dominance.                    | $0.0001           |
-| `coingecko.coins.trending`     | Coins trending on CoinGecko in the last 24 hours (by search popularity).                                       | $0.0001           |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `coingecko.price.simple` | Current price of crypto coins (e.g. bitcoin BTC, ethereum ETH) in USD, EUR, PLN or other currencies, optional 24h change. | $0.0001 |
+| `coingecko.coins.search` | Find CoinGecko coin ids by name or ticker symbol (e.g. 'solana', 'PEPE') before asking for prices. | $0.0001 |
+| `coingecko.coins.markets` | Top coins ranked by market cap with price, volume, 24h change and supply (paginated). | $0.0001 |
+| `coingecko.coins.market_chart` | Historical price, market cap and volume series of a coin for the last N days. | $0.0001 |
+| `coingecko.market.global` | Global cryptocurrency market overview — total market cap, 24h volume and BTC/ETH dominance. | $0.0001 |
+| `coingecko.coins.trending` | Coins trending on CoinGecko in the last 24 hours (by search popularity). | $0.0001 |
 
 ## Status prawny
 

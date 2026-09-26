@@ -40,8 +40,8 @@ legal:
 capabilities:
   - id: coingecko.price.simple
     title: Simple coin price
-    summary: Current price of one or more coins (e.g. bitcoin, ethereum) in fiat or crypto currencies, optional 24h change.
-    tags: [crypto, price, quote, market, bitcoin, ethereum]
+    summary: Current price of crypto coins (e.g. bitcoin BTC, ethereum ETH) in USD, EUR, PLN or other currencies, optional 24h change.
+    tags: [crypto, price, quote, usd, market, bitcoin, ethereum, eth, btc]
     request:
       method: GET
       path: /simple/price
