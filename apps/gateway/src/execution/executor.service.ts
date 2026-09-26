@@ -9,6 +9,7 @@ import {
   OnemcpError,
   type CallInput,
   type CallOutput,
+  type HandoffOutput,
   type RequestContext,
 } from '@onemcp/shared';
 import type { Redis } from 'ioredis';
@@ -18,6 +19,8 @@ import { BudgetService, type Reservation } from '../billing/budget.service.js';
 import { CatalogService, type RuntimeCapability } from '../catalog/catalog.service.js';
 import { CONFIG, type GatewayConfig } from '../config/config.js';
 import { EgressError, SafeHttpClient } from '@onemcp/connector-sdk';
+import { McpUpstreamService } from '../adapters/mcp-upstream.service.js';
+import { SAFE_HTTP } from '../egress/tokens.js';
 import { EventsService } from '../events/events.service.js';
 import { LOGGER, REDIS } from '../infra/tokens.js';
 import { MetricsService } from '../observability/metrics.js';
@@ -29,8 +32,6 @@ import { countUnits, formatCost, priceCall, type CredentialMode } from './pricin
 import { RateLimiterService, type Bucket } from './rate-limiter.service.js';
 import { ResponseCacheService } from './response-cache.service.js';
 import { decodeCursor, selectResponse, shape, type Selected } from './response-shaper.js';
-
-export const SAFE_HTTP = Symbol('SAFE_HTTP');
 
 function firstAjvError(cap: RuntimeCapability): string {
   const e = cap.validate.errors?.[0];
@@ -63,7 +64,10 @@ export class ExecutorService {
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(CONFIG) private readonly cfg: GatewayConfig,
     @Inject(LOGGER) private readonly log: Logger,
-  ) {}
+    @Inject(McpUpstreamService) private readonly mcp: McpUpstreamService,
+  ) {
+    this.mcp.breaker = this.breaker;
+  }
 
   /** Observed median-ish latency for search cards ("~180ms"). */
   latencyHint(id: string): string | undefined {
@@ -110,11 +114,7 @@ export class ExecutorService {
     const { cap, org } = await this.resolveCapability(ctx, input.id);
     if (org.status === 'suspended')
       throw new OnemcpError('FORBIDDEN', 'Organization is suspended.');
-    if (input.mode === 'handoff')
-      throw new OnemcpError(
-        'INVALID_ARGS',
-        'Handoff is not available for this capability; use mode "proxy".',
-      );
+    if (input.mode === 'handoff') return this.handoff(ctx, cap) as unknown as CallOutput;
 
     // Idempotency: replay the stored result instead of calling (and charging) twice.
     const idemKey = input.idempotency_key
@@ -226,7 +226,9 @@ export class ExecutorService {
         }
         const u0 = performance.now();
         selected = await span('upstream', { provider: cap.providerSlug, capability: cap.id }, () =>
-          this.callUpstream(cap, args, credential, page),
+          cap.manifest.adapter === 'mcp-upstream'
+            ? this.callMcp(cap, args, credential)
+            : this.callUpstream(cap, args, credential, page),
         );
         upstreamMs = Math.round(performance.now() - u0);
         this.observeLatency(cap.id, upstreamMs);
@@ -283,6 +285,62 @@ export class ExecutorService {
     const bytes = Buffer.byteLength(JSON.stringify(out.data) ?? '');
     this.emitUsage(ctx, cap, 'ok', null, started, upstreamMs, price.total, cached, mode, bytes);
     return out;
+  }
+
+  /**
+   * OMCP-603 (MVP scope): direct connection details for capabilities that allow handoff — only
+   * `mcp-upstream` tools of servers without credentials (free). onemcp neither sees nor bills the data.
+   * BYOK/short-lived-token handoff needs upstream token exchange and stays out of the MVP.
+   */
+  private handoff(ctx: RequestContext, cap: RuntimeCapability): HandoffOutput {
+    if (
+      cap.cap.handoff !== 'allowed' ||
+      cap.manifest.adapter !== 'mcp-upstream' ||
+      cap.authType !== 'none' ||
+      !cap.free
+    ) {
+      throw new OnemcpError(
+        'INVALID_ARGS',
+        'Handoff is not available for this capability; use mode "proxy".',
+      );
+    }
+    if (this.mcp.isBlocked(cap.id))
+      throw new OnemcpError(
+        'UNAVAILABLE',
+        'Upstream tool definition changed; blocked pending review.',
+      );
+    this.events.emit({
+      type: 'audit',
+      orgId: ctx.orgId,
+      actor: ctx.keyId ?? ctx.userId ?? 'unknown',
+      action: 'call.handoff',
+      target: cap.id,
+      payload: {},
+      at: new Date().toISOString(),
+    });
+    return {
+      handoff: { url: cap.manifest.mcp!.url, token: '', expires_in_s: 0, tool: cap.cap.tool! },
+      untrusted: true,
+    };
+  }
+
+  private async callMcp(
+    cap: RuntimeCapability,
+    args: Record<string, unknown>,
+    credential: Awaited<ReturnType<CredentialsService['resolve']>>,
+  ): Promise<Selected> {
+    const endTimer = this.metrics.upstream.startTimer({ provider: cap.providerSlug });
+    try {
+      const r = await this.mcp.call(cap, args, credential);
+      this.breaker.success(cap.providerSlug);
+      endTimer({ status: 'ok' });
+      return r;
+    } catch (e) {
+      endTimer({ status: (e as OnemcpError).code ?? 'error' });
+      if (OnemcpError.is(e) && (e.code === 'UPSTREAM_ERROR' || e.code === 'UPSTREAM_TIMEOUT'))
+        this.breaker.failure(cap.providerSlug);
+      throw e;
+    }
   }
 
   private async callUpstream(

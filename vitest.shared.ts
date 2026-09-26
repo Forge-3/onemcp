@@ -22,6 +22,8 @@ export function vitestConfig(
       testTimeout: opts.testTimeout ?? 15_000,
       hookTimeout: 30_000,
       pool: 'forks',
+      // DB-backed suites share one test database (catalog, streams): run files sequentially.
+      fileParallelism: !opts.db,
     },
   });
 }

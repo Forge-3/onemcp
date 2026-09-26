@@ -286,8 +286,13 @@ describe('BYOK (OMCP-505)', () => {
     const r = await callTool(client, 'onemcp_call', { id: `${byokSlug}.secret.check` });
     expect(r.body.error.code).toBe('FORBIDDEN');
     expect(r.body.error.message).toMatch(/BYOK/);
-    const s = await callTool(client, 'onemcp_search', { query: 'quuxly byok protected', limit: 1 });
-    expect(s.body.results[0].cost).toBe('byok (add your key)');
+    const s = await callTool(client, 'onemcp_search', {
+      query: 'quuxly byok protected',
+      limit: 10,
+    });
+    expect(
+      s.body.results.find((c: { id: string }) => c.id === `${byokSlug}.secret.check`)?.cost,
+    ).toBe('byok (add your key)');
   });
 
   it('uses the encrypted BYOK credential and charges only the platform fee', async () => {

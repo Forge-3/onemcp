@@ -157,6 +157,65 @@ program
   );
 
 program
+  .command('import-mcp')
+  .argument('<url>', 'Streamable HTTP endpoint of an upstream MCP server')
+  .requiredOption('--provider <slug>')
+  .option('--name <name>')
+  .option('--header <h...>', 'extra header "Name: value" (e.g. auth for import only; never stored)')
+  .option('--allow-private <hostport>', 'dev only: allow a local server host:port')
+  .option('--out <dir>')
+  .action(
+    async (
+      url: string,
+      o: {
+        provider: string;
+        name?: string;
+        header?: string[];
+        allowPrivate?: string;
+        out?: string;
+      },
+    ) => {
+      const { SafeHttpClient } = await import('../egress/safe-http.js');
+      const { safeFetch } = await import('../egress/safe-fetch.js');
+      const { connectMcp, listAllTools, manifestFromMcpTools } = await import('../mcp/upstream.js');
+      const http = new SafeHttpClient({
+        allowHttp: !!o.allowPrivate,
+        allowPrivate: o.allowPrivate ? [o.allowPrivate] : [],
+      });
+      const headers = Object.fromEntries(
+        (o.header ?? []).map((h) => [
+          h.slice(0, h.indexOf(':')).trim(),
+          h.slice(h.indexOf(':') + 1).trim(),
+        ]),
+      );
+      const client = await connectMcp(url, {
+        fetch: safeFetch(http, {
+          allowHosts: [new URL(url).hostname],
+          timeoutMs: 15000,
+          maxBytes: 2_000_000,
+        }),
+        headers,
+      });
+      const tools = await listAllTools(client);
+      await client.close();
+      await http.close();
+      const r = manifestFromMcpTools(tools, {
+        url,
+        provider: o.provider,
+        ...(o.name ? { providerName: o.name } : {}),
+      });
+      for (const w of r.warnings) console.error(`! ${w}`);
+      for (const i of r.issues) console.error(`✘ ${i.path}: ${i.message}`);
+      if (o.out) {
+        await mkdir(o.out, { recursive: true });
+        await writeFile(join(o.out, 'manifest.yaml'), r.yaml);
+        console.error(`Wrote ${join(o.out, 'manifest.yaml')} (${tools.length} tools, pinned)`);
+      } else process.stdout.write(r.yaml);
+      process.exitCode = r.issues.length ? 1 : 0;
+    },
+  );
+
+program
   .command('publish')
   .argument('<dirs...>')
   .option('--all', 'treat the first argument as a parent directory')

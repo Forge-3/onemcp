@@ -207,6 +207,8 @@ export const ConnectorManifestSchema = z
       }
       if (m.adapter === 'mcp-upstream') {
         if (!c.tool) issue(['capabilities', i, 'tool'], 'mcp-upstream capability requires tool');
+        else if (!m.mcp?.tool_hashes[c.tool])
+          issue(['mcp', 'tool_hashes'], `tool "${c.tool}" must be pinned (run import-mcp)`);
         return;
       }
       if (!c.request) {

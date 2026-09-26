@@ -1,10 +1,14 @@
 import { Body, Controller, Get, Inject, Param, Post, Query } from '@nestjs/common';
 import {
   buildRequest,
+  connectMcp,
   importHar,
   importOpenApi,
+  listAllTools,
+  manifestFromMcpTools,
   parseManifestYaml,
   SafeHttpClient,
+  safeFetch,
   validateManifest,
 } from '@onemcp/connector-sdk';
 import { z } from 'zod';
@@ -15,7 +19,7 @@ import type { SessionClaims } from '../identity/jwt.service.js';
 import { CatalogAdminService } from './catalog.service.js';
 
 const Import = z.object({
-  kind: z.enum(['manifest', 'openapi', 'har']),
+  kind: z.enum(['manifest', 'openapi', 'har', 'mcp']),
   content: z.string().min(2).max(5_000_000),
   provider: z
     .string()
@@ -69,7 +73,27 @@ export class CatalogController {
     let warnings: string[] = [];
     try {
       if (b.kind === 'manifest') raw = parseManifestYaml(b.content);
-      else {
+      else if (b.kind === 'mcp') {
+        if (!b.provider)
+          throw new ApiError('BAD_REQUEST', 'provider slug is required for imports.');
+        const url = b.content.trim();
+        const client = await connectMcp(url, {
+          fetch: safeFetch(sandbox, {
+            allowHosts: [new URL(url).hostname],
+            timeoutMs: 15_000,
+            maxBytes: 2_000_000,
+          }),
+        });
+        const tools = await listAllTools(client);
+        await client.close();
+        const r = manifestFromMcpTools(tools, {
+          url,
+          provider: b.provider,
+          ...(b.name ? { providerName: b.name } : {}),
+        });
+        raw = r.manifest;
+        warnings = r.warnings;
+      } else {
         const doc = JSON.parse(
           b.content.trim().startsWith('{')
             ? b.content

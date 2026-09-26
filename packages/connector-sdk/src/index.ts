@@ -11,3 +11,5 @@ export * from './openapi/import.js';
 export * from './har/import.js';
 export * from './egress/safe-http.js';
 export * from './egress/ip.js';
+export * from './egress/safe-fetch.js';
+export * from './mcp/upstream.js';

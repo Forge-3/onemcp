@@ -20,6 +20,7 @@ import { CatalogService, type RuntimeCapability } from '../catalog/catalog.servi
 import { CredentialsService } from '../execution/credentials.service.js';
 import { ExecutorService } from '../execution/executor.service.js';
 import { formatCost, priceCall } from '../execution/pricing.js';
+import { McpUpstreamService } from '../adapters/mcp-upstream.service.js';
 import { MetricsService } from '../observability/metrics.js';
 import { span } from '../observability/tracing.js';
 import { OrgService } from '../policy/org.service.js';
@@ -46,6 +47,7 @@ export class MetaToolsService {
     @Inject(CredentialsService) private readonly credentials: CredentialsService,
     @Inject(BudgetService) private readonly budget: BudgetService,
     @Inject(MetricsService) private readonly metrics: MetricsService,
+    @Inject(McpUpstreamService) private readonly mcp: McpUpstreamService,
   ) {}
 
   async dispatch(auth: AuthResult, name: string, args: unknown): Promise<unknown> {
@@ -93,6 +95,7 @@ export class MetaToolsService {
         limit: input.limit ?? 5,
         filter: (c) => {
           if (!isAllowedByPolicy(org, c.id)) return false;
+          if (this.mcp.isBlocked(c.id)) return false;
           if (providers && !providers.has(c.providerSlug)) return false;
           if (f?.free_only && !c.free) return false;
           if (
