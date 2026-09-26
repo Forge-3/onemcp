@@ -119,15 +119,13 @@ describe('Connector Studio workflow (OMCP-701/705)', () => {
     const v = await withSystem(db, 't', (tx) =>
       tx.connectorVersion.findUniqueOrThrow({ where: { id: versionId } }),
     );
-    await stack.api
-      .get(WorkersService)
-      .onMcpToolChanged({
-        connector: slug,
-        capabilityId: `${slug}.data.get`,
-        tool: 'x',
-        reason: 'definition changed',
-        manifestHash: v.manifestHash,
-      });
+    await stack.api.get(WorkersService).onMcpToolChanged({
+      connector: slug,
+      capabilityId: `${slug}.data.get`,
+      tool: 'x',
+      reason: 'definition changed',
+      manifestHash: v.manifestHash,
+    });
     const after = await withSystem(db, 't', (tx) =>
       tx.connectorVersion.findUniqueOrThrow({
         where: { id: versionId },
