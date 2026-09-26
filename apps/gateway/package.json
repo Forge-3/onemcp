@@ -9,8 +9,8 @@
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --watch-path=dist --enable-source-maps dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test",
-    "test": "vitest run",
-    "bench": "node --enable-source-maps dist/bench/overhead.js"
+    "test": "vitest run --exclude test/overhead.bench.test.ts",
+    "bench": "vitest run test/overhead.bench.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.3.0",

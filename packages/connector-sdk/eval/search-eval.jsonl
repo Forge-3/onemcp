@@ -60,3 +60,6 @@
 {"query":"stablecoin market caps usdt usdc","expected":["defillama.stablecoins.list"],"lang":"en"}
 {"query":"stablecoiny i ich podaż","expected":["defillama.stablecoins.list"],"lang":"pl"}
 {"query":"coingecko.price.simple","expected":["coingecko.price.simple"],"lang":"en"}
+{"query":"ETH price in USD","expected":["coingecko.price.simple"],"lang":"en"}
+{"query":"bitcoin price in PLN","expected":["coingecko.price.simple"],"lang":"en"}
+{"query":"ile kosztuje ethereum w złotówkach","expected":["coingecko.price.simple"],"lang":"pl"}

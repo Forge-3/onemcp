@@ -28,12 +28,26 @@ export async function createGatewayApp(): Promise<NestFastifyApplication> {
   const log = app.get<Logger>(LOGGER);
   app.useLogger(new PinoNestLogger(log));
   const cfg = app.get<GatewayConfig>(CONFIG);
-  const origins = new Set([new URL(cfg.WEB_PUBLIC_URL).origin, ...cfg.GATEWAY_CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)]);
+  const origins = new Set([
+    new URL(cfg.WEB_PUBLIC_URL).origin,
+    ...cfg.GATEWAY_CORS_ORIGINS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ]);
   // Browser MCP clients (dashboard playground): fail-closed allowlist, bearer tokens only (no cookies).
   await app.register(cors as never, {
-    origin: (origin: string | undefined, cb: (e: Error | null, ok: boolean) => void) => cb(null, !origin || origins.has(origin)),
+    origin: (origin: string | undefined, cb: (e: Error | null, ok: boolean) => void) =>
+      cb(null, !origin || origins.has(origin)),
     methods: ['GET', 'POST', 'DELETE'],
-    allowedHeaders: ['authorization', 'content-type', 'accept', 'mcp-protocol-version', 'mcp-session-id', 'last-event-id', 'x-correlation-id'],
+    allowedHeaders: [
+      'authorization',
+      'content-type',
+      'accept',
+      'mcp-protocol-version',
+      'mcp-session-id',
+      'last-event-id',
+      'x-correlation-id',
+    ],
     exposedHeaders: ['mcp-session-id', 'x-correlation-id', 'www-authenticate'],
     maxAge: 600,
   });
