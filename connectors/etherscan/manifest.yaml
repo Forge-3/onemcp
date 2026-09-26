@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: etherscan
+  name: Etherscan
+  homepage: https://etherscan.io
+  trust_tier: verified
+  description: Ethereum (and EVM chains) explorer API, V2 multichain.
+
+adapter: http-manifest
+
+base_url: https://api.etherscan.io
+egress:
+  allow_hosts: [api.etherscan.io]
+
+auth:
+  type: query
+  name: apikey
+  credential: etherscan
+  byok: required # dopóki legal.resale_approved = false
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 10
+  rate_limit: { rps: 4 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://etherscan.io/terms
+  notes: 'Tylko BYOK (klucz klienta). Odsprzedaż wymaga umowy z Etherscan.'
+
+capabilities:
+  - id: etherscan.gas.oracle
+    title: Gas price oracle
+    summary: Current safe, propose and fast gas price (gwei) on Ethereum mainnet or another EVM chain.
+    tags: [ethereum, gas, fee, gwei, evm]
+    request:
+      method: GET
+      path: /v2/api
+      query: { chainid: '{{args.chainid}}', module: gastracker, action: gasoracle }
+    input_schema:
+      type: object
+      properties:
+        chainid: { type: integer, default: 1, description: 'EVM chain id (1 = Ethereum mainnet)' }
+    response:
+      select: '$.result'
+      output_hint: '{ LastBlock, SafeGasPrice, ProposeGasPrice, FastGasPrice, suggestBaseFee }'
+    cache_ttl_s: 10
+
+  - id: etherscan.account.balance
+    title: Address ETH balance
+    summary: Native coin balance (in wei) of an address on Ethereum or another EVM chain.
+    tags: [ethereum, balance, address, wallet, account]
+    request:
+      method: GET
+      path: /v2/api
+      query:
+        {
+          chainid: '{{args.chainid}}',
+          module: account,
+          action: balance,
+          address: '{{args.address}}',
+          tag: latest,
+        }
+    input_schema:
+      type: object
+      required: [address]
+      properties:
+        address: { type: string, pattern: '^0x[a-fA-F0-9]{40}$' }
+        chainid: { type: integer, default: 1 }
+    response:
+      select: '$.result'
+      output_hint: '"<wei as decimal string>"'
+    cache_ttl_s: 15
+
+  - id: etherscan.account.txlist
+    title: Address transactions
+    summary: Normal transactions of an address, newest first (paginated).
+    tags: [ethereum, transaction, history, address, wallet]
+    request:
+      method: GET
+      path: /v2/api
+      query:
+        chainid: '{{args.chainid}}'
+        module: account
+        action: txlist
+        address: '{{args.address}}'
+        startblock: '0'
+        endblock: '99999999'
+        offset: '{{args.page_size}}'
+        sort: desc
+    input_schema:
+      type: object
+      required: [address]
+      properties:
+        address: { type: string, pattern: '^0x[a-fA-F0-9]{40}$' }
+        chainid: { type: integer, default: 1 }
+        page_size: { type: integer, minimum: 1, maximum: 100, default: 10 }
+    pagination: { style: page, param: page, start: 1 }
+    response:
+      select: '$.result'
+      output_hint: '[{ blockNumber, timeStamp, hash, from, to, value, gasUsed, isError }]'
+    cache_ttl_s: 15
+
+  - id: etherscan.account.tokentx
+    title: Address ERC-20 transfers
+    summary: ERC-20 token transfer events of an address, newest first (paginated).
+    tags: [ethereum, token, erc20, transfer, address]
+    request:
+      method: GET
+      path: /v2/api
+      query:
+        chainid: '{{args.chainid}}'
+        module: account
+        action: tokentx
+        address: '{{args.address}}'
+        offset: '{{args.page_size}}'
+        sort: desc
+    input_schema:
+      type: object
+      required: [address]
+      properties:
+        address: { type: string, pattern: '^0x[a-fA-F0-9]{40}$' }
+        chainid: { type: integer, default: 1 }
+        page_size: { type: integer, minimum: 1, maximum: 100, default: 10 }
+    pagination: { style: page, param: page, start: 1 }
+    response:
+      select: '$.result'
+      output_hint: '[{ timeStamp, hash, from, to, value, tokenSymbol, tokenDecimal, contractAddress }]'
+
+  - id: etherscan.stats.ethprice
+    title: ETH price (Etherscan)
+    summary: Latest ETH price in USD and BTC as reported by Etherscan.
+    tags: [ethereum, price, eth, usd]
+    request:
+      method: GET
+      path: /v2/api
+      query: { chainid: '1', module: stats, action: ethprice }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$.result'
+      output_hint: '{ ethbtc, ethusd, ethusd_timestamp }'
+    cache_ttl_s: 30

@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: krs
+  name: KRS (Krajowy Rejestr Sądowy)
+  homepage: https://prs.ms.gov.pl/krs/openApi
+  trust_tier: verified
+  description: Polish National Court Register — current extract of a company by KRS number.
+
+adapter: http-manifest
+
+base_url: https://api-krs.ms.gov.pl/api/krs
+egress:
+  allow_hosts: [api-krs.ms.gov.pl]
+
+defaults:
+  timeout_ms: 10000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 2 }
+
+legal:
+  resale_approved: false
+  tos_url: https://prs.ms.gov.pl/krs/openApi
+  notes: 'Otwarte API Ministerstwa Sprawiedliwości. Bezpłatnie; dane osobowe członków zarządu — minimalizacja (RODO).'
+
+capabilities:
+  - id: krs.company.summary
+    title: KRS company basics
+    summary: Basic data of a Polish company from the KRS register (name, legal form, NIP/REGON, address) by KRS number.
+    tags: [company, poland, registry, krs, nip, regon, kyc]
+    request:
+      method: GET
+      path: /OdpisAktualny/{{args.krs}}
+      query: { rejestr: '{{args.register}}', format: json }
+    input_schema:
+      type: object
+      required: [krs]
+      properties:
+        krs:
+          { type: string, pattern: '^\d{10}$', description: '10-digit KRS number, e.g. 0000028860' }
+        register:
+          {
+            type: string,
+            enum: [P, S],
+            default: P,
+            description: 'P = entrepreneurs, S = associations',
+          }
+    response:
+      select: '$.odpis.dane.dzial1'
+      output_hint: '{ danePodmiotu: { formaPrawna, identyfikatory: { nip, regon }, nazwa }, siedzibaIAdres }'
+
+  - id: krs.company.extract
+    title: KRS full current extract
+    summary: Full current KRS extract of a Polish company (capital, board, shareholders, business activity).
+    tags: [company, poland, registry, krs, board, management, owner]
+    request:
+      method: GET
+      path: /OdpisAktualny/{{args.krs}}
+      query: { rejestr: '{{args.register}}', format: json }
+    input_schema:
+      type: object
+      required: [krs]
+      properties:
+        krs: { type: string, pattern: '^\d{10}$' }
+        register: { type: string, enum: [P, S], default: P }
+    response:
+      select: '$.odpis'
+      output_hint: '{ naglowekA: {...}, dane: { dzial1, dzial2 (board), dzial3 (activity), … } }'

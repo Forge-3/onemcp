@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: wikipedia
+  name: Wikipedia
+  homepage: https://www.wikipedia.org
+  trust_tier: verified
+  description: Encyclopedia article search and summaries (English and Polish).
+
+adapter: http-manifest
+
+base_url: https://en.wikipedia.org/api/rest_v1
+egress:
+  allow_hosts: [en.wikipedia.org, pl.wikipedia.org]
+
+defaults:
+  timeout_ms: 5000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 10 }
+
+legal:
+  resale_approved: false
+  tos_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+  notes: 'Treści CC BY-SA 4.0 (wymagana atrybucja). Bezpłatnie.'
+
+capabilities:
+  - id: wikipedia.page.search
+    title: Search Wikipedia
+    summary: Search English Wikipedia articles by keywords; returns titles and short descriptions.
+    tags: [wikipedia, encyclopedia, search, article, knowledge]
+    base_url: https://en.wikipedia.org/w/rest.php/v1
+    request:
+      method: GET
+      path: /search/page
+      query: { q: '{{args.query}}', limit: '{{args.limit}}' }
+    input_schema:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string, minLength: 2 }
+        limit: { type: integer, minimum: 1, maximum: 10, default: 5 }
+    response:
+      select: '$.pages[*]'
+      output_hint: '[{ key, title, description, excerpt }]'
+
+  - id: wikipedia.page.summary
+    title: Wikipedia article summary
+    summary: Short summary (lead paragraph) of an English Wikipedia article by exact title.
+    tags: [wikipedia, encyclopedia, summary, article, knowledge]
+    request:
+      method: GET
+      path: /page/summary/{{args.title}}
+    input_schema:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, description: "Article title, e.g. 'Ethereum'" }
+    response:
+      select: '$'
+      output_hint: '{ title, description, extract, content_urls }'
+
+  - id: wikipedia.page.summary_pl
+    title: Polish Wikipedia summary
+    summary: Short summary of a Polish-language Wikipedia article (pl.wikipedia.org) by exact title.
+    tags: [wikipedia, encyclopedia, summary, article, polish, polski]
+    base_url: https://pl.wikipedia.org/api/rest_v1
+    request:
+      method: GET
+      path: /page/summary/{{args.title}}
+    input_schema:
+      type: object
+      required: [title]
+      properties:
+        title:
+          { type: string, minLength: 1, description: "Tytuł artykułu, np. 'Narodowy_Bank_Polski'" }
+    response:
+      select: '$'
+      output_hint: '{ title, description, extract }'

@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: nbp
+  name: Narodowy Bank Polski (NBP)
+  homepage: https://api.nbp.pl
+  trust_tier: verified
+  description: Official PLN exchange rates and gold prices published by the National Bank of Poland.
+
+adapter: http-manifest
+
+base_url: https://api.nbp.pl/api
+egress:
+  allow_hosts: [api.nbp.pl]
+
+defaults:
+  timeout_ms: 5000
+  cache_ttl_s: 600
+  rate_limit: { rps: 10 }
+
+legal:
+  resale_approved: false
+  tos_url: https://api.nbp.pl
+  notes: 'Dane publiczne NBP, bez opłat. Brak odsprzedaży — udostępniamy bezpłatnie.'
+
+capabilities:
+  - id: nbp.rates.current
+    title: NBP exchange rate
+    summary: Official current NBP exchange rate of a currency against the Polish zloty (PLN), e.g. USD, EUR, CHF.
+    tags: [fx, currency, exchange, rate, pln, poland, central_bank]
+    request:
+      method: GET
+      path: /exchangerates/rates/{{args.table}}/{{args.code}}/
+      query: { format: json }
+    input_schema:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z]{3}$', description: "ISO 4217 code, e.g. 'USD'" }
+        table:
+          { type: string, enum: [a, b, c], default: a, description: 'a = mid rates, c = bid/ask' }
+    response:
+      select: '$'
+      output_hint: '{ code, currency, rates: [{ effectiveDate, mid | bid, ask }] }'
+
+  - id: nbp.rates.last_n
+    title: NBP rate history (last N)
+    summary: Last N official NBP exchange rates of a currency against PLN (history up to 255 quotes).
+    tags: [fx, currency, exchange, rate, pln, history]
+    request:
+      method: GET
+      path: /exchangerates/rates/{{args.table}}/{{args.code}}/last/{{args.count}}/
+      query: { format: json }
+    input_schema:
+      type: object
+      required: [code, count]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z]{3}$' }
+        count: { type: integer, minimum: 1, maximum: 255 }
+        table: { type: string, enum: [a, b, c], default: a }
+    response:
+      select: '$.rates'
+      output_hint: '[{ no, effectiveDate, mid }]'
+
+  - id: nbp.rates.on_date
+    title: NBP rate on a date
+    summary: Official NBP exchange rate of a currency against PLN on a given date (YYYY-MM-DD, business days).
+    tags: [fx, currency, exchange, rate, pln, historical, date]
+    request:
+      method: GET
+      path: /exchangerates/rates/{{args.table}}/{{args.code}}/{{args.date}}/
+      query: { format: json }
+    input_schema:
+      type: object
+      required: [code, date]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z]{3}$' }
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        table: { type: string, enum: [a, b, c], default: a }
+    response:
+      select: '$.rates'
+      output_hint: '[{ no, effectiveDate, mid }]'
+
+  - id: nbp.rates.table
+    title: NBP rates table
+    summary: Full current NBP table of exchange rates for all currencies against PLN (table A, B or C).
+    tags: [fx, currency, exchange, rates, table, pln, all]
+    request:
+      method: GET
+      path: /exchangerates/tables/{{args.table}}/
+      query: { format: json }
+    input_schema:
+      type: object
+      properties:
+        table: { type: string, enum: [a, b, c], default: a }
+    response:
+      select: '$[0]'
+      output_hint: '{ table, effectiveDate, rates: [{ currency, code, mid }] }'
+
+  - id: nbp.gold.price
+    title: NBP gold price
+    summary: Current price of gold (PLN per 1 gram, 1000 fineness) published by the National Bank of Poland.
+    tags: [gold, price, commodity, pln, poland]
+    request:
+      method: GET
+      path: /cenyzlota/
+      query: { format: json }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$'
+      output_hint: '[{ data, cena }]'

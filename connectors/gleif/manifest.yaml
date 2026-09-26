@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: gleif
+  name: GLEIF (LEI registry)
+  homepage: https://www.gleif.org
+  trust_tier: verified
+  description: Global Legal Entity Identifier registry — legal entities, LEI codes and ownership (KYC).
+
+adapter: http-manifest
+
+base_url: https://api.gleif.org/api/v1
+egress:
+  allow_hosts: [api.gleif.org]
+
+defaults:
+  timeout_ms: 8000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 5 }
+
+legal:
+  resale_approved: false
+  tos_url: https://www.gleif.org/en/meta/lei-data-terms-of-use
+  notes: 'Dane LEI są otwarte (CC0). Bezpłatnie.'
+
+capabilities:
+  - id: gleif.lei.search
+    title: Search legal entities (LEI)
+    summary: Search companies and legal entities by name in the global LEI registry (KYC, counterparty checks).
+    tags: [company, entity, legal, lei, kyc, registry, search]
+    request:
+      method: GET
+      path: /lei-records
+      headers: { accept: application/vnd.api+json }
+      query: { 'filter[fulltext]': '{{args.name}}', 'page[size]': '{{args.limit}}' }
+    input_schema:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, description: Company name or part of it }
+        limit: { type: integer, minimum: 1, maximum: 20, default: 5 }
+    response:
+      select: '$.data[*].attributes'
+      output_hint: '[{ lei, entity: { legalName: {name}, legalAddress, jurisdiction, status }, registration: {status} }]'
+
+  - id: gleif.lei.get
+    title: Legal entity by LEI
+    summary: Full LEI record of a legal entity — legal name, addresses, jurisdiction, status — by 20-char LEI code.
+    tags: [company, entity, legal, lei, kyc, registry]
+    request:
+      method: GET
+      path: /lei-records/{{args.lei}}
+      headers: { accept: application/vnd.api+json }
+    input_schema:
+      type: object
+      required: [lei]
+      properties:
+        lei: { type: string, pattern: '^[A-Z0-9]{20}$' }
+    response:
+      select: '$.data.attributes'
+      output_hint: '{ lei, entity: { legalName, legalAddress, headquartersAddress, jurisdiction, legalForm, status }, registration }'
+
+  - id: gleif.lei.direct_parent
+    title: Direct parent entity (LEI)
+    summary: Direct parent company (ownership) of a legal entity by LEI, if reported.
+    tags: [company, ownership, parent, lei, kyc, owner]
+    request:
+      method: GET
+      path: /lei-records/{{args.lei}}/direct-parent
+      headers: { accept: application/vnd.api+json }
+    input_schema:
+      type: object
+      required: [lei]
+      properties:
+        lei: { type: string, pattern: '^[A-Z0-9]{20}$' }
+    response:
+      select: '$.data.attributes'
+      output_hint: '{ lei, entity: { legalName, jurisdiction } }'
