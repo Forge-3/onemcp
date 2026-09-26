@@ -34,7 +34,7 @@ Plik czytają Claude Code (przez `CLAUDE.md`), DeepSeek Harness, Codex i inne ag
 
 - TypeScript `strict`, bez `any` (wyjątki tylko z komentarzem `// eslint-disable-next-line … — powód`).
 - Każde zadanie ma testy. Kod oznaczony 🔒 lub 💰 w TASKS.md wymaga testów negatywnych: nadużycie, idempotencja, wyścig.
-- Przed oddaniem uruchom: `pnpm format:check && pnpm -r lint && pnpm -r typecheck && pnpm -r test`.
+- Przed oddaniem uruchom: `pnpm format:check && pnpm -r lint && pnpm -r typecheck && pnpm test`.
 - Na ścieżce krytycznej gateway (auth → call) nie dodawaj synchronicznych zapytań do Postgresa bez uzasadnienia. Każda zmiana tej ścieżki wymaga pomiaru (benchmark lub k6) i wyniku w opisie PR.
 - Błędy do agenta zwracaj jako `OnemcpError` z kodem z [docs/meta-tools.md](docs/meta-tools.md), krótko i bez stack trace.
 - Odpowiedzi meta-narzędzi mają być **oszczędne w tokenach**: każde nowe pole w odpowiedzi musi być uzasadnione.

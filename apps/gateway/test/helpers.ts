@@ -268,7 +268,8 @@ export async function addByokCredential(
 
 /** Unpublish connectors left over by previous runs (test DB only) so search results are deterministic. */
 export async function resetTestCatalog(db: Db): Promise<void> {
-  await db.$executeRaw`UPDATE "Connector" SET "currentVersionId" = NULL WHERE "slug" ~ '^(mock|byok|evil|fail)_[0-9a-f]{8}$'`;
+  // Only connectors left by earlier runs (> 10 min old): suites of other packages may run concurrently.
+  await db.$executeRaw`UPDATE "Connector" SET "currentVersionId" = NULL WHERE "slug" ~ '^(mock|byok|evil|fail)_[0-9a-f]{8}$' AND "createdAt" < now() - interval '10 minutes'`;
 }
 
 export async function publishTestManifest(db: Db, manifest: unknown): Promise<void> {

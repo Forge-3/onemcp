@@ -107,7 +107,11 @@ describe('MCP endpoint (OMCP-201)', () => {
 
 describe('search / describe (OMCP-202)', () => {
   it('finds capabilities and returns short cards', async () => {
-    const r = await callTool(client, 'onemcp_search', { query: 'zorblax quantum price', limit: 3 });
+    const r = await callTool(client, 'onemcp_search', {
+      query: `${slug} zorblax quantum price`,
+      limit: 3,
+      filters: { providers: [slug] },
+    });
     expect(r.isError).toBe(false);
     const card = r.body.results[0];
     expect(card).toEqual({
@@ -249,7 +253,11 @@ describe('call (OMCP-204/205/206/207, 💰 F5)', () => {
     }
     const r = await callTool(client, 'onemcp_call', { id: `${failSlug}.fail.always` });
     expect(r.body.error).toMatchObject({ code: 'UNAVAILABLE', retry_after_s: 30 });
-    const s = await callTool(client, 'onemcp_search', { query: 'wibblywobbly', limit: 10 });
+    const s = await callTool(client, 'onemcp_search', {
+      query: `${failSlug} wibblywobbly`,
+      limit: 5,
+      filters: { providers: [failSlug] },
+    });
     expect(
       s.body.results.find((c: { id: string }) => c.id === `${failSlug}.fail.always`)?.status,
     ).toBe('degraded');
@@ -287,8 +295,9 @@ describe('BYOK (OMCP-505)', () => {
     expect(r.body.error.code).toBe('FORBIDDEN');
     expect(r.body.error.message).toMatch(/BYOK/);
     const s = await callTool(client, 'onemcp_search', {
-      query: 'quuxly byok protected',
-      limit: 10,
+      query: `${byokSlug} quuxly byok protected`,
+      limit: 5,
+      filters: { providers: [byokSlug] },
     });
     expect(
       s.body.results.find((c: { id: string }) => c.id === `${byokSlug}.secret.check`)?.cost,
@@ -320,7 +329,10 @@ describe('policies, scopes, funds, limits (OMCP-404/405/507)', () => {
       deny: [`${slug}.price.*`],
     });
     const c = await mcpClient(url, o.key);
-    const s = await callTool(c, 'onemcp_search', { query: 'zorblax quantum price', limit: 10 });
+    const s = await callTool(c, 'onemcp_search', {
+      query: `${slug} zorblax quantum price`,
+      limit: 10,
+    });
     expect(s.body.results.map((x: { id: string }) => x.id)).not.toContain(`${slug}.price.simple`);
     const r = await callTool(c, 'onemcp_call', { id: `${slug}.price.simple`, args: { ids: 'x' } });
     expect(r.body.error.code).toBe('FORBIDDEN');

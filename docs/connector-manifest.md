@@ -69,6 +69,22 @@ capabilities:
     cache_ttl_s: 10
 ```
 
+## Pola dodane w implementacji v1 (zgodne wstecz)
+
+| Pole                                                  | Znaczenie                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `provider.description`                                | opis dostawcy (katalog)                                                                    |
+| `auth.optional: true`                                 | wywołuj bez klucza, gdy org/platforma go nie ma (np. publiczny tier z opcjonalnym kluczem) |
+| `auth.prefix`                                         | prefiks wartości nagłówka (np. `Token `)                                                   |
+| `pricing.platform_fee_micros`                         | nasza opłata za wywołanie (także BYOK i darmowe źródła); nie wymaga `resale_approved`      |
+| `capabilities[].base_url`                             | inny host/ścieżka bazowa dla jednej capability (host musi być w `egress.allow_hosts`)      |
+| `capabilities[].pagination`                           | `{ style: page \| offset \| cursor, param, start, page_size?, next_cursor_path? }`         |
+| `capabilities[].examples`                             | przykładowe argumenty (playground, `describe`)                                             |
+| `capabilities[].handoff`                              | `allowed \| forbidden` (domyślnie `forbidden`)                                             |
+| `capabilities[].tool` + `mcp.url` + `mcp.tool_hashes` | adapter `mcp-upstream`; **każde** narzędzie musi mieć przypięty hash (`import-mcp`)        |
+
+Szablony: wartość będąca w całości `{{args.x}}` wstawiana jest jako surowa wartość JSON (w `body`) albo pomijana, gdy argumentu brak (query, nagłówki). Wartości domyślne z `input_schema.default` uzupełnia walidator. Uwaga: JSONB nie zachowuje kolejności kluczy `query`.
+
 ## Pola: zasady
 
 - `id` capability: `<provider.slug>.<group>.<action>`, snake_case, unikalne globalnie.
@@ -90,6 +106,13 @@ capabilities:
 ## Walidacja i publikacja
 
 ```bash
-pnpm connector:validate connectors/coingecko
-pnpm connector:publish  connectors/coingecko   # status → review; publikacja wymaga zatwierdzenia
+pnpm connector:validate                          # wszystkie konektory
+pnpm --filter @onemcp/connector-sdk cli publish ../../connectors/nbp            # → status review
+pnpm connector:publish                           # dev/demo: publikacja wszystkich z --approve
+pnpm --filter @onemcp/connector-sdk cli import-openapi spec.json --provider acme --out ../../connectors/acme
+pnpm --filter @onemcp/connector-sdk cli import-har rec.har --provider acme --out ../../connectors/acme
+pnpm --filter @onemcp/connector-sdk cli import-mcp https://mcp.example.com/mcp --provider acme_mcp --out ../../connectors/acme_mcp
+pnpm connector:readme                            # README konektorów generowane z manifestów
 ```
+
+JSON Schema manifestu dla edytorów: `packages/connector-sdk/schema/connector-manifest.schema.json` (w manifestach: `# yaml-language-server: $schema=…`). W produkcji wersje w `review` zatwierdza operator w Connector Studio (checklista prawna).
