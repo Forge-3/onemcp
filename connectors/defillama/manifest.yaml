@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: defillama
+  name: DefiLlama
+  homepage: https://defillama.com
+  trust_tier: community
+  description: DeFi analytics — TVL of protocols and chains, stablecoins, token prices.
+
+adapter: http-manifest
+
+base_url: https://api.llama.fi
+egress:
+  allow_hosts: [api.llama.fi, coins.llama.fi, stablecoins.llama.fi]
+
+defaults:
+  timeout_ms: 8000
+  cache_ttl_s: 300
+  rate_limit: { rps: 5 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://defillama.com/docs/api
+  notes: 'Darmowe publiczne API. Pobieramy wyłącznie opłatę platformową.'
+
+capabilities:
+  - id: defillama.protocol.tvl
+    title: Protocol TVL
+    summary: Current total value locked (TVL, USD) of a DeFi protocol, e.g. 'aave', 'uniswap', 'lido'.
+    tags: [defi, tvl, protocol, locked, liquidity]
+    request:
+      method: GET
+      path: /tvl/{{args.protocol}}
+    input_schema:
+      type: object
+      required: [protocol]
+      properties:
+        protocol: { type: string, description: "DefiLlama protocol slug, e.g. 'aave'" }
+    response:
+      select: '$'
+      output_hint: number (USD)
+
+  - id: defillama.chains.tvl
+    title: TVL by chain
+    summary: Current DeFi TVL (USD) of every blockchain (Ethereum, Solana, …), largest first.
+    tags: [defi, tvl, chain, blockchain, ranking]
+    request: { method: GET, path: /v2/chains }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$'
+      output_hint: '[{ name, tvl, tokenSymbol, chainId }]'
+
+  - id: defillama.coins.price
+    title: Token prices (DefiLlama)
+    summary: Current USD price of tokens by 'chain:address' or 'coingecko:<id>' keys, e.g. 'coingecko:ethereum'.
+    tags: [crypto, token, price, defi, contract]
+    base_url: https://coins.llama.fi
+    request:
+      method: GET
+      path: /prices/current/{{args.coins}}
+    input_schema:
+      type: object
+      required: [coins]
+      properties:
+        coins:
+          {
+            type: string,
+            description: "Comma-separated keys, e.g. 'coingecko:ethereum,ethereum:0xdac17f958d2ee523a2206206994597c13d831ec7'",
+          }
+    response:
+      select: '$.coins'
+      output_hint: '{ <key>: { price, symbol, timestamp, confidence } }'
+    cache_ttl_s: 60
+
+  - id: defillama.stablecoins.list
+    title: Stablecoins market caps
+    summary: Stablecoins with their circulating supply (market cap) and peg type, e.g. USDT, USDC, DAI.
+    tags: [stablecoin, defi, market, supply, usdt, usdc]
+    base_url: https://stablecoins.llama.fi
+    request:
+      method: GET
+      path: /stablecoins
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$.peggedAssets[*]'
+      output_hint: '[{ name, symbol, pegType, circulating: { peggedUSD } }]'
+    cache_ttl_s: 900

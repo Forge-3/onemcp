@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "onemcp/connector@1"
+    },
+    "provider": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,40}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "homepage": {
+          "type": "string",
+          "format": "uri"
+        },
+        "trust_tier": {
+          "default": "community",
+          "type": "string",
+          "enum": ["verified", "community", "experimental"]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": ["slug", "name"],
+      "additionalProperties": false
+    },
+    "adapter": {
+      "type": "string",
+      "enum": ["openapi", "http-manifest", "mcp-upstream", "browser"]
+    },
+    "base_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "egress": {
+      "type": "object",
+      "properties": {
+        "allow_hosts": {
+          "minItems": 1,
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?=.{1,253}$)([a-z0-9-]+\\.)*[a-z0-9-]+$"
+          }
+        }
+      },
+      "required": ["allow_hosts"],
+      "additionalProperties": false
+    },
+    "auth": {
+      "default": {
+        "type": "none",
+        "byok": "forbidden",
+        "optional": false
+      },
+      "type": "object",
+      "properties": {
+        "type": {
+          "default": "none",
+          "type": "string",
+          "enum": ["none", "header", "query", "bearer", "basic", "oauth2_client_credentials"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "prefix": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "credential": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,40}$"
+        },
+        "byok": {
+          "default": "forbidden",
+          "type": "string",
+          "enum": ["allowed", "required", "forbidden"]
+        },
+        "optional": {
+          "default": false,
+          "description": "Call without credentials when none is configured",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "defaults": {
+      "default": {
+        "timeout_ms": 8000,
+        "cache_ttl_s": 0
+      },
+      "type": "object",
+      "properties": {
+        "timeout_ms": {
+          "default": 8000,
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 60000
+        },
+        "cache_ttl_s": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "rate_limit": {
+          "type": "object",
+          "properties": {
+            "rps": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10000
+            }
+          },
+          "required": ["rps"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "pricing": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "default": "USD",
+          "type": "string",
+          "const": "USD"
+        },
+        "upstream_per_call_micros": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "markup_bps": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "per_unit": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1,
+              "description": "JSONPath-lite to a number or array (array → its length)"
+            },
+            "micros": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": ["field", "micros"]
+        },
+        "platform_fee_micros": {
+          "default": 0,
+          "description": "Our fee per call (charged also for BYOK and free upstreams)",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "legal": {
+      "type": "object",
+      "properties": {
+        "resale_approved": {
+          "type": "boolean"
+        },
+        "tos_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": ["resale_approved"],
+      "additionalProperties": false
+    },
+    "mcp": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "tool_hashes": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "required": ["url"],
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "tags": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "base_url": {
+            "description": "Override of the connector base_url (host must be allowlisted)",
+            "type": "string",
+            "format": "uri"
+          },
+          "request": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "default": "GET",
+                "type": "string",
+                "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 500,
+                "format": "starts_with",
+                "pattern": "^\\/.*"
+              },
+              "query": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "headers": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "body": {}
+            },
+            "required": ["path"],
+            "additionalProperties": false
+          },
+          "tool": {
+            "description": "mcp-upstream: upstream tool name",
+            "type": "string"
+          },
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "object"
+              }
+            },
+            "required": ["type"],
+            "additionalProperties": {},
+            "description": "JSON Schema (draft 2020-12 subset) of the capability arguments"
+          },
+          "response": {
+            "default": {
+              "select": "$"
+            },
+            "type": "object",
+            "properties": {
+              "select": {
+                "default": "$",
+                "type": "string"
+              },
+              "output_hint": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "style": {
+                "type": "string",
+                "enum": ["page", "offset", "cursor"]
+              },
+              "param": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Query parameter carrying the page/offset/cursor"
+              },
+              "start": {
+                "default": 1,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "page_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "next_cursor_path": {
+                "description": "For style=cursor: JSONPath-lite to next cursor",
+                "type": "string"
+              }
+            },
+            "required": ["style", "param"],
+            "additionalProperties": false
+          },
+          "cache_ttl_s": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 60000
+          },
+          "pricing": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "default": "USD",
+                "type": "string",
+                "const": "USD"
+              },
+              "upstream_per_call_micros": {
+                "default": 0,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "markup_bps": {
+                "default": 0,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "per_unit": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "JSONPath-lite to a number or array (array → its length)"
+                  },
+                  "micros": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["field", "micros"]
+              },
+              "platform_fee_micros": {
+                "default": 0,
+                "description": "Our fee per call (charged also for BYOK and free upstreams)",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "handoff": {
+            "default": "forbidden",
+            "type": "string",
+            "enum": ["allowed", "forbidden"]
+          },
+          "examples": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": ["id", "title", "summary", "input_schema"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema", "provider", "adapter", "base_url", "egress", "legal", "capabilities"],
+  "additionalProperties": false
+}

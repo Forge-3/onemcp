@@ -2,7 +2,7 @@
   "name": "onemcp",
   "private": true,
   "type": "module",
-  "description": "onemcp — search engine and unified billing layer for AI tools (MCP, APIs, websites)",
+  "description": "onemcp \u2014 search engine and unified billing layer for AI tools (MCP, APIs, websites)",
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
@@ -13,7 +13,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "infra:up": "docker compose up -d --wait",
-    "infra:down": "docker compose down"
+    "infra:down": "docker compose down",
+    "db:migrate": "pnpm --filter @onemcp/db migrate:deploy",
+    "db:seed": "pnpm --filter @onemcp/db seed",
+    "connector:validate": "pnpm --filter @onemcp/connector-sdk cli validate --all ../../connectors",
+    "connector:publish": "pnpm --filter @onemcp/connector-sdk cli publish --all ../../connectors --approve",
+    "connector:readme": "pnpm --filter @onemcp/connector-sdk cli readme --all ../../connectors",
+    "search:eval": "pnpm --filter @onemcp/connector-sdk eval --min-recall5 0.9"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
