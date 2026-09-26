@@ -5,7 +5,9 @@ import { hasScope, isAllowedByPolicy } from './glob.js';
 describe('OnemcpError', () => {
   it('serializes per contract', () => {
     const e = new OnemcpError('RATE_LIMITED', 'Too many requests.', { retryAfterS: 2 });
-    expect(e.toJSON()).toEqual({ error: { code: 'RATE_LIMITED', message: 'Too many requests.', retry_after_s: 2 } });
+    expect(e.toJSON()).toEqual({
+      error: { code: 'RATE_LIMITED', message: 'Too many requests.', retry_after_s: 2 },
+    });
     expect(e.httpStatus).toBe(429);
   });
 

@@ -6,3 +6,5 @@ export * from './meta-tools.js';
 export * from './constants.js';
 export * from './billing-events.js';
 export * from './crypto.js';
+export * from './kms.js';
+export * from './redis-billing.js';

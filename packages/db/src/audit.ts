@@ -12,21 +12,35 @@ export interface AuditInput {
   at?: Date;
 }
 
-function chainHash(prevHash: string, e: {
-  orgId: string | null;
-  actor: string;
-  action: string;
-  target: string | null;
-  payloadHash: string;
-  createdAt: Date;
-}): string {
+function chainHash(
+  prevHash: string,
+  e: {
+    orgId: string | null;
+    actor: string;
+    action: string;
+    target: string | null;
+    payloadHash: string;
+    createdAt: Date;
+  },
+): string {
   return sha256Hex(
-    [prevHash, e.orgId ?? '', e.actor, e.action, e.target ?? '', e.payloadHash, e.createdAt.toISOString()].join('|'),
+    [
+      prevHash,
+      e.orgId ?? '',
+      e.actor,
+      e.action,
+      e.target ?? '',
+      e.payloadHash,
+      e.createdAt.toISOString(),
+    ].join('|'),
   );
 }
 
 /** Append an audit event to the global hash chain. Serialized by an advisory lock. Run inside withSystem. */
-export async function appendAudit(tx: Tx, input: AuditInput): Promise<{ seq: bigint; hash: string }> {
+export async function appendAudit(
+  tx: Tx,
+  input: AuditInput,
+): Promise<{ seq: bigint; hash: string }> {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('onemcp_audit_chain'))`;
   const last = await tx.auditEvent.findFirst({ orderBy: { seq: 'desc' }, select: { hash: true } });
   const prevHash = last?.hash ?? AUDIT_GENESIS;
@@ -34,7 +48,14 @@ export async function appendAudit(tx: Tx, input: AuditInput): Promise<{ seq: big
   const createdAt = input.at ?? new Date();
   const payloadHash = sha256Hex(canonicalJson(payload));
   const target = input.target ?? null;
-  const hash = chainHash(prevHash, { orgId: input.orgId, actor: input.actor, action: input.action, target, payloadHash, createdAt });
+  const hash = chainHash(prevHash, {
+    orgId: input.orgId,
+    actor: input.actor,
+    action: input.action,
+    target,
+    payloadHash,
+    createdAt,
+  });
   const row = await tx.auditEvent.create({
     data: {
       orgId: input.orgId,
@@ -72,12 +93,14 @@ export async function verifyAuditChain(tx: Tx, batch = 1000): Promise<AuditVerif
     });
     if (rows.length === 0) return { ok: true, checked };
     for (const r of rows) {
-      if (r.prevHash !== prevHash) return { ok: false, checked, brokenAtSeq: r.seq, reason: 'prevHash mismatch' };
+      if (r.prevHash !== prevHash)
+        return { ok: false, checked, brokenAtSeq: r.seq, reason: 'prevHash mismatch' };
       if (sha256Hex(canonicalJson(r.payload)) !== r.payloadHash) {
         return { ok: false, checked, brokenAtSeq: r.seq, reason: 'payload hash mismatch' };
       }
       const expected = chainHash(prevHash, r);
-      if (expected !== r.hash) return { ok: false, checked, brokenAtSeq: r.seq, reason: 'hash mismatch' };
+      if (expected !== r.hash)
+        return { ok: false, checked, brokenAtSeq: r.seq, reason: 'hash mismatch' };
       prevHash = r.hash;
       checked++;
       cursor = r.seq;

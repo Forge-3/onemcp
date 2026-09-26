@@ -22,9 +22,15 @@ export class LedgerInvariantError extends Error {}
 const ORG_TYPES = new Set(['wallet', 'reserve', 'receivable']);
 
 /** Get or create a ledger account. Must run inside withSystem (global accounts have orgId NULL). */
-export async function ensureAccount(tx: Tx, orgId: string | null, type: LedgerAccountType): Promise<string> {
+export async function ensureAccount(
+  tx: Tx,
+  orgId: string | null,
+  type: LedgerAccountType,
+): Promise<string> {
   if (ORG_TYPES.has(type) !== (orgId !== null)) {
-    throw new LedgerInvariantError(`Account type ${type} ${orgId ? 'cannot' : 'must'} belong to an org`);
+    throw new LedgerInvariantError(
+      `Account type ${type} ${orgId ? 'cannot' : 'must'} belong to an org`,
+    );
   }
   const id = `la_${randomUUID()}`;
   await tx.$executeRaw`
@@ -42,14 +48,20 @@ export async function ensureAccount(tx: Tx, orgId: string | null, type: LedgerAc
  * Post a balanced double-entry transaction. Idempotent by `txKey`: a repeated post returns
  * `{ created: false }` and writes nothing. Σ amount must be 0 (also enforced by a deferred DB trigger).
  */
-export async function postLedgerTx(tx: Tx, input: PostInput): Promise<{ txId: string; created: boolean }> {
-  if (input.lines.length < 2) throw new LedgerInvariantError('A transaction needs at least 2 entries');
+export async function postLedgerTx(
+  tx: Tx,
+  input: PostInput,
+): Promise<{ txId: string; created: boolean }> {
+  if (input.lines.length < 2)
+    throw new LedgerInvariantError('A transaction needs at least 2 entries');
   let sum = 0n;
   for (const l of input.lines) {
-    if (typeof l.amount !== 'bigint') throw new LedgerInvariantError('Amounts must be bigint micros');
+    if (typeof l.amount !== 'bigint')
+      throw new LedgerInvariantError('Amounts must be bigint micros');
     sum += l.amount;
   }
-  if (sum !== 0n) throw new LedgerInvariantError(`Unbalanced transaction ${input.txKey}: sum=${sum}`);
+  if (sum !== 0n)
+    throw new LedgerInvariantError(`Unbalanced transaction ${input.txKey}: sum=${sum}`);
 
   const txId = `ltx_${randomUUID()}`;
   const metadata = input.metadata ? JSON.stringify(input.metadata) : null;
@@ -59,7 +71,9 @@ export async function postLedgerTx(tx: Tx, input: PostInput): Promise<{ txId: st
     ON CONFLICT ("txKey") DO NOTHING
     RETURNING "id"`;
   if (inserted.length === 0) {
-    const existing = await tx.ledgerTransaction.findUniqueOrThrow({ where: { txKey: input.txKey } });
+    const existing = await tx.ledgerTransaction.findUniqueOrThrow({
+      where: { txKey: input.txKey },
+    });
     return { txId: existing.id, created: false };
   }
 
@@ -69,13 +83,18 @@ export async function postLedgerTx(tx: Tx, input: PostInput): Promise<{ txId: st
     const accountId = await ensureAccount(tx, l.orgId, l.type);
     data.push({ txId, accountId, orgId: l.orgId, amountMicros: l.amount });
   }
-  if (data.length < 2) throw new LedgerInvariantError('A transaction needs at least 2 non-zero entries');
+  if (data.length < 2)
+    throw new LedgerInvariantError('A transaction needs at least 2 non-zero entries');
   await tx.ledgerEntry.createMany({ data });
   return { txId, created: true };
 }
 
 /** Balance of one account = Σ entries (the ledger is the source of truth, not a column). */
-export async function getAccountBalance(tx: Tx, orgId: string | null, type: LedgerAccountType): Promise<bigint> {
+export async function getAccountBalance(
+  tx: Tx,
+  orgId: string | null,
+  type: LedgerAccountType,
+): Promise<bigint> {
   const rows = await tx.$queryRaw<{ total: bigint | null }[]>`
     SELECT coalesce(sum(e."amountMicros"), 0)::bigint AS total
     FROM "LedgerEntry" e JOIN "LedgerAccount" a ON a."id" = e."accountId"

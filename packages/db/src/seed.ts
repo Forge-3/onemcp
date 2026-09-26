@@ -41,7 +41,12 @@ async function main(): Promise<void> {
     const admin = await tx.user.upsert({
       where: { email: 'admin@onemcp.dev' },
       update: {},
-      create: { email: 'admin@onemcp.dev', name: 'Platform Admin', passwordHash, isPlatformAdmin: true },
+      create: {
+        email: 'admin@onemcp.dev',
+        name: 'Platform Admin',
+        passwordHash,
+        isPlatformAdmin: true,
+      },
     });
     const demoUser = await tx.user.upsert({
       where: { email: 'demo@onemcp.dev' },
@@ -85,7 +90,13 @@ async function main(): Promise<void> {
     await tx.policy.upsert({
       where: { orgId: demo.id },
       update: {},
-      create: { orgId: demo.id, allow: [], deny: [], dailyLimitMicros: Money.fromUsd('5'), lowBalanceAlertMicros: Money.fromUsd('2') },
+      create: {
+        orgId: demo.id,
+        allow: [],
+        deny: [],
+        dailyLimitMicros: Money.fromUsd('5'),
+        lowBalanceAlertMicros: Money.fromUsd('2'),
+      },
     });
     await tx.policy.upsert({
       where: { orgId: acme.id },

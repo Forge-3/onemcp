@@ -27,10 +27,18 @@ export function matchesAny(patterns: readonly string[], value: string): boolean 
  * Scope check. Scopes: `*` (all), `search`, `describe`, `balance`, `call` (any capability),
  * `call:<glob>` (e.g. `call:coingecko.*`).
  */
-export function hasScope(scopes: readonly string[], action: string, capabilityId?: string): boolean {
+export function hasScope(
+  scopes: readonly string[],
+  action: string,
+  capabilityId?: string,
+): boolean {
   for (const s of scopes) {
     if (s === '*' || s === action) return true;
-    if (capabilityId && s.startsWith(`${action}:`) && matchesGlob(s.slice(action.length + 1), capabilityId)) {
+    if (
+      capabilityId &&
+      s.startsWith(`${action}:`) &&
+      matchesGlob(s.slice(action.length + 1), capabilityId)
+    ) {
       return true;
     }
   }
@@ -43,7 +51,10 @@ export interface OrgPolicyRules {
 }
 
 /** Org allow/deny: deny wins; non-empty allow list means "only these". */
-export function isAllowedByPolicy(policy: OrgPolicyRules | null | undefined, capabilityId: string): boolean {
+export function isAllowedByPolicy(
+  policy: OrgPolicyRules | null | undefined,
+  capabilityId: string,
+): boolean {
   if (!policy) return true;
   if (matchesAny(policy.deny, capabilityId)) return false;
   if (policy.allow.length > 0) return matchesAny(policy.allow, capabilityId);

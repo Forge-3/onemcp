@@ -11,7 +11,9 @@ beforeAll(async () => {
   orgB = await createOrg(db, 'B');
   for (const orgId of [orgA, orgB]) {
     await withOrg(db, orgId, (tx) =>
-      tx.apiKey.create({ data: { orgId, name: 'k', prefix: `p${orgId.slice(-11)}`, hash: 'h', scopes: ['*'] } }),
+      tx.apiKey.create({
+        data: { orgId, name: 'k', prefix: `p${orgId.slice(-11)}`, hash: 'h', scopes: ['*'] },
+      }),
     );
   }
 });
@@ -37,13 +39,22 @@ describe('RLS (OMCP-102)', () => {
     expect(leaked).toEqual([]);
     await expect(
       withOrg(db, orgA, (tx) =>
-        tx.apiKey.create({ data: { orgId: orgB, name: 'evil', prefix: `e${orgB.slice(-11)}`, hash: 'h', scopes: [] } }),
+        tx.apiKey.create({
+          data: { orgId: orgB, name: 'evil', prefix: `e${orgB.slice(-11)}`, hash: 'h', scopes: [] },
+        }),
       ),
     ).rejects.toThrow();
   });
 
   it('cannot escape via raw SQL inside withOrg', async () => {
-    const rows = await withOrg(db, orgA, (tx) => tx.$queryRaw<{ n: bigint }[]>`SELECT count(*)::bigint AS n FROM "ApiKey" WHERE "orgId" = ${orgB}`);
+    const rows = await withOrg(
+      db,
+      orgA,
+      (tx) =>
+        tx.$queryRaw<
+          { n: bigint }[]
+        >`SELECT count(*)::bigint AS n FROM "ApiKey" WHERE "orgId" = ${orgB}`,
+    );
     expect(rows[0]?.n).toBe(0n);
   });
 
@@ -53,7 +64,9 @@ describe('RLS (OMCP-102)', () => {
   });
 
   it('withSystem sees all orgs (explicit bypass)', async () => {
-    const n = await withSystem(db, 'test', (tx) => tx.apiKey.count({ where: { orgId: { in: [orgA, orgB] } } }));
+    const n = await withSystem(db, 'test', (tx) =>
+      tx.apiKey.count({ where: { orgId: { in: [orgA, orgB] } } }),
+    );
     expect(n).toBe(2);
   });
 

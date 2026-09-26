@@ -11,6 +11,8 @@ export function adminDb(): Db {
 
 export async function createOrg(db: Db, name = 'Test Org'): Promise<string> {
   const slug = `t-${randomUUID().slice(0, 12)}`;
-  const org = await withSystem(db, 'test: create org', (tx) => tx.org.create({ data: { name, slug } }));
+  const org = await withSystem(db, 'test: create org', (tx) =>
+    tx.org.create({ data: { name, slug } }),
+  );
   return org.id;
 }
