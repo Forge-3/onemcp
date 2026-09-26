@@ -7,6 +7,7 @@ export const router = createRouter({
     { path: '/login', component: () => import('./views/LoginView.vue'), meta: { public: true } },
     { path: '/', component: () => import('./views/OverviewView.vue') },
     { path: '/connect', component: () => import('./views/ConnectView.vue') },
+    { path: '/agent', component: () => import('./views/AgentView.vue') },
     { path: '/playground', component: () => import('./views/PlaygroundView.vue') },
     { path: '/catalog', component: () => import('./views/CatalogView.vue') },
     { path: '/keys', component: () => import('./views/KeysView.vue') },
