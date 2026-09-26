@@ -1,0 +1,17 @@
+# @onemcp/dsh-plugin bundle patch (docs/dsh-plugin.md).
+# The plugin holds NO business logic: it points dsh's own MCP client at the onemcp gateway and adds the
+# `onemcp` skill. Search, calls, billing and security all live in the gateway.
+- insert:
+    - id: onemcp-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: onemcp
+        transport: streamable-http
+        url: !!js process.env.ONEMCP_URL ?? 'http://localhost:4000/mcp'
+        headers:
+          Authorization: !!js '`Bearer ${process.env[process.env.ONEMCP_API_KEY_ENV ?? "ONEMCP_API_KEY"] ?? ""}`'
+        toolCallTimeoutMs: 30000
+        failOnStartupError: false
+
+    - id: onemcp-skill
+      name: '@onemcp/dsh-plugin'
