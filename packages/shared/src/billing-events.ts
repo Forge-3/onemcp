@@ -1,6 +1,27 @@
 /** Messages on STREAMS.billing / STREAMS.events. All money fields are micro-unit strings (bigint-safe). */
+export interface ReserveEvent {
+  type: 'reserve';
+  reservationId: string;
+  orgId: string;
+  keyId: string | null;
+  capabilityId: string;
+  amountMicros: string;
+  idempotencyKey: string | null;
+  expiresAt: string;
+  at: string;
+}
+
+export interface ReleaseEvent {
+  type: 'release';
+  reservationId: string;
+  orgId: string;
+  reason: 'upstream_error' | 'expired' | 'client_error' | 'cancelled';
+  at: string;
+}
+
 export interface CaptureEvent {
   type: 'capture';
+  reservationId: string | null;
   txKey: string;
   orgId: string;
   keyId: string | null;
@@ -42,4 +63,12 @@ export interface AuditEventMessage {
   at: string;
 }
 
-export type StreamEvent = CaptureEvent | UsageEventMessage | AuditEventMessage;
+export interface KeyUsedEvent {
+  type: 'key_used';
+  keyId: string;
+  orgId: string;
+  at: string;
+}
+
+export type BillingStreamEvent = ReserveEvent | CaptureEvent | ReleaseEvent;
+export type StreamEvent = BillingStreamEvent | UsageEventMessage | AuditEventMessage | KeyUsedEvent;

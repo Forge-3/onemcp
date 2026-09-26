@@ -1,7 +1,18 @@
-import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  scrypt as scryptCb,
+  timingSafeEqual,
+} from 'node:crypto';
 import { promisify } from 'node:util';
 
-const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
+const scrypt = promisify(scryptCb) as (
+  pw: string,
+  salt: Buffer,
+  len: number,
+  opts: object,
+) => Promise<Buffer>;
 
 /** Deterministic JSON (sorted keys, bigint as string). Used for manifestHash and audit hashes. */
 export function canonicalJson(value: unknown): string {
@@ -45,8 +56,16 @@ export interface ParsedApiKey {
 
 const KEY_RE = /^omcp_(live|test)_([a-z0-9]{12})_([A-Za-z0-9_-]{43})$/;
 
-export function generateApiKey(env: 'live' | 'test' = 'live'): { key: string; prefix: string; secret: string } {
-  const prefix = randomBytes(9).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, '0').slice(0, 12);
+export function generateApiKey(env: 'live' | 'test' = 'live'): {
+  key: string;
+  prefix: string;
+  secret: string;
+} {
+  const prefix = randomBytes(9)
+    .toString('base64url')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '0')
+    .slice(0, 12);
   const secret = randomBytes(32).toString('base64url'); // 256 bit → 43 chars
   return { key: `omcp_${env}_${prefix}_${secret}`, prefix, secret };
 }

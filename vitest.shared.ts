@@ -3,15 +3,22 @@ import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 /** Shared Vitest config: SWC for decorator metadata (NestJS DI), source condition for workspace packages. */
-export function vitestConfig(opts: { setupFiles?: string[]; testTimeout?: number } = {}) {
+export function vitestConfig(
+  opts: { setupFiles?: string[]; testTimeout?: number; db?: boolean } = {},
+) {
   return defineConfig({
     plugins: [swc.vite({ module: { type: 'es6' } })],
     resolve: { conditions: ['@onemcp/source', ...defaultClientConditions] },
-    ssr: { resolve: { conditions: ['@onemcp/source', ...defaultServerConditions] } },
+    ssr: {
+      resolve: {
+        conditions: ['@onemcp/source', ...defaultServerConditions.filter((c) => c !== 'module')],
+      },
+    },
     test: {
       environment: 'node',
       include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
       setupFiles: opts.setupFiles ?? [],
+      globalSetup: opts.db ? [new URL('./test/db-global-setup.ts', import.meta.url).pathname] : [],
       testTimeout: opts.testTimeout ?? 15_000,
       hookTimeout: 30_000,
       pool: 'forks',

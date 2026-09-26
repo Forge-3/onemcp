@@ -11,15 +11,21 @@ afterAll(async () => {
 
 describe('audit hash chain (OMCP-901)', () => {
   it('appends and verifies', async () => {
-    await withSystem(db, 't', (tx) => appendAudit(tx, { orgId: null, actor: 'test', action: 'a.one', payload: { x: 1 } }));
-    await withSystem(db, 't', (tx) => appendAudit(tx, { orgId: null, actor: 'test', action: 'a.two', payload: { y: 2n } }));
+    await withSystem(db, 't', (tx) =>
+      appendAudit(tx, { orgId: null, actor: 'test', action: 'a.one', payload: { x: 1 } }),
+    );
+    await withSystem(db, 't', (tx) =>
+      appendAudit(tx, { orgId: null, actor: 'test', action: 'a.two', payload: { y: 2n } }),
+    );
     const r = await withSystem(db, 't', (tx) => verifyAuditChain(tx));
     expect(r.ok).toBe(true);
     expect(r.checked).toBeGreaterThanOrEqual(2);
   });
 
   it('forbids mutation for the app role', async () => {
-    await expect(withSystem(db, 't', (tx) => tx.$executeRaw`UPDATE "AuditEvent" SET "actor" = 'x'`)).rejects.toThrow();
+    await expect(
+      withSystem(db, 't', (tx) => tx.$executeRaw`UPDATE "AuditEvent" SET "actor" = 'x'`),
+    ).rejects.toThrow();
   });
 
   it('detects tampering by a privileged actor', async () => {

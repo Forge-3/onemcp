@@ -75,4 +75,9 @@ export interface BalanceOutput {
 }
 
 export const DEFAULT_MAX_TOKENS = 2000;
-export const META_TOOL_NAMES = ['onemcp_search', 'onemcp_describe', 'onemcp_call', 'onemcp_balance'] as const;
+export const META_TOOL_NAMES = [
+  'onemcp_search',
+  'onemcp_describe',
+  'onemcp_call',
+  'onemcp_balance',
+] as const;
