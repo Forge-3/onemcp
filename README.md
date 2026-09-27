@@ -68,7 +68,9 @@ pnpm search:eval                                                         # recal
 pnpm bench                                                               # narzut gatewaya (p50/p95/p99)
 ```
 
-Testy używają osobnej bazy `onemcp_test` i Redis DB 1 (tworzone automatycznie). Docelowy workflow CI: [infra/ci/github-ci.yml](infra/ci/github-ci.yml) (skopiuj do `.github/workflows/ci.yml`); działa na organizacyjnym runnerze self-hosted `[self-hosted, Linux, X64]`, który musi mieć Dockera (kontenery Postgres i Redis).
+Testy używają osobnej bazy `onemcp_test` i Redis DB 1 (tworzone automatycznie). Jeśli Postgres albo Redis nie odpowiada, a Docker jest dostępny, globalny setup testów sam uruchamia tymczasowe kontenery (`pgvector/pgvector:pg17`, `redis:7-alpine`) na tych samych portach i zatrzymuje je po testach. Wyłączenie: `ONEMCP_TEST_DOCKER=0`. Skrypty `pnpm -r` działają po jednym pakiecie (`workspaceConcurrency: 1`), bo testy dzielą bazę.
+
+CI: [.github/workflows/ci.yml](.github/workflows/ci.yml) na organizacyjnym runnerze self-hosted `[self-hosted, Linux, X64]` (wymaga Dockera). Pełniejszy wariant z kontenerami serwisowymi, buildem, bramką wyszukiwania i walidacją manifestów: [infra/ci/github-ci.yml](infra/ci/github-ci.yml).
 
 ## Dokumentacja
 
