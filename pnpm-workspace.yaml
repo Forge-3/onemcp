@@ -11,3 +11,6 @@ onlyBuiltDependencies:
   - protobufjs
   - onnxruntime-node
   - sharp
+
+# DB-backed test suites share one test database and Redis: run recursive scripts one package at a time.
+workspaceConcurrency: 1
