@@ -140,16 +140,18 @@ async function canQuery(adminUrl: string): Promise<boolean> {
  */
 async function ensureInfra(): Promise<typeof TEST_ENV> {
   const env = { ...TEST_ENV };
-  const pgUp = await reachable(env.DATABASE_ADMIN_URL);
+  const useDocker = process.env.ONEMCP_TEST_DOCKER !== '0' && dockerAvailable();
+  // Sweep first: a leftover container may be what currently answers on the configured ports.
+  if (useDocker) sweepStale();
+  const pgUp = await canQuery(env.DATABASE_ADMIN_URL);
   const redisUp = await reachable(env.REDIS_URL);
   if (pgUp && redisUp) return env;
-  if (process.env.ONEMCP_TEST_DOCKER === '0' || !dockerAvailable()) {
+  if (!useDocker) {
     const missing = [!pgUp && 'Postgres', !redisUp && 'Redis'].filter(Boolean).join(' and ');
     throw new Error(
       `test infra: ${missing} not reachable and Docker is unavailable — run \`pnpm infra:up\` or set TEST_DATABASE_ADMIN_URL / TEST_REDIS_URL`,
     );
   }
-  sweepStale();
   if (!pgUp) {
     const { name, port } = runContainer('pg', 'pgvector/pgvector:pg17', 5432, [
       '-e', 'POSTGRES_USER=onemcp', '-e', 'POSTGRES_PASSWORD=onemcp', '-e', 'POSTGRES_DB=onemcp',
