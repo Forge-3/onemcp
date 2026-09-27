@@ -6,8 +6,9 @@ import pg from 'pg';
 import { TEST_ENV } from './test-env.ts';
 
 const root = resolve(import.meta.dirname, '..');
+const CONTAINER_PREFIX = 'onemcp-test-';
 
-/** Containers started by this run (stopped again in teardown). */
+/** Containers started by this run (stopped again in teardown or on setup failure). */
 const started: string[] = [];
 
 function reachable(url: string, timeoutMs = 1_000): Promise<boolean> {
@@ -25,7 +26,9 @@ function reachable(url: string, timeoutMs = 1_000): Promise<boolean> {
 }
 
 function docker(args: string[], input?: string): string {
-  return execFileSync('docker', args, { stdio: ['pipe', 'pipe', 'pipe'], input }).toString();
+  return execFileSync('docker', args, { stdio: ['pipe', 'pipe', 'pipe'], input })
+    .toString()
+    .trim();
 }
 
 function dockerAvailable(): boolean {
@@ -37,7 +40,59 @@ function dockerAvailable(): boolean {
   }
 }
 
-async function waitFor(check: () => Promise<boolean>, what: string, timeoutMs = 60_000) {
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Remove test containers left behind by runs whose process is gone (crash, killed CI job). */
+function sweepStale(): void {
+  const names = docker(['ps', '-a', '--filter', `name=${CONTAINER_PREFIX}`, '--format', '{{.Names}}']);
+  for (const name of names.split('\n').filter(Boolean)) {
+    const pid = Number(/-(\d+)$/.exec(name)?.[1]);
+    if (pid && !pidAlive(pid)) {
+      try {
+        docker(['rm', '-f', name]);
+      } catch {
+        // raced with another cleanup
+      }
+    }
+  }
+}
+
+function stopStarted(): void {
+  for (const name of started.splice(0)) {
+    try {
+      docker(['rm', '-f', name]);
+    } catch {
+      // already gone
+    }
+  }
+}
+
+/** Start a container with the given port published on a free loopback port; returns that port. */
+function runContainer(kind: 'pg' | 'redis', image: string, containerPort: number, extra: string[]) {
+  const name = `${CONTAINER_PREFIX}${kind}-${process.pid}`;
+  docker(['run', '-d', '--rm', '--name', name, '-p', `127.0.0.1::${containerPort}`, ...extra, image]);
+  started.push(name);
+  const mapping = docker(['port', name, `${containerPort}/tcp`]).split('\n')[0] ?? '';
+  const port = mapping.slice(mapping.lastIndexOf(':') + 1);
+  if (!/^\d+$/.test(port)) throw new Error(`test infra: cannot read published port of ${name}`);
+  return { name, port };
+}
+
+function withPort(url: string, port: string): string {
+  const u = new URL(url);
+  u.hostname = '127.0.0.1';
+  u.port = port;
+  return u.toString();
+}
+
+async function waitFor(check: () => Promise<boolean>, what: string, timeoutMs = 90_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (await check()) return;
@@ -46,8 +101,8 @@ async function waitFor(check: () => Promise<boolean>, what: string, timeoutMs = 
   throw new Error(`test infra: ${what} did not become ready within ${timeoutMs / 1000}s`);
 }
 
-async function adminCanQuery(): Promise<boolean> {
-  const url = new URL(TEST_ENV.DATABASE_ADMIN_URL);
+async function canQuery(adminUrl: string): Promise<boolean> {
+  const url = new URL(adminUrl);
   url.pathname = '/postgres';
   const client = new pg.Client({ connectionString: url.toString() });
   try {
@@ -63,31 +118,28 @@ async function adminCanQuery(): Promise<boolean> {
 
 /**
  * When Postgres / Redis from TEST_ENV are not reachable (e.g. a CI runner without service
- * containers), start throwaway containers on the same host ports, mirroring docker-compose.yml.
- * Disable with ONEMCP_TEST_DOCKER=0.
+ * containers), start throwaway containers on free loopback ports and point the test env at them
+ * (TEST_* variables are inherited by the Vitest workers). Disable with ONEMCP_TEST_DOCKER=0.
  */
-async function ensureInfra(): Promise<void> {
-  const pgUp = await reachable(TEST_ENV.DATABASE_ADMIN_URL);
-  const redisUp = await reachable(TEST_ENV.REDIS_URL);
-  if (pgUp && redisUp) return;
+async function ensureInfra(): Promise<typeof TEST_ENV> {
+  const env = { ...TEST_ENV };
+  const pgUp = await reachable(env.DATABASE_ADMIN_URL);
+  const redisUp = await reachable(env.REDIS_URL);
+  if (pgUp && redisUp) return env;
   if (process.env.ONEMCP_TEST_DOCKER === '0' || !dockerAvailable()) {
     const missing = [!pgUp && 'Postgres', !redisUp && 'Redis'].filter(Boolean).join(' and ');
     throw new Error(
       `test infra: ${missing} not reachable and Docker is unavailable — run \`pnpm infra:up\` or set TEST_DATABASE_ADMIN_URL / TEST_REDIS_URL`,
     );
   }
-  const suffix = `${process.pid}`;
+  sweepStale();
   if (!pgUp) {
-    const name = `onemcp-test-pg-${suffix}`;
-    const port = new URL(TEST_ENV.DATABASE_ADMIN_URL).port;
-    docker([
-      'run', '-d', '--rm', '--name', name,
+    const { name, port } = runContainer('pg', 'pgvector/pgvector:pg17', 5432, [
       '-e', 'POSTGRES_USER=onemcp', '-e', 'POSTGRES_PASSWORD=onemcp', '-e', 'POSTGRES_DB=onemcp',
-      '-p', `127.0.0.1:${port}:5432`,
-      'pgvector/pgvector:pg17',
     ]); // prettier-ignore
-    started.push(name);
-    await waitFor(adminCanQuery, 'Postgres container');
+    env.DATABASE_ADMIN_URL = withPort(env.DATABASE_ADMIN_URL, port);
+    env.DATABASE_URL = withPort(env.DATABASE_URL, port);
+    await waitFor(() => canQuery(env.DATABASE_ADMIN_URL), 'Postgres container');
     // Same bootstrap as the compose init script: extensions + the non-owner app role (RLS).
     docker(
       ['exec', '-i', name, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'onemcp', '-d', 'onemcp'],
@@ -95,18 +147,18 @@ async function ensureInfra(): Promise<void> {
     );
   }
   if (!redisUp) {
-    const name = `onemcp-test-redis-${suffix}`;
-    const port = new URL(TEST_ENV.REDIS_URL).port;
-    docker(['run', '-d', '--rm', '--name', name, '-p', `127.0.0.1:${port}:6379`, 'redis:7-alpine']);
-    started.push(name);
-    await waitFor(() => reachable(TEST_ENV.REDIS_URL), 'Redis container');
+    const { port } = runContainer('redis', 'redis:7-alpine', 6379, []);
+    env.REDIS_URL = withPort(env.REDIS_URL, port);
+    await waitFor(() => reachable(env.REDIS_URL), 'Redis container');
   }
+  process.env.TEST_DATABASE_ADMIN_URL = env.DATABASE_ADMIN_URL;
+  process.env.TEST_DATABASE_URL = env.DATABASE_URL;
+  process.env.TEST_REDIS_URL = env.REDIS_URL;
+  return env;
 }
 
-/** Vitest globalSetup: make sure test infra is up, then create + migrate the test database. */
-export default async function setup(): Promise<() => void> {
-  await ensureInfra();
-  const admin = new URL(TEST_ENV.DATABASE_ADMIN_URL);
+async function prepareDatabase(env: typeof TEST_ENV): Promise<void> {
+  const admin = new URL(env.DATABASE_ADMIN_URL);
   const dbName = admin.pathname.slice(1);
   const maintenance = new URL(admin);
   maintenance.pathname = '/postgres';
@@ -119,18 +171,20 @@ export default async function setup(): Promise<() => void> {
     cwd: resolve(root, 'packages/db'),
     env: {
       ...process.env,
-      DATABASE_ADMIN_URL: TEST_ENV.DATABASE_ADMIN_URL,
-      DATABASE_URL: TEST_ENV.DATABASE_ADMIN_URL,
+      DATABASE_ADMIN_URL: env.DATABASE_ADMIN_URL,
+      DATABASE_URL: env.DATABASE_ADMIN_URL,
     },
     stdio: 'pipe',
   });
-  return () => {
-    for (const name of started) {
-      try {
-        docker(['stop', name]);
-      } catch {
-        // already gone
-      }
-    }
-  };
+}
+
+/** Vitest globalSetup: make sure test infra is up, then create + migrate the test database. */
+export default async function setup(): Promise<() => void> {
+  try {
+    await prepareDatabase(await ensureInfra());
+  } catch (err) {
+    stopStarted();
+    throw err;
+  }
+  return stopStarted;
 }
