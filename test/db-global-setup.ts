@@ -51,7 +51,14 @@ function pidAlive(pid: number): boolean {
 
 /** Remove test containers left behind by runs whose process is gone (crash, killed CI job). */
 function sweepStale(): void {
-  const names = docker(['ps', '-a', '--filter', `name=${CONTAINER_PREFIX}`, '--format', '{{.Names}}']);
+  const names = docker([
+    'ps',
+    '-a',
+    '--filter',
+    `name=${CONTAINER_PREFIX}`,
+    '--format',
+    '{{.Names}}',
+  ]);
   for (const name of names.split('\n').filter(Boolean)) {
     const pid = Number(/-(\d+)$/.exec(name)?.[1]);
     if (pid && !pidAlive(pid)) {
@@ -77,7 +84,17 @@ function stopStarted(): void {
 /** Start a container with the given port published on a free loopback port; returns that port. */
 function runContainer(kind: 'pg' | 'redis', image: string, containerPort: number, extra: string[]) {
   const name = `${CONTAINER_PREFIX}${kind}-${process.pid}`;
-  docker(['run', '-d', '--rm', '--name', name, '-p', `127.0.0.1::${containerPort}`, ...extra, image]);
+  docker([
+    'run',
+    '-d',
+    '--rm',
+    '--name',
+    name,
+    '-p',
+    `127.0.0.1::${containerPort}`,
+    ...extra,
+    image,
+  ]);
   started.push(name);
   const mapping = docker(['port', name, `${containerPort}/tcp`]).split('\n')[0] ?? '';
   const port = mapping.slice(mapping.lastIndexOf(':') + 1);
