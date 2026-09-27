@@ -1,0 +1,28 @@
+{
+  "name": "@onemcp/cli",
+  "version": "0.1.0",
+  "description": "stdio ↔ Streamable HTTP bridge to the onemcp gateway (for MCP clients without remote server support)",
+  "type": "module",
+  "bin": {
+    "onemcp": "./dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "@onemcp/source": "./src/bridge.ts",
+      "types": "./dist/bridge.d.ts",
+      "default": "./dist/bridge.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0"
+  }
+}

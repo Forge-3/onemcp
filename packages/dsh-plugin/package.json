@@ -1,0 +1,59 @@
+{
+  "name": "@onemcp/dsh-plugin",
+  "version": "0.1.0",
+  "description": "onemcp for DeepSeek Harness: the onemcp gateway as an MCP server + the `onemcp` skill",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skill",
+    "profile",
+    "cordis.patch.yml",
+    "scripts"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "mcp",
+    "onemcp"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.0.2",
+    "@deepseek-ai/dsh-mcp-client": "0.1.5-rc.3",
+    "@deepseek-ai/dsh-skill": "0.1.5-rc.3"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-skill": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    },
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "node -e \"\"",
+    "typecheck": "node --check lib/index.js",
+    "lint": "eslint lib test",
+    "test": "vitest run",
+    "install-profile": "node scripts/install-profile.mjs"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
+  },
+  "bin": {
+    "onemcp-dsh-install": "./scripts/install-profile.mjs"
+  },
+  "dshVersion": "0.1.5-rc.3"
+}

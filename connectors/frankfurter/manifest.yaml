@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: frankfurter
+  name: Frankfurter (ECB rates)
+  homepage: https://frankfurter.dev
+  trust_tier: community
+  description: Foreign exchange reference rates published by the European Central Bank.
+
+adapter: http-manifest
+
+base_url: https://api.frankfurter.app
+egress:
+  allow_hosts: [api.frankfurter.app, api.frankfurter.dev]
+
+defaults:
+  timeout_ms: 5000
+  cache_ttl_s: 900
+  rate_limit: { rps: 5 }
+
+legal:
+  resale_approved: false
+  tos_url: https://frankfurter.dev
+  notes: 'Open source, dane referencyjne EBC. Bezpłatnie.'
+
+capabilities:
+  - id: frankfurter.fx.latest
+    title: Latest FX rates (ECB)
+    summary: Latest ECB reference exchange rates from a base currency, optionally converting an amount.
+    tags: [fx, currency, exchange, rate, convert, ecb, eur]
+    request:
+      method: GET
+      path: /latest
+      query: { from: '{{args.from}}', to: '{{args.to}}', amount: '{{args.amount}}' }
+    input_schema:
+      type: object
+      properties:
+        from: { type: string, default: EUR, description: Base currency (ISO 4217) }
+        to: { type: string, description: "Comma-separated targets, e.g. 'USD,PLN'" }
+        amount: { type: number, exclusiveMinimum: 0 }
+    response:
+      select: '$'
+      output_hint: '{ amount, base, date, rates: { <code>: number } }'
+
+  - id: frankfurter.fx.historical
+    title: FX rates on a date (ECB)
+    summary: ECB reference exchange rates on a specific past date (YYYY-MM-DD) for a base currency.
+    tags: [fx, currency, exchange, rate, historical, date, ecb]
+    request:
+      method: GET
+      path: /{{args.date}}
+      query: { from: '{{args.from}}', to: '{{args.to}}' }
+    input_schema:
+      type: object
+      required: [date]
+      properties:
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        from: { type: string, default: EUR }
+        to: { type: string }
+    response:
+      select: '$'
+      output_hint: '{ base, date, rates: { <code>: number } }'
+
+  - id: frankfurter.fx.timeseries
+    title: FX time series (ECB)
+    summary: Daily ECB exchange rate time series between two dates for a currency pair.
+    tags: [fx, currency, exchange, history, timeseries, chart]
+    request:
+      method: GET
+      path: /{{args.start_date}}..{{args.end_date}}
+      query: { from: '{{args.from}}', to: '{{args.to}}' }
+    input_schema:
+      type: object
+      required: [start_date, end_date, to]
+      properties:
+        start_date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        end_date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        from: { type: string, default: EUR }
+        to: { type: string }
+    response:
+      select: '$.rates'
+      output_hint: '{ <date>: { <code>: number } }'
+
+  - id: frankfurter.fx.currencies
+    title: Supported currencies (ECB)
+    summary: List of currency codes and names supported by the ECB reference rates.
+    tags: [fx, currency, list, codes]
+    request: { method: GET, path: /currencies }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$'
+      output_hint: '{ <code>: <name> }'
+    cache_ttl_s: 86400

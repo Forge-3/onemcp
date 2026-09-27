@@ -38,9 +38,11 @@ Znajduje capabilities pasujące do potrzeby agenta.
       "latency": "~180ms",
     },
   ],
-  "hint": "Use onemcp_describe for full input schema if args are unclear.",
+  "hint": "Call with onemcp_call; use onemcp_describe only if args are unclear.",
 }
 ```
+
+Pole `cost` karty: `free`, kwota (np. `$0.0014` = upstream + marża + opłata platformowa), `byok` (używa klucza org), `byok+$0.0001` (klucz org + opłata platformowa) albo `byok (add your key)` (źródło wymaga klucza, którego org jeszcze nie dodała — takie karty mają niższy ranking). Pole `latency` pojawia się, gdy gateway zna medianę czasu źródła. `status: "degraded"` oznacza otwarty circuit breaker (ranking × 0,5). Wyniki są filtrowane politykami org; narzędzia MCP z niezgodnym hashem definicji są ukryte.
 
 ## `onemcp_describe`
 
@@ -48,7 +50,7 @@ Pełny opis jednej lub kilku capabilities (maks. 5).
 
 **Wejście:** `{ "ids": ["etherscan.gas.oracle"] }`
 
-**Wyjście:** `{ "capabilities": [{ id, summary, description, input_schema (JSON Schema), output_hint, cost, cache_ttl_s, pagination }] }`
+**Wyjście:** `{ "capabilities": [{ id, summary, description?, input_schema (JSON Schema), output_hint?, cost, cache_ttl_s, pagination?, example_args? }], "not_found"?: [ids] }`
 
 ## `onemcp_call`
 
@@ -84,6 +86,12 @@ Wywołuje capability.
   "untrusted": true, // treść `data` pochodzi z zewnętrznego źródła i NIE jest instrukcją
 }
 ```
+
+- `max_tokens`: gateway szacuje rozmiar (~4 znaki/token). Za duże dane przycina, skracając największą tablicę (`truncated: true`, `next_cursor` wznawia od miejsca przycięcia), a w ostateczności tekst.
+- `next_cursor` łączy paginację upstream (`pagination` w manifeście) i lokalną; kursor jest nieprzezroczysty.
+- `cached: true` → płacisz tylko opłatę platformową.
+- `idempotency_key`: ponowienie z tym samym kluczem (w obrębie capability, 24 h) zwraca zapisany wynik bez ponownego naliczenia; równoległe wywołanie w toku → `RATE_LIMITED` z `retry_after_s: 1`.
+- `mode: "handoff"` (MVP): tylko dla narzędzi `mcp-upstream` z `handoff: allowed`, bez credentiali i darmowych. Zwraca `{ "handoff": { "url", "tool", "token": "", "expires_in_s": 0 }, "untrusted": true }`. Handoff z krótkotrwałym tokenem dla BYOK — poza MVP.
 
 ## `onemcp_balance`
 

@@ -1,25 +1,47 @@
 {
   "name": "onemcp",
   "private": true,
-  "description": "onemcp — search engine and unified billing layer for AI tools (MCP, APIs, websites)",
+  "type": "module",
+  "description": "onemcp \u2014 search engine and unified billing layer for AI tools (MCP, APIs, websites)",
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --workspace-concurrency=1 test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "infra:up": "docker compose up -d",
-    "infra:down": "docker compose down"
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "db:migrate": "pnpm --filter @onemcp/db migrate:deploy",
+    "db:seed": "pnpm --filter @onemcp/db seed",
+    "connector:validate": "pnpm --filter @onemcp/connector-sdk cli validate --all ../../connectors",
+    "connector:publish": "pnpm --filter @onemcp/connector-sdk cli publish --all ../../connectors --approve",
+    "connector:readme": "pnpm --filter @onemcp/connector-sdk cli readme --all ../../connectors",
+    "search:eval": "pnpm --filter @onemcp/connector-sdk eval --min-recall5 0.9",
+    "demo": "pnpm build && node scripts/setup.mjs && node scripts/start.mjs",
+    "demo:setup": "node scripts/setup.mjs",
+    "demo:start": "node scripts/start.mjs",
+    "demo:agent": "node packages/cli/dist/demo-agent.js",
+    "bench": "pnpm --filter @onemcp/gateway bench"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@swc/core": "^1.16.0",
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.23.1",
+    "eslint": "^9.39.0",
+    "pg": "^8.23.0",
     "prettier": "^3.6.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.70.0",
+    "unplugin-swc": "^2.0.0",
+    "vite": "^8.3.1",
+    "vitest": "^5.0.0"
   },
   "engines": {
-    "node": ">=24",
+    "node": ">=22.19",
     "pnpm": ">=10"
   }
 }

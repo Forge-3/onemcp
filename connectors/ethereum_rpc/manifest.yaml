@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+# Ręczny http-manifest dla API bez dokumentacji OpenAPI (JSON-RPC przez HTTP POST).
+schema: onemcp/connector@1
+provider:
+  slug: ethereum_rpc
+  name: Ethereum JSON-RPC (public node)
+  homepage: https://ethereum-rpc.publicnode.com
+  trust_tier: community
+  description: Keyless Ethereum mainnet JSON-RPC via a public node.
+
+adapter: http-manifest
+
+base_url: https://ethereum-rpc.publicnode.com
+egress:
+  allow_hosts: [ethereum-rpc.publicnode.com]
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 5
+  rate_limit: { rps: 5 }
+
+legal:
+  resale_approved: false
+  tos_url: https://www.publicnode.com
+  notes: 'Publiczny, darmowy węzeł. Brak odsprzedaży; w produkcji własny węzeł lub dostawca z SLA.'
+
+capabilities:
+  - id: ethereum_rpc.block.latest
+    title: Latest block number
+    summary: Latest block number (block height) on Ethereum mainnet, hex encoded.
+    tags: [ethereum, block, latest, height, number, eth]
+    request:
+      method: POST
+      path: /
+      body: { jsonrpc: '2.0', id: 1, method: eth_blockNumber, params: [] }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$.result'
+      output_hint: '"0x<hex block number>"'
+    cache_ttl_s: 4
+
+  - id: ethereum_rpc.gas.price
+    title: Current gas price
+    summary: Current gas price on Ethereum mainnet in wei (hex), from the node's fee estimate.
+    tags: [ethereum, gas, fee, price, wei]
+    request:
+      method: POST
+      path: /
+      body: { jsonrpc: '2.0', id: 1, method: eth_gasPrice, params: [] }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$.result'
+      output_hint: '"0x<hex wei>"'
+    cache_ttl_s: 6
+
+  - id: ethereum_rpc.account.balance
+    title: Address ETH balance (RPC)
+    summary: ETH balance of an address in wei (hex) at the latest block, no API key needed.
+    tags: [ethereum, balance, address, wallet, account]
+    request:
+      method: POST
+      path: /
+      body: { jsonrpc: '2.0', id: 1, method: eth_getBalance, params: ['{{args.address}}', latest] }
+    input_schema:
+      type: object
+      required: [address]
+      properties:
+        address: { type: string, pattern: '^0x[a-fA-F0-9]{40}$' }
+    response:
+      select: '$.result'
+      output_hint: '"0x<hex wei>"'
+    cache_ttl_s: 10
+
+  - id: ethereum_rpc.block.by_number
+    title: Block by number
+    summary: Ethereum block header and transaction hashes by number (hex) or 'latest'.
+    tags: [ethereum, block, transactions, header]
+    request:
+      method: POST
+      path: /
+      body:
+        { jsonrpc: '2.0', id: 1, method: eth_getBlockByNumber, params: ['{{args.block}}', false] }
+    input_schema:
+      type: object
+      properties:
+        block:
+          {
+            type: string,
+            default: latest,
+            description: "Hex block number (e.g. '0x1312d00') or 'latest'",
+          }
+    response:
+      select: '$.result'
+      output_hint: '{ number, hash, timestamp, miner, gasUsed, baseFeePerGas, transactions: [hash] }'
+    cache_ttl_s: 5
+
+  - id: ethereum_rpc.tx.by_hash
+    title: Transaction by hash
+    summary: Ethereum transaction details (from, to, value, gas, block) by transaction hash.
+    tags: [ethereum, transaction, hash, tx]
+    request:
+      method: POST
+      path: /
+      body: { jsonrpc: '2.0', id: 1, method: eth_getTransactionByHash, params: ['{{args.hash}}'] }
+    input_schema:
+      type: object
+      required: [hash]
+      properties:
+        hash: { type: string, pattern: '^0x[a-fA-F0-9]{64}$' }
+    response:
+      select: '$.result'
+      output_hint: '{ hash, from, to, value, gas, gasPrice, blockNumber, input }'
+    cache_ttl_s: 60

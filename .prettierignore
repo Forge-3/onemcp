@@ -2,3 +2,8 @@ node_modules
 dist
 coverage
 pnpm-lock.yaml
+packages/db/src/generated
+connectors/*/README.md
+packages/connector-sdk/schema/
+.data
+models

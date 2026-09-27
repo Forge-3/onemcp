@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: coingecko_pro
+  name: CoinGecko Pro
+  homepage: https://www.coingecko.com/en/api/pricing
+  trust_tier: verified
+  description: CoinGecko paid API (higher limits, on-chain DEX data).
+
+adapter: http-manifest
+
+base_url: https://pro-api.coingecko.com/api/v3
+egress:
+  allow_hosts: [pro-api.coingecko.com]
+
+auth:
+  type: header
+  name: x-cg-pro-api-key
+  credential: coingecko_pro
+  byok: required # dopóki legal.resale_approved = false
+
+defaults:
+  timeout_ms: 5000
+  cache_ttl_s: 15
+  rate_limit: { rps: 20 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 150
+  markup_bps: 3000
+  platform_fee_micros: 50
+
+legal:
+  resale_approved: false
+  tos_url: https://www.coingecko.com/en/api_terms
+  notes: 'Czekamy na umowę partnerską. Do tego czasu tylko BYOK.'
+
+capabilities:
+  - id: coingecko_pro.price.simple
+    title: Simple price (Pro)
+    summary: Current price of coins in given currencies via CoinGecko Pro (BYOK, higher rate limits).
+    tags: [crypto, price, market, pro]
+    request:
+      method: GET
+      path: /simple/price
+      query:
+        ids: '{{args.ids}}'
+        vs_currencies: '{{args.vs_currencies}}'
+    input_schema:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          {
+            type: string,
+            description: "Comma-separated CoinGecko coin ids, e.g. 'bitcoin,ethereum'",
+          }
+        vs_currencies: { type: string, default: usd }
+    response:
+      select: '$'
+      output_hint: '{ <coin>: { <currency>: number } }'
+    cache_ttl_s: 10
+
+  - id: coingecko_pro.onchain.token_price
+    title: DEX token price by contract
+    summary: On-chain DEX price of tokens by contract address on a given network (e.g. eth), via GeckoTerminal data.
+    tags: [crypto, dex, onchain, token, price, contract]
+    request:
+      method: GET
+      path: /onchain/simple/networks/{{args.network}}/token_price/{{args.addresses}}
+    input_schema:
+      type: object
+      required: [addresses]
+      properties:
+        network:
+          { type: string, default: eth, description: "Network id, e.g. 'eth', 'bsc', 'solana'" }
+        addresses: { type: string, description: Comma-separated token contract addresses }
+    response:
+      select: '$.data.attributes.token_prices'
+      output_hint: '{ <address>: "<usd price>" }'
+    cache_ttl_s: 15

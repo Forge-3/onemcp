@@ -1,0 +1,388 @@
+// onemcp — Prisma schema v1 (OMCP-101). Tenant tables are protected by Postgres RLS (see migration SQL).
+// Money columns are BigInt micro-units (1 USD = 1_000_000). Never float.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+  generatedFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Identity ────────────────────────────────────────────────────────────────
+
+enum BillingMode {
+  prepaid
+  postpaid
+}
+
+enum OrgStatus {
+  active
+  restricted
+  suspended
+}
+
+model Org {
+  id                String      @id @default(cuid())
+  name              String
+  slug              String      @unique
+  billingMode       BillingMode @default(prepaid)
+  creditLimitMicros BigInt      @default(0)
+  region            String      @default("eu")
+  status            OrgStatus   @default(active)
+  stripeCustomerId  String?     @unique
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  memberships Membership[]
+  apiKeys     ApiKey[]
+  credentials Credential[]
+  policy      Policy?
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String?
+  passwordHash    String?
+  isPlatformAdmin Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  memberships Membership[]
+}
+
+enum Role {
+  owner
+  admin
+  member
+  billing
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  orgId     String
+  userId    String
+  role      Role     @default(member)
+  createdAt DateTime @default(now())
+
+  org  Org  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+  @@index([userId])
+}
+
+model ApiKey {
+  id                 String    @id @default(cuid())
+  orgId              String
+  name               String
+  env                String    @default("live") // live | test
+  prefix             String    @unique
+  hash               String
+  scopes             String[]
+  dailyLimitMicros   BigInt?
+  monthlyLimitMicros BigInt?
+  createdByUserId    String?
+  rotatedFromId      String?
+  expiresAt          DateTime?
+  revokedAt          DateTime?
+  lastUsedAt         DateTime?
+  createdAt          DateTime  @default(now())
+
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+}
+
+// ─── Catalog ─────────────────────────────────────────────────────────────────
+
+model Provider {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  homepage  String?
+  trustTier String   @default("community")
+  createdAt DateTime @default(now())
+
+  connectors Connector[]
+}
+
+enum ConnectorStatus {
+  draft
+  review
+  published
+  deprecated
+  rejected
+}
+
+model Connector {
+  id               String   @id @default(cuid())
+  providerId       String
+  slug             String   @unique
+  adapter          String
+  currentVersionId String?  @unique
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  provider       Provider           @relation(fields: [providerId], references: [id])
+  versions       ConnectorVersion[] @relation("ConnectorVersions")
+  currentVersion ConnectorVersion?  @relation("CurrentVersion", fields: [currentVersionId], references: [id])
+}
+
+model ConnectorVersion {
+  id             String          @id @default(cuid())
+  connectorId    String
+  version        Int
+  manifest       Json
+  manifestHash   String
+  status         ConnectorStatus @default(draft)
+  source         String          @default("manifest") // manifest | openapi | har | studio | mcp-upstream
+  legalChecklist Json?
+  createdBy      String?
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  reviewNotes    String?
+  createdAt      DateTime        @default(now())
+
+  connector    Connector    @relation("ConnectorVersions", fields: [connectorId], references: [id], onDelete: Cascade)
+  currentOf    Connector?   @relation("CurrentVersion")
+  capabilities Capability[]
+
+  @@unique([connectorId, version])
+  @@unique([connectorId, manifestHash])
+}
+
+model Capability {
+  id                 String                      @id @default(cuid())
+  capabilityId       String
+  connectorVersionId String
+  providerSlug       String
+  title              String
+  summary            String
+  description        String?
+  tags               String[]
+  inputSchema        Json
+  outputHint         String?
+  pricing            Json?
+  cacheTtlS          Int                         @default(0)
+  definitionHash     String?
+  embedding          Unsupported("vector(384)")?
+  embeddingModel     String?
+  createdAt          DateTime                    @default(now())
+
+  connectorVersion ConnectorVersion @relation(fields: [connectorVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectorVersionId, capabilityId])
+  @@index([capabilityId])
+}
+
+// ─── Credentials (BYOK + platform), envelope encrypted ───────────────────────
+
+model Credential {
+  id          String    @id @default(cuid())
+  orgId       String? // null = platform credential
+  name        String // manifest auth.credential
+  mode        String // platform | byok
+  label       String?
+  ciphertext  Bytes
+  iv          Bytes
+  authTag     Bytes
+  dekWrapped  Bytes
+  kmsProvider String
+  kmsKeyId    String
+  last4       String?
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+  lastUsedAt  DateTime?
+
+  org Org? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, name])
+}
+
+// ─── Policies ────────────────────────────────────────────────────────────────
+
+model Policy {
+  id                    String   @id @default(cuid())
+  orgId                 String   @unique
+  allow                 String[]
+  deny                  String[]
+  dailyLimitMicros      BigInt?
+  monthlyLimitMicros    BigInt?
+  lowBalanceAlertMicros BigInt?
+  alertEmail            String?
+  updatedAt             DateTime @updatedAt
+
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+// ─── Billing: double-entry ledger (append-only) ──────────────────────────────
+
+model LedgerAccount {
+  id        String   @id @default(cuid())
+  orgId     String?
+  type      String // wallet | reserve | receivable | stripe_clearing | revenue_markup | upstream_cost
+  currency  String   @default("USD")
+  createdAt DateTime @default(now())
+
+  entries LedgerEntry[]
+
+  @@index([orgId])
+}
+
+model LedgerTransaction {
+  id        String   @id @default(cuid())
+  txKey     String   @unique
+  kind      String
+  orgId     String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  entries LedgerEntry[]
+
+  @@index([orgId, createdAt])
+}
+
+model LedgerEntry {
+  id           BigInt   @id @default(autoincrement())
+  txId         String
+  accountId    String
+  orgId        String?
+  amountMicros BigInt
+  createdAt    DateTime @default(now())
+
+  tx      LedgerTransaction @relation(fields: [txId], references: [id])
+  account LedgerAccount     @relation(fields: [accountId], references: [id])
+
+  @@index([accountId])
+  @@index([txId])
+  @@index([orgId, createdAt])
+}
+
+model Reservation {
+  id             String    @id
+  orgId          String
+  keyId          String?
+  capabilityId   String
+  idempotencyKey String?
+  amountMicros   BigInt
+  capturedMicros BigInt?
+  status         String // held | captured | released | expired
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  settledAt      DateTime?
+
+  @@index([orgId, status])
+}
+
+model UsageEvent {
+  id                String   @id
+  orgId             String
+  keyId             String?
+  capabilityId      String
+  providerSlug      String
+  status            String
+  errorCode         String?
+  latencyMs         Int
+  upstreamLatencyMs Int?
+  costMicros        BigInt
+  cached            Boolean
+  credentialMode    String
+  responseBytes     Int      @default(0)
+  correlationId     String
+  createdAt         DateTime @default(now())
+
+  @@index([orgId, createdAt])
+  @@index([orgId, capabilityId])
+}
+
+model TopUp {
+  id                    String    @id @default(cuid())
+  orgId                 String
+  amountMicros          BigInt
+  status                String // pending | completed | failed | refunded
+  stripeSessionId       String?   @unique
+  stripePaymentIntentId String?   @unique
+  createdAt             DateTime  @default(now())
+  completedAt           DateTime?
+
+  @@index([orgId])
+}
+
+model Invoice {
+  id              String    @id @default(cuid())
+  orgId           String
+  periodStart     DateTime
+  periodEnd       DateTime
+  amountMicros    BigInt
+  status          String // draft | open | paid | void
+  stripeInvoiceId String?   @unique
+  createdAt       DateTime  @default(now())
+  paidAt          DateTime?
+
+  @@unique([orgId, periodStart])
+}
+
+model ProcessedStripeEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+}
+
+// ─── Audit (hash chain, append-only) ─────────────────────────────────────────
+
+model AuditEvent {
+  seq         BigInt   @id @default(autoincrement())
+  orgId       String?
+  actor       String
+  action      String
+  target      String?
+  payload     Json
+  payloadHash String
+  prevHash    String
+  hash        String   @unique
+  createdAt   DateTime @default(now())
+
+  @@index([orgId, seq])
+}
+
+// ─── OAuth 2.1 (MCP authorization) ───────────────────────────────────────────
+
+model OAuthClient {
+  id                      String   @id
+  name                    String
+  redirectUris            String[]
+  tokenEndpointAuthMethod String   @default("none")
+  createdAt               DateTime @default(now())
+}
+
+model OAuthCode {
+  codeHash      String    @id
+  clientId      String
+  userId        String
+  orgId         String
+  redirectUri   String
+  codeChallenge String
+  scopes        String[]
+  resource      String?
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model OAuthRefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  clientId  String
+  userId    String
+  orgId     String
+  scopes    String[]
+  resource  String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+}

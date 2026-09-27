@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: open_meteo
+  name: Open-Meteo
+  homepage: https://open-meteo.com
+  trust_tier: community
+  description: Weather forecasts, historical weather, air quality and geocoding (no key).
+
+adapter: http-manifest
+
+base_url: https://api.open-meteo.com/v1
+egress:
+  allow_hosts:
+    [
+      api.open-meteo.com,
+      geocoding-api.open-meteo.com,
+      air-quality-api.open-meteo.com,
+      archive-api.open-meteo.com,
+    ]
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 600
+  rate_limit: { rps: 5 }
+
+legal:
+  resale_approved: false
+  tos_url: https://open-meteo.com/en/terms
+  notes: 'Darmowe do użytku niekomercyjnego (CC BY 4.0). Użycie komercyjne wymaga planu API.'
+
+capabilities:
+  - id: open_meteo.geo.search
+    title: Geocode a place
+    summary: Find latitude and longitude of a city or place by name (use before weather forecast).
+    tags: [geocoding, location, city, coordinates, latitude, longitude]
+    base_url: https://geocoding-api.open-meteo.com/v1
+    request:
+      method: GET
+      path: /search
+      query: { name: '{{args.name}}', count: '{{args.count}}', language: '{{args.language}}' }
+    input_schema:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, description: "Place name, e.g. 'Warszawa'" }
+        count: { type: integer, minimum: 1, maximum: 10, default: 3 }
+        language: { type: string, default: en }
+    response:
+      select: '$.results'
+      output_hint: '[{ name, latitude, longitude, country, admin1, population, timezone }]'
+    cache_ttl_s: 86400
+
+  - id: open_meteo.weather.forecast
+    title: Weather forecast
+    summary: Current weather and daily forecast (temperature, precipitation, wind) for given coordinates.
+    tags: [weather, forecast, temperature, precipitation, wind, current]
+    request:
+      method: GET
+      path: /forecast
+      query:
+        latitude: '{{args.latitude}}'
+        longitude: '{{args.longitude}}'
+        current: temperature_2m,apparent_temperature,precipitation,wind_speed_10m,weather_code
+        daily: temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code
+        forecast_days: '{{args.days}}'
+        timezone: auto
+    input_schema:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        days: { type: integer, minimum: 1, maximum: 16, default: 3 }
+    response:
+      select: '$'
+      output_hint: '{ current: { temperature_2m, precipitation, wind_speed_10m, weather_code }, daily: { time[], temperature_2m_max[], … } }'
+
+  - id: open_meteo.weather.historical
+    title: Historical weather
+    summary: Daily historical weather (temperature, precipitation) for coordinates between two past dates.
+    tags: [weather, historical, history, temperature, climate]
+    base_url: https://archive-api.open-meteo.com/v1
+    request:
+      method: GET
+      path: /archive
+      query:
+        latitude: '{{args.latitude}}'
+        longitude: '{{args.longitude}}'
+        start_date: '{{args.start_date}}'
+        end_date: '{{args.end_date}}'
+        daily: temperature_2m_max,temperature_2m_min,precipitation_sum
+        timezone: auto
+    input_schema:
+      type: object
+      required: [latitude, longitude, start_date, end_date]
+      properties:
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        start_date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        end_date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+    response:
+      select: '$.daily'
+      output_hint: '{ time[], temperature_2m_max[], temperature_2m_min[], precipitation_sum[] }'
+    cache_ttl_s: 86400
+
+  - id: open_meteo.air.quality
+    title: Air quality
+    summary: Current air quality (PM10, PM2.5, European AQI) for given coordinates.
+    tags: [air, quality, pollution, smog, pm25, aqi]
+    base_url: https://air-quality-api.open-meteo.com/v1
+    request:
+      method: GET
+      path: /air-quality
+      query:
+        latitude: '{{args.latitude}}'
+        longitude: '{{args.longitude}}'
+        current: pm10,pm2_5,european_aqi
+    input_schema:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+    response:
+      select: '$.current'
+      output_hint: '{ time, pm10, pm2_5, european_aqi }'

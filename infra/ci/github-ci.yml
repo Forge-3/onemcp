@@ -1,0 +1,63 @@
+# Docelowy workflow CI (OMCP-002), wersja na runner self-hosted. Skopiuj do .github/workflows/ci.yml — sesja agenta nie ma uprawnienia `workflow` do push.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # Organization self-hosted Linux runner (LAPTOP-6E6VQBVO-linux). Service containers need Docker on the runner.
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: onemcp
+          POSTGRES_PASSWORD: onemcp
+          POSTGRES_DB: onemcp
+        # Non-default host ports so CI does not clash with a local dev stack (5432/55432) on the same machine.
+        ports: ['127.0.0.1:25432:5432']
+        options: >-
+          --health-cmd "pg_isready -U onemcp -d onemcp" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['127.0.0.1:26379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_ADMIN_URL: postgresql://onemcp:onemcp@localhost:25432/onemcp_test
+      TEST_DATABASE_URL: postgresql://onemcp_app:onemcp_app@localhost:25432/onemcp_test
+      TEST_REDIS_URL: redis://localhost:26379/1
+      DATABASE_URL: postgresql://onemcp_app:onemcp_app@localhost:25432/onemcp
+      DATABASE_ADMIN_URL: postgresql://onemcp:onemcp@localhost:25432/onemcp
+      REDIS_URL: redis://localhost:26379
+      API_KEY_PEPPER: ci-pepper-ci-pepper-ci-pepper-0000
+      AUTH_JWT_SECRET: ci-jwt-secret-ci-jwt-secret-000000
+      EMBEDDINGS_PROVIDER: hash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Postgres app role (RLS)
+        # psql from the service container, so the runner host does not need a Postgres client.
+        run: docker exec -i ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U onemcp -d onemcp < infra/postgres/init.sql
+      - run: pnpm format:check
+      - run: pnpm build
+      - run: pnpm -r lint
+      - run: pnpm -r typecheck
+      - run: pnpm test
+      - name: Search quality gate (recall@5 ≥ 0.9)
+        run: pnpm search:eval
+      - name: Connector manifests
+        run: pnpm connector:validate

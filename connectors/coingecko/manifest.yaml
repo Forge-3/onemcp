@@ -1,59 +1,158 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
 schema: onemcp/connector@1
 provider:
   slug: coingecko
   name: CoinGecko
   homepage: https://www.coingecko.com
   trust_tier: verified
+  description: Crypto market data (public API, free tier).
 
 adapter: http-manifest
 
-base_url: https://pro-api.coingecko.com/api/v3
+base_url: https://api.coingecko.com/api/v3
 egress:
-  allow_hosts: [pro-api.coingecko.com]
+  allow_hosts: [api.coingecko.com]
 
+# Public API works without a key; an optional Demo key (BYOK) raises limits.
 auth:
   type: header
-  name: x-cg-pro-api-key
-  credential: coingecko
-  byok: required # dopóki legal.resale_approved = false
+  name: x-cg-demo-api-key
+  credential: coingecko_demo
+  byok: allowed
+  optional: true
 
 defaults:
-  timeout_ms: 5000
-  cache_ttl_s: 15
-  rate_limit: { rps: 20 }
+  timeout_ms: 6000
+  cache_ttl_s: 30
+  rate_limit: { rps: 0.5 } # public tier ≈ 30 req/min
 
 pricing:
   currency: USD
-  upstream_per_call_micros: 150
-  markup_bps: 3000
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100 # $0.0001 per call — our fee, no resale of upstream access
 
 legal:
   resale_approved: false
   tos_url: https://www.coingecko.com/en/api_terms
-  notes: 'Czekamy na umowę partnerską.'
+  notes: 'Darmowy tier publiczny, bez odsprzedaży dostępu. Wymagana atrybucja „Data by CoinGecko”. Produkcja komercyjna: plan płatny lub umowa partnerska.'
 
 capabilities:
   - id: coingecko.price.simple
-    title: Simple price
-    summary: Current price of one or more coins in given fiat/crypto currencies.
-    tags: [crypto, price, market]
+    title: Simple coin price
+    summary: Current price of crypto coins (e.g. bitcoin BTC, ethereum ETH) in USD, EUR, PLN or other currencies, optional 24h change.
+    tags: [crypto, price, quote, usd, market, bitcoin, ethereum, eth, btc]
     request:
       method: GET
       path: /simple/price
       query:
         ids: '{{args.ids}}'
         vs_currencies: '{{args.vs_currencies}}'
+        include_24hr_change: '{{args.include_24h_change}}'
+        include_market_cap: '{{args.include_market_cap}}'
     input_schema:
       type: object
-      required: [ids, vs_currencies]
+      required: [ids]
       properties:
         ids:
-          type: string
-          description: "Comma-separated CoinGecko coin ids, e.g. 'bitcoin,ethereum'"
+          {
+            type: string,
+            description: "Comma-separated CoinGecko coin ids, e.g. 'bitcoin,ethereum'",
+          }
         vs_currencies:
-          type: string
-          description: "Comma-separated currencies, e.g. 'usd,pln'"
+          { type: string, default: usd, description: "Comma-separated, e.g. 'usd,pln,eur'" }
+        include_24h_change: { type: boolean }
+        include_market_cap: { type: boolean }
     response:
       select: '$'
-      output_hint: '{ <coin>: { <currency>: number } }'
-    cache_ttl_s: 10
+      output_hint: '{ <coin>: { <currency>: number, <currency>_24h_change?: number } }'
+    cache_ttl_s: 20
+    examples:
+      - { ids: ethereum, vs_currencies: usd }
+
+  - id: coingecko.coins.search
+    title: Search coins
+    summary: Find CoinGecko coin ids by name or ticker symbol (e.g. 'solana', 'PEPE') before asking for prices.
+    tags: [crypto, coin, search, symbol, ticker, lookup]
+    request:
+      method: GET
+      path: /search
+      query: { query: '{{args.query}}' }
+    input_schema:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string, minLength: 1, maxLength: 100, description: Coin name or symbol }
+    response:
+      select: '$.coins'
+      output_hint: '[{ id, name, symbol, market_cap_rank }]'
+    cache_ttl_s: 3600
+
+  - id: coingecko.coins.markets
+    title: Coins by market cap
+    summary: Top coins ranked by market cap with price, volume, 24h change and supply (paginated).
+    tags: [crypto, market, ranking, top, market_cap, volume]
+    request:
+      method: GET
+      path: /coins/markets
+      query:
+        vs_currency: '{{args.vs_currency}}'
+        ids: '{{args.ids}}'
+        order: market_cap_desc
+        per_page: '{{args.per_page}}'
+        sparkline: 'false'
+    input_schema:
+      type: object
+      properties:
+        vs_currency: { type: string, default: usd }
+        ids: { type: string, description: Optional comma-separated coin ids }
+        per_page: { type: integer, minimum: 1, maximum: 100, default: 10 }
+    pagination: { style: page, param: page, start: 1 }
+    response:
+      select: '$'
+      output_hint: '[{ id, symbol, current_price, market_cap, market_cap_rank, total_volume, price_change_percentage_24h }]'
+    cache_ttl_s: 60
+
+  - id: coingecko.coins.market_chart
+    title: Coin price history
+    summary: Historical price, market cap and volume series of a coin for the last N days.
+    tags: [crypto, history, chart, historical, price, timeseries]
+    request:
+      method: GET
+      path: /coins/{{args.id}}/market_chart
+      query:
+        vs_currency: '{{args.vs_currency}}'
+        days: '{{args.days}}'
+    input_schema:
+      type: object
+      required: [id, days]
+      properties:
+        id: { type: string, description: "Coin id, e.g. 'bitcoin'" }
+        vs_currency: { type: string, default: usd }
+        days: { type: string, description: "Number of days (1, 7, 30, 365) or 'max'" }
+    response:
+      select: '$'
+      output_hint: '{ prices: [[ts_ms, price]], market_caps: [[ts_ms, n]], total_volumes: [[ts_ms, n]] }'
+    cache_ttl_s: 300
+
+  - id: coingecko.market.global
+    title: Global crypto market
+    summary: Global cryptocurrency market overview — total market cap, 24h volume and BTC/ETH dominance.
+    tags: [crypto, market, global, dominance, market_cap]
+    request: { method: GET, path: /global }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$.data'
+      output_hint: '{ active_cryptocurrencies, total_market_cap: {usd}, total_volume: {usd}, market_cap_percentage: {btc, eth} }'
+    cache_ttl_s: 120
+
+  - id: coingecko.coins.trending
+    title: Trending coins
+    summary: Coins trending on CoinGecko in the last 24 hours (by search popularity).
+    tags: [crypto, trending, popular, coin]
+    request: { method: GET, path: /search/trending }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$.coins[*].item'
+      output_hint: '[{ id, name, symbol, market_cap_rank, price_btc }]'
+    cache_ttl_s: 300

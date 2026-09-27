@@ -25,7 +25,7 @@
  │   invoicing, BYOK credentials                 │ studio: AI onboarding (F7)         │
  │ policies: allow/deny, spend limits            │ audit: hash-chained log            │
  └───────────────────────────────────────────────────────────────────────────────────┘
- apps/web (Nuxt 3)           — dashboard: saldo, doładowania, klucze, zużycie, katalog, Studio
+ apps/web (Vue 3 SPA)        — dashboard: saldo, doładowania, klucze, zużycie, katalog, Studio, playground, agent demo
  packages/dsh-plugin         — plugin Cordis do DeepSeek Harness → czat `dsh web --profile onemcp`
  packages/cli                — `npx @onemcp/cli` — most stdio↔HTTP dla klientów bez Streamable HTTP
 ```
@@ -42,7 +42,7 @@
 apps/
   gateway/          NestJS + Fastify — MCP endpoint /mcp, health, metrics
   api/              NestJS + Fastify — REST /v1/*, OAuth /oauth/*, Stripe /webhooks/stripe
-  web/              Nuxt 3 — dashboard (F8)
+  web/              Vue 3 + Vite SPA — dashboard (F8, ADR-0009)
 packages/
   shared/           typy domenowe, zod DTO, błędy (OnemcpError), stałe, money (micro-units)
   db/               Prisma schema + klient + migracje + helpery RLS (withOrg(orgId, tx))
@@ -99,7 +99,7 @@ authz(scope) → PolicyGuard(org allow/deny) → validate(args, JSON Schema, ajv
  → Adapter.execute(capability, args, credential)          // SafeHttpClient, timeout, circuit breaker
  → ResponseShaper(projection `fields`, pagination, max_tokens, untrusted-wrapper)
  → BudgetClient.capture(actualCost) | release()           // przy błędzie upstream → release
- → UsageEvent (BullMQ, async) → Audit (async, ale z gwarancją zapisu)
+ → UsageEvent + Audit (Redis Streams → worker api, at-least-once, ADR-0007)
 ```
 
 - **Idempotencja**: `call` przyjmuje opcjonalny `idempotency_key`. Rezerwacje i capture są idempotentne po `(orgId, idempotencyKey)`.
@@ -185,12 +185,12 @@ Pełny opis: [SECURITY.md](SECURITY.md) i [docs/threat-model.md](docs/threat-mod
 | Framework       | NestJS 11 + `@nestjs/platform-fastify`                                             |
 | MCP             | `@modelcontextprotocol/sdk` (Streamable HTTP)                                      |
 | DB              | PostgreSQL 17 + pgvector + pg_trgm, Prisma                                         |
-| Cache / kolejki | Redis 7, BullMQ                                                                    |
+| Cache / kolejki | Redis 7 (Lua, pub/sub, Streams — ADR-0007)                                         |
 | Walidacja       | zod (DTO, manifesty), ajv (JSON Schema argumentów)                                 |
 | HTTP egress     | undici                                                                             |
 | Embeddingi      | `@huggingface/transformers` (ONNX), `bge-small-en-v1.5` (384 wymiary)              |
 | Płatności       | Stripe (Checkout, Invoicing, webhooks)                                             |
-| Frontend        | Nuxt 3 + Tailwind                                                                  |
+| Frontend        | Vue 3 + Vite + Tailwind 4 (ADR-0009)                                               |
 | Czat            | DeepSeek Harness (`@deepseek-ai/dsh`) + `@onemcp/dsh-plugin`                       |
 | Testy           | Vitest (unit), Supertest/undici (e2e), Testcontainers (Postgres, Redis), k6 (load) |
 | Observability   | OpenTelemetry, pino, Prometheus `/metrics`                                         |
