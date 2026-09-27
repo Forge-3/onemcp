@@ -1,5 +1,34 @@
 name: onemcp
 
+# `docker compose up -d`                 → tylko infrastruktura (Postgres + pgvector, Redis) do pracy lokalnej
+# `docker compose --profile app up -d`   → cały stack demo: setup (migracje, seed, konektory), api, gateway, dashboard
+
+x-app-env: &app-env
+  NODE_ENV: ${ONEMCP_NODE_ENV:-development}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgresql://onemcp_app:onemcp_app@postgres:5432/onemcp
+  DATABASE_ADMIN_URL: postgresql://onemcp:onemcp@postgres:5432/onemcp
+  REDIS_URL: redis://redis:6379
+  API_PUBLIC_URL: http://localhost:${ONEMCP_API_PORT:-4100}
+  API_INTERNAL_URL: http://api:4100
+  AUTH_ISSUER: http://localhost:${ONEMCP_API_PORT:-4100}
+  GATEWAY_PUBLIC_URL: http://localhost:${ONEMCP_GATEWAY_PORT:-4000}
+  WEB_PUBLIC_URL: http://localhost:${ONEMCP_WEB_PORT:-3000}
+  AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-dev-only-secret-change-me-dev-only-secret}
+  API_KEY_PEPPER: ${API_KEY_PEPPER:-dev-only-pepper-change-me-dev-only-pepper}
+  KMS_PROVIDER: local
+  KMS_LOCAL_MASTER_KEY: ${KMS_LOCAL_MASTER_KEY:-ZGV2LW9ubHkta2V5LWRldi1vbmx5LWtleS0zMmJ5dGU=}
+  BILLING_DEMO_TOPUP: ${BILLING_DEMO_TOPUP:-true}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  EMBEDDINGS_PROVIDER: ${EMBEDDINGS_PROVIDER:-auto}
+  EMBEDDINGS_CACHE_DIR: /models
+  COINGECKO_DEMO_API_KEY: ${COINGECKO_DEMO_API_KEY:-}
+  ETHERSCAN_API_KEY: ${ETHERSCAN_API_KEY:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  GATEWAY_INTERNAL_URL: http://gateway:4000
+  DEMO_API_KEY: ${DEMO_API_KEY:-}
+
 services:
   postgres:
     image: pgvector/pgvector:pg17
@@ -20,7 +49,16 @@ services:
 
   redis:
     image: redis:7-alpine
-    command: ['redis-server', '--appendonly', 'yes']
+    command:
+      [
+        'redis-server',
+        '--appendonly',
+        'yes',
+        '--appendfsync',
+        'everysec',
+        '--maxmemory-policy',
+        'noeviction',
+      ]
     ports:
       - '127.0.0.1:${ONEMCP_REDIS_PORT:-56379}:6379'
     volumes:
@@ -31,6 +69,78 @@ services:
       timeout: 3s
       retries: 20
 
+  setup:
+    profiles: [app]
+    build: { context: ., target: runtime }
+    image: onemcp:local
+    environment: *app-env
+    command:
+      [
+        'sh',
+        '-c',
+        'cd packages/db && npx prisma migrate deploy && cd /app && node packages/db/dist/seed.js && node packages/connector-sdk/dist/cli/main.js publish --all connectors --approve',
+      ]
+    volumes:
+      - models:/models
+      - ./.data:/app/.data
+    user: root
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  api:
+    profiles: [app]
+    image: onemcp:local
+    environment: *app-env
+    command: ['node', '--enable-source-maps', 'apps/api/dist/main.js']
+    ports: ['127.0.0.1:${ONEMCP_API_PORT:-4100}:4100']
+    volumes: [models:/models]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:4100/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      retries: 30
+
+  gateway:
+    profiles: [app]
+    image: onemcp:local
+    environment: *app-env
+    command: ['node', '--enable-source-maps', 'apps/gateway/dist/main.js']
+    ports: ['127.0.0.1:${ONEMCP_GATEWAY_PORT:-4000}:4000']
+    volumes: [models:/models]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:4000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      retries: 30
+
+  web:
+    profiles: [app]
+    build:
+      context: .
+      target: web
+      args:
+        VITE_API_URL: http://localhost:${ONEMCP_API_PORT:-4100}
+        VITE_GATEWAY_URL: http://localhost:${ONEMCP_GATEWAY_PORT:-4000}
+    ports: ['127.0.0.1:${ONEMCP_WEB_PORT:-3000}:80']
+    depends_on:
+      gateway: { condition: service_started }
+
 volumes:
   pgdata:
   redisdata:
+  models:

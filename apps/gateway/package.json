@@ -1,0 +1,40 @@
+{
+  "name": "@onemcp/gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --enable-source-maps dist/main.js",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --watch-path=dist --enable-source-maps dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run --exclude test/overhead.bench.test.ts",
+    "bench": "vitest run test/overhead.bench.test.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.3.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-fastify": "^11.1.0",
+    "@onemcp/connector-sdk": "workspace:*",
+    "@onemcp/db": "workspace:*",
+    "@onemcp/shared": "workspace:*",
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.207.0",
+    "@opentelemetry/sdk-node": "^0.207.0",
+    "ajv": "^8.17.0",
+    "ajv-formats": "^3.0.1",
+    "fastify": "^5.6.0",
+    "ioredis": "^5.8.0",
+    "jose": "^6.1.0",
+    "lru-cache": "^11.2.0",
+    "pino": "^10.0.0",
+    "prom-client": "^15.1.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.0",
+    "undici": "^7.16.0",
+    "zod": "^4.1.0"
+  }
+}

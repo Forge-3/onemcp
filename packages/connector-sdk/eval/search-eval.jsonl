@@ -1,0 +1,65 @@
+{"query":"price of ethereum in usd","expected":["coingecko.price.simple","coingecko_pro.price.simple","etherscan.stats.ethprice","defillama.coins.price"],"lang":"en"}
+{"query":"current bitcoin price","expected":["coingecko.price.simple","coingecko_pro.price.simple"],"lang":"en"}
+{"query":"jaka jest cena ETH w dolarach","expected":["coingecko.price.simple","coingecko_pro.price.simple","etherscan.stats.ethprice","defillama.coins.price"],"lang":"pl"}
+{"query":"ile kosztuje bitcoin","expected":["coingecko.price.simple","coingecko_pro.price.simple"],"lang":"pl"}
+{"query":"latest ethereum block number","expected":["ethereum_rpc.block.latest"],"lang":"en"}
+{"query":"ostatni blok ethereum","expected":["ethereum_rpc.block.latest","ethereum_rpc.block.by_number"],"lang":"pl"}
+{"query":"block height eth mainnet","expected":["ethereum_rpc.block.latest"],"lang":"en"}
+{"query":"ethereum gas price now","expected":["etherscan.gas.oracle","ethereum_rpc.gas.price"],"lang":"en"}
+{"query":"aktualna opłata za gaz w sieci ethereum","expected":["etherscan.gas.oracle","ethereum_rpc.gas.price"],"lang":"pl"}
+{"query":"gwei fast safe gas","expected":["etherscan.gas.oracle"],"lang":"en"}
+{"query":"eth balance of address 0xabc","expected":["etherscan.account.balance","ethereum_rpc.account.balance"],"lang":"en"}
+{"query":"saldo portfela ethereum","expected":["etherscan.account.balance","ethereum_rpc.account.balance"],"lang":"pl"}
+{"query":"transactions of a wallet","expected":["etherscan.account.txlist","etherscan.account.tokentx"],"lang":"en"}
+{"query":"historia transakcji adresu","expected":["etherscan.account.txlist","etherscan.account.tokentx"],"lang":"pl"}
+{"query":"erc20 token transfers for address","expected":["etherscan.account.tokentx"],"lang":"en"}
+{"query":"transaction details by hash","expected":["ethereum_rpc.tx.by_hash"],"lang":"en"}
+{"query":"block details with transactions","expected":["ethereum_rpc.block.by_number"],"lang":"en"}
+{"query":"top cryptocurrencies by market cap","expected":["coingecko.coins.markets"],"lang":"en"}
+{"query":"ranking kryptowalut według kapitalizacji","expected":["coingecko.coins.markets"],"lang":"pl"}
+{"query":"bitcoin price history last 30 days","expected":["coingecko.coins.market_chart"],"lang":"en"}
+{"query":"wykres ceny bitcoina z ostatniego miesiąca","expected":["coingecko.coins.market_chart"],"lang":"pl"}
+{"query":"global crypto market cap and btc dominance","expected":["coingecko.market.global"],"lang":"en"}
+{"query":"trending coins today","expected":["coingecko.coins.trending"],"lang":"en"}
+{"query":"popularne kryptowaluty","expected":["coingecko.coins.trending","coingecko.coins.markets"],"lang":"pl"}
+{"query":"find coin id for solana","expected":["coingecko.coins.search"],"lang":"en"}
+{"query":"token price by contract address on dex","expected":["coingecko_pro.onchain.token_price","defillama.coins.price"],"lang":"en"}
+{"query":"kurs dolara NBP","expected":["nbp.rates.current","nbp.rates.table"],"lang":"pl"}
+{"query":"kurs euro do złotego","expected":["nbp.rates.current","nbp.rates.table","frankfurter.fx.latest"],"lang":"pl"}
+{"query":"USD to PLN exchange rate","expected":["nbp.rates.current","frankfurter.fx.latest","nbp.rates.table"],"lang":"en"}
+{"query":"official polish central bank exchange rates table","expected":["nbp.rates.table","nbp.rates.current"],"lang":"en"}
+{"query":"tabela kursów walut NBP","expected":["nbp.rates.table"],"lang":"pl"}
+{"query":"kurs franka szwajcarskiego z 2024-03-01","expected":["nbp.rates.on_date","frankfurter.fx.historical"],"lang":"pl"}
+{"query":"last 10 NBP rates of EUR","expected":["nbp.rates.last_n"],"lang":"en"}
+{"query":"cena złota","expected":["nbp.gold.price"],"lang":"pl"}
+{"query":"gold price in PLN per gram","expected":["nbp.gold.price"],"lang":"en"}
+{"query":"convert 100 EUR to USD","expected":["frankfurter.fx.latest"],"lang":"en"}
+{"query":"ECB reference rates on a past date","expected":["frankfurter.fx.historical"],"lang":"en"}
+{"query":"exchange rate time series between dates","expected":["frankfurter.fx.timeseries"],"lang":"en"}
+{"query":"list of supported currencies","expected":["frankfurter.fx.currencies"],"lang":"en"}
+{"query":"weather forecast for Warsaw","expected":["open_meteo.weather.forecast","open_meteo.geo.search"],"lang":"en"}
+{"query":"jaka będzie pogoda jutro w Krakowie","expected":["open_meteo.weather.forecast","open_meteo.geo.search"],"lang":"pl"}
+{"query":"temperatura teraz","expected":["open_meteo.weather.forecast"],"lang":"pl"}
+{"query":"coordinates of a city","expected":["open_meteo.geo.search"],"lang":"en"}
+{"query":"współrzędne miasta Gdańsk","expected":["open_meteo.geo.search"],"lang":"pl"}
+{"query":"historical weather last year","expected":["open_meteo.weather.historical"],"lang":"en"}
+{"query":"air quality pm2.5 smog","expected":["open_meteo.air.quality"],"lang":"en"}
+{"query":"jakość powietrza smog","expected":["open_meteo.air.quality"],"lang":"pl"}
+{"query":"find company LEI code","expected":["gleif.lei.search","gleif.lei.get"],"lang":"en"}
+{"query":"KYC legal entity lookup by name","expected":["gleif.lei.search"],"lang":"en"}
+{"query":"wyszukaj firmę w rejestrze LEI","expected":["gleif.lei.search"],"lang":"pl"}
+{"query":"parent company ownership of an entity","expected":["gleif.lei.direct_parent"],"lang":"en"}
+{"query":"dane spółki z KRS","expected":["krs.company.summary","krs.company.extract"],"lang":"pl"}
+{"query":"odpis z KRS zarząd spółki","expected":["krs.company.extract"],"lang":"pl"}
+{"query":"polish company registry nip regon","expected":["krs.company.summary"],"lang":"en"}
+{"query":"wikipedia summary of an article","expected":["wikipedia.page.summary","wikipedia.page.summary_pl"],"lang":"en"}
+{"query":"search encyclopedia for topic","expected":["wikipedia.page.search"],"lang":"en"}
+{"query":"artykuł z polskiej wikipedii","expected":["wikipedia.page.summary_pl"],"lang":"pl"}
+{"query":"total value locked of aave","expected":["defillama.protocol.tvl"],"lang":"en"}
+{"query":"TVL by blockchain","expected":["defillama.chains.tvl"],"lang":"en"}
+{"query":"stablecoin market caps usdt usdc","expected":["defillama.stablecoins.list"],"lang":"en"}
+{"query":"stablecoiny i ich podaż","expected":["defillama.stablecoins.list"],"lang":"pl"}
+{"query":"coingecko.price.simple","expected":["coingecko.price.simple"],"lang":"en"}
+{"query":"ETH price in USD","expected":["coingecko.price.simple"],"lang":"en"}
+{"query":"bitcoin price in PLN","expected":["coingecko.price.simple"],"lang":"en"}
+{"query":"ile kosztuje ethereum w złotówkach","expected":["coingecko.price.simple"],"lang":"pl"}

@@ -1,0 +1,26 @@
+/** Redis channels, streams and key prefixes shared by gateway and api. */
+export const CHANNELS = {
+  catalogChanged: 'omcp:catalog:changed',
+  apiKeysChanged: 'omcp:apikeys:changed',
+  policiesChanged: 'omcp:policies:changed',
+  credentialsChanged: 'omcp:credentials:changed',
+} as const;
+
+export const STREAMS = {
+  /** Billing outbox: captures written by gateway, posted to the ledger by the api worker. */
+  billing: 'omcp:stream:billing',
+  /** Usage events and audit events (async, durable). */
+  events: 'omcp:stream:events',
+} as const;
+
+export const CONSUMER_GROUPS = {
+  ledger: 'ledger-writer',
+  events: 'events-writer',
+} as const;
+
+export const API_KEY_PREFIXES = ['omcp_live_', 'omcp_test_'] as const;
+
+/** Global (non-org) ledger account types. */
+export const GLOBAL_ACCOUNTS = ['stripe_clearing', 'revenue_markup', 'upstream_cost'] as const;
+export const ORG_ACCOUNTS = ['wallet', 'reserve', 'receivable'] as const;
+export type LedgerAccountType = (typeof GLOBAL_ACCOUNTS)[number] | (typeof ORG_ACCOUNTS)[number];

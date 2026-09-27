@@ -1,0 +1,148 @@
+{
+  "openapi": "3.0.1",
+  "info": { "title": "CoinGecko Public API", "version": "3.0.0" },
+  "servers": [{ "url": "https://pro-api.coingecko.com/api/v3" }],
+  "components": {
+    "securitySchemes": {
+      "apiKeyAuth": { "type": "apiKey", "in": "header", "name": "x-cg-pro-api-key" }
+    },
+    "parameters": {
+      "VsCurrency": {
+        "name": "vs_currency",
+        "in": "query",
+        "required": true,
+        "description": "The target currency of market data (usd, eur, jpy, etc.)",
+        "schema": { "type": "string", "default": "usd" }
+      },
+      "CoinId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Pass the coin id (can be obtained from /coins) eg. bitcoin",
+        "schema": { "type": "string" }
+      }
+    },
+    "schemas": {
+      "SimplePrice": {
+        "type": "object",
+        "additionalProperties": { "$ref": "#/components/schemas/CurrencyMap" }
+      },
+      "CurrencyMap": { "type": "object", "additionalProperties": { "type": "number" } },
+      "Coin": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "symbol": { "type": "string" },
+          "name": { "type": "string" },
+          "parent": { "$ref": "#/components/schemas/Coin" }
+        }
+      },
+      "MarketCoin": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "current_price": { "type": "number" },
+          "market_cap": { "type": "number" }
+        }
+      }
+    }
+  },
+  "security": [{ "apiKeyAuth": [] }],
+  "paths": {
+    "/ping": {
+      "get": {
+        "tags": ["ping"],
+        "operationId": "ping",
+        "summary": "Check API server status",
+        "responses": { "200": { "description": "ok" } }
+      }
+    },
+    "/simple/price": {
+      "get": {
+        "tags": ["simple"],
+        "operationId": "simple_price",
+        "summary": "Get the current price of any cryptocurrencies in any other supported currencies that you need.",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "description": "id of coins, comma-separated if querying more than 1 coin",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "vs_currencies",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          { "name": "include_market_cap", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "x-cg-pro-api-key", "in": "header", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "price",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SimplePrice" } }
+            }
+          }
+        }
+      }
+    },
+    "/coins/list": {
+      "get": {
+        "tags": ["coins"],
+        "operationId": "coinsList",
+        "summary": "List all supported coins id, name and symbol",
+        "responses": {
+          "200": {
+            "description": "list",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Coin" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/coins/markets": {
+      "get": {
+        "tags": ["coins"],
+        "operationId": "coins_markets",
+        "summary": "List all supported coins price, market cap, volume, and market related data",
+        "parameters": [
+          { "$ref": "#/components/parameters/VsCurrency" },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "markets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/MarketCoin" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/coins/{id}/market_chart": {
+      "parameters": [{ "$ref": "#/components/parameters/CoinId" }],
+      "get": {
+        "tags": ["coins"],
+        "operationId": "coins_id_market_chart",
+        "summary": "Get historical market data include price, market cap, and 24h volume",
+        "parameters": [
+          { "$ref": "#/components/parameters/VsCurrency" },
+          { "name": "days", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "chart" } }
+      },
+      "post": { "operationId": "ignored_post", "responses": { "200": { "description": "x" } } }
+    }
+  }
+}

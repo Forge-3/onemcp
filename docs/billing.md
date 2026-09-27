@@ -50,3 +50,14 @@
 - Webhooki: weryfikacja podpisu (`STRIPE_WEBHOOK_SECRET`), odpowiedź 2xx dopiero po zapisie w ledgerze, tabela `ProcessedStripeEvent` do idempotencji.
 - Klucze: restricted API keys z minimalnymi uprawnieniami.
 - Podatki: Stripe Tax (decyzja otwarta: waluta i VAT).
+
+## Implementacja (MVP)
+
+- Lustro salda w Redis: `omcp:bal:{org}` (`wallet`, `held`, `limit`, `mode`), inicjalizowane raz z ledgera (prepaid: konto `wallet`, postpaid: `receivable`; dostępne = wallet + limit − held).
+- Skrypty Lua (`packages/shared/src/redis-billing.ts`): `reserve` (sprawdza środki i limity dzienne/miesięczne org i klucza), `capture`, `release`, `credit` (idempotentny po `txKey`), `rate_limit` (token bucket).
+- Outbox: te same skrypty robią `XADD omcp:stream:billing` — worker api księguje do ledgera (idempotentnie) i utrzymuje tabelę `Reservation` (ADR-0007).
+- Capture: `wallet|receivable(org) −total`, `upstream_cost +u`, `revenue_markup +(markup + opłata platformowa)`.
+- Sweep co 10 s zwalnia rezerwacje po TTL (alert), rekoncyliacja co minutę porównuje Redis z ledgerem, gdy outbox jest opróżniony (alert przy rozbieżności), alert niskiego salda raz dziennie (log + webhook `ALERT_WEBHOOK_URL`; e-mail poza MVP).
+- Doładowania: Stripe Checkout (`STRIPE_SECRET_KEY`) albo tryb demo `BILLING_DEMO_TOPUP=true` (zakazany w production). Webhook: `checkout.session.completed`, `charge.refunded` (także częściowe), `charge.dispute.created` (org → `restricted`: tylko darmowe/BYOK), `invoice.paid`.
+- Postpaid: `InvoicingService.runMonthly()` (codziennie, idempotentnie per org i okres) agreguje obciążenia `receivable` z capture poprzedniego miesiąca, tworzy fakturę (i Stripe Invoice, jeśli skonfigurowany).
+- Testy: `apps/api/test/acceptance.e2e.test.ts` (100 płatnych wywołań = ledger = usage co do micro-unit, chaos), `stripe.e2e.test.ts`, `invoicing.e2e.test.ts`, `packages/db/test/ledger.test.ts` (property-based), wyścigi w `apps/gateway/test/gateway.e2e.test.ts`.

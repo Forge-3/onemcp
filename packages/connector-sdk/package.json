@@ -1,0 +1,46 @@
+{
+  "name": "@onemcp/connector-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "onemcp-connector": "./dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "@onemcp/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./publish": {
+      "@onemcp/source": "./src/publish/index.ts",
+      "types": "./dist/publish/index.d.ts",
+      "default": "./dist/publish/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "cli": "node dist/cli/main.js",
+    "schema:export": "node dist/cli/main.js schema --out schema/connector-manifest.schema.json",
+    "eval": "node dist/cli/main.js eval",
+    "bench:embed": "node dist/cli/main.js bench-embed"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.1",
+    "@onemcp/db": "workspace:*",
+    "@onemcp/shared": "workspace:*",
+    "ajv": "^8.17.0",
+    "ajv-formats": "^3.0.1",
+    "commander": "^14.0.0",
+    "ioredis": "^5.8.0",
+    "undici": "^7.30.0",
+    "yaml": "^2.8.0",
+    "zod": "^4.1.0"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "^4.3.0"
+  }
+}
