@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import { Body, Controller, Get, Inject, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
 import { withSystem, type Db } from '@onemcp/db';
 import { hashPassword, verifyPassword } from '@onemcp/shared';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Redis } from 'ioredis';
 import { z } from 'zod';
 import { auditAction } from '../audit/audit.js';
@@ -12,6 +12,14 @@ import { parseBody } from '../common/zod.js';
 import { CONFIG, type ApiConfig } from '../config/config.js';
 import { DB, REDIS } from '../infra/tokens.js';
 import { JwtService, type Role, type SessionClaims } from './jwt.service.js';
+import {
+  clearedSessionCookie,
+  CLIENT_HEADER,
+  readCookie,
+  revokedSessionKey,
+  sessionCookie,
+  sessionCookieName,
+} from './session-cookie.js';
 
 const Signup = z.object({
   email: z
@@ -79,9 +87,30 @@ export class AuthController {
     };
   }
 
+  /**
+   * Sets the httpOnly session cookie. The dashboard (CLIENT_HEADER=web) never receives the token in
+   * the body; API clients do (Bearer use).
+   */
+  private respond(
+    req: FastifyRequest,
+    reply: FastifyReply,
+    r: Awaited<ReturnType<AuthController['issue']>>,
+  ) {
+    reply.header('set-cookie', sessionCookie(this.cfg, r.token));
+    if (req.headers[CLIENT_HEADER] === 'web') {
+      const { token: _omitted, ...rest } = r;
+      return rest;
+    }
+    return r;
+  }
+
   @Public()
   @Post('auth/signup')
-  async signup(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async signup(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
     if (!this.cfg.ALLOW_SIGNUP) throw new ApiError('FORBIDDEN', 'Sign-up is disabled.');
     const b = parseBody(Signup, body);
     await this.throttle(`signup:${req.ip}`, this.cfg.AUTH_THROTTLE_MAX);
@@ -104,12 +133,16 @@ export class AuthController {
       );
       return user;
     });
-    return this.issue(created.id, created.email, false);
+    return this.respond(req, reply, await this.issue(created.id, created.email, false));
   }
 
   @Public()
   @Post('auth/login')
-  async login(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async login(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
     const b = parseBody(Login, body);
     await this.throttle(`login:${req.ip}:${b.email}`, this.cfg.AUTH_THROTTLE_MAX);
     const user = await withSystem(this.db, 'auth: login lookup by email', (tx) =>
@@ -122,13 +155,45 @@ export class AuthController {
         'scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
     );
     if (!user || !ok) throw new ApiError('UNAUTHENTICATED', 'Invalid email or password.');
-    return this.issue(user.id, user.email, user.isPlatformAdmin, b.orgId);
+    return this.respond(
+      req,
+      reply,
+      await this.issue(user.id, user.email, user.isPlatformAdmin, b.orgId),
+    );
   }
 
   @Post('auth/switch-org')
-  async switchOrg(@Session() s: SessionClaims, @Body() body: unknown) {
+  async switchOrg(
+    @Session() s: SessionClaims,
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
     const b = parseBody(SwitchOrg, body);
-    return this.issue(s.userId, s.email, s.admin, b.orgId);
+    const r = await this.issue(s.userId, s.email, s.admin, b.orgId);
+    await this.revoke(s);
+    return this.respond(req, reply, r);
+  }
+
+  /** Revoke the current session id until its natural expiry. */
+  private async revoke(s: Pick<SessionClaims, 'sid' | 'exp'>): Promise<void> {
+    if (!s.sid) return;
+    const ttl = Math.max(1, (s.exp ?? 0) - Math.floor(Date.now() / 1000));
+    await this.redis.set(revokedSessionKey(s.sid), '1', 'EX', ttl);
+  }
+
+  /** Sign out: revoke the session (cookie or Bearer) and clear the cookie. Always 204. */
+  @Public()
+  @Post('auth/logout')
+  @HttpCode(204)
+  async logout(@Req() req: FastifyRequest, @Res({ passthrough: true }) reply: FastifyReply) {
+    const bearer = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '')?.[1];
+    const token = bearer ?? readCookie(req.headers.cookie, sessionCookieName(this.cfg));
+    if (token) {
+      const claims = await this.jwt.verifySession(token).catch(() => null);
+      if (claims) await this.revoke(claims);
+    }
+    reply.header('set-cookie', clearedSessionCookie(this.cfg));
   }
 
   @Get('me')

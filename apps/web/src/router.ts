@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { session } from './lib/api';
+import { restoreSession, session } from './lib/api';
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -29,8 +29,9 @@ export const router = createRouter({
   ],
 });
 
-router.beforeEach((to) => {
-  if (!to.meta.public && !session.token) return { path: '/login', query: { next: to.fullPath } };
+router.beforeEach(async (to) => {
+  await restoreSession();
+  if (!to.meta.public && !session.user) return { path: '/login', query: { next: to.fullPath } };
   if (to.meta.admin && !session.user?.isPlatformAdmin) return '/';
   return true;
 });

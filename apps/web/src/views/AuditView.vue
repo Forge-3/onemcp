@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import PageHeader from '../components/PageHeader.vue';
-import { API_URL, get, session } from '../lib/api';
+import { API_URL, get, SESSION_HEADERS } from '../lib/api';
 import { fmtDate } from '../lib/format';
 
 interface Ev {
@@ -25,7 +25,8 @@ onMounted(async () => {
 
 async function exportJsonl() {
   const res = await fetch(`${API_URL}/v1/audit?format=jsonl&limit=100000`, {
-    headers: { authorization: `Bearer ${session.token}` },
+    credentials: 'include',
+    headers: SESSION_HEADERS,
   });
   const blob = await res.blob();
   const a = document.createElement('a');

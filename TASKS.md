@@ -163,7 +163,7 @@
 
 - [x] OMCP-807 Agent demo w dashboardzie
   - DoD: Claude (`AGENT_MODEL`, domyślnie `claude-opus-5`, fallback serwerowy) z wyłącznie 4 meta-narzędziami, wywołania przez gateway tokenem użytkownika, ślad narzędzi w UI, test z fałszywym API modelu.
-- [ ] OMCP-808 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF (zamiast `localStorage`, ADR-0009)
+- [x] OMCP-808 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF (zamiast `localStorage`, ADR-0009) — zob. F11
 - [ ] OMCP-809 Zaproszenia członków e-mailem (dziś: jednorazowe hasło tymczasowe w odpowiedzi API)
 
 ## F9 — Hardening i enterprise
@@ -195,8 +195,9 @@
   - DoD: czysta VM z Dockerem → `docker compose -f deploy/compose.prod.yml up -d` daje działające `app.`, `api.`, `mcp.` po HTTPS; migracje i publikacja konektorów jako job; brak seeda demo.
 - [x] OMCP-1102 🔒 Twarda konfiguracja produkcyjna api i gateway
   - DoD: `NODE_ENV=production` odrzuca znane sekrety deweloperskie, za krótki klucz KMS, `http://` w publicznych URL-ach i `BILLING_DEMO_TOPUP`; testy negatywne.
-- [ ] OMCP-808 (z F8) 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF — realizowane w F11
-- [ ] OMCP-1103 Konfiguracja dashboardu w runtime (`/config.js` z ENV kontenera), jeden obraz `web` dla wszystkich środowisk
+- [x] OMCP-808 (z F8) 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF — realizowane w F11
+  - Stan: ciasteczko `__Host-omcp_session` (https) / `omcp_session` (dev), `SameSite=Lax`; zapisy z ciasteczkiem wymagają nagłówka `x-onemcp-csrf` i Origin z listy; wylogowanie i zmiana organizacji unieważniają `jti` w Redis; klienci API dalej dostają token (Bearer).
+- [x] OMCP-1103 Konfiguracja dashboardu w runtime (`/config.js` z ENV kontenera), jeden obraz `web` dla wszystkich środowisk
 - [ ] OMCP-1104 🔒 Bootstrap produkcji bez seeda: CLI tworzące administratora platformy i pierwszą organizację
   - DoD: `node packages/db/dist/bootstrap.js --email … --org …` jest idempotentne, hasło nie trafia do logów; test.
 - [ ] OMCP-1105 Backupy Postgresa (codzienny `pg_dump`, retencja, opcjonalna kopia S3) i procedura odtworzenia sprawdzona w runbooku

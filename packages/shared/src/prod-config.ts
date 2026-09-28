@@ -8,16 +8,18 @@ export interface ConfigIssue {
   message: string;
 }
 
-/** Placeholder markers used in .env.example, docker-compose.yml and the test env. */
-const DEV_MARKERS = ['change-me', 'dev-only', 'test-pepper', 'test-jwt-secret', 'xxx'];
+/**
+ * Placeholder markers used in .env.example, docker-compose.yml and the test env. Matched
+ * case-sensitively and long enough that a random base64url secret cannot contain one by chance.
+ */
+const DEV_MARKERS = ['change-me', 'dev-only', 'test-pepper', 'test-jwt-secret'];
 /** docker-compose.yml fallback KEK (base64 of "dev-only-key-dev-only-key-32byte"). */
 const DEV_KMS_KEYS = new Set(['ZGV2LW9ubHkta2V5LWRldi1vbmx5LWtleS0zMmJ5dGU=']);
 const MIN_SECRET_LENGTH = 32;
 
 function secretIssue(path: string, value: string | undefined): ConfigIssue | null {
   if (!value) return { path, message: 'required in production' };
-  const lower = value.toLowerCase();
-  if (DEV_MARKERS.some((m) => lower.includes(m))) {
+  if (DEV_MARKERS.some((m) => value.includes(m))) {
     return { path, message: 'development placeholder; generate a random value' };
   }
   if (value.length < MIN_SECRET_LENGTH) {
