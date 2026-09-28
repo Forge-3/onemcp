@@ -184,6 +184,7 @@
 
 - [ ] OMCP-1001 Weryfikacja konektorów na żywo (kształty odpowiedzi, limity, `select`) i test kontraktowy konektorów w CI (nagrane odpowiedzi)
   - DoD: dla każdej capability przykład + nagrana odpowiedź; nocny job sprawdza zmiany formatu.
+  - Stan: przykłady dla wszystkich 43 capabilities i smoke na żywo (OMCP-1106: 36/36 bez klucza OK). Brakuje: przebiegu z kluczami Etherscan/CoinGecko Pro, nagranych odpowiedzi i nocnego joba.
 - [ ] OMCP-1002 Publikacja paczek `@onemcp/cli` i `@onemcp/dsh-plugin` na npm (provenance)
 - [ ] OMCP-1003 Konektor `deepwiki` (mcp-upstream) wygenerowany `import-mcp` i zatwierdzony w Studio
 - [ ] OMCP-1004 Redis HA (replika + AOF) i test utraty Redis vs outbox (ADR-0007)
@@ -205,4 +206,5 @@
 - [x] OMCP-1107 💰 Środki przyznawane przez operatora (pilotaż bez Stripe): `POST /v1/admin/orgs/:id/credits`, konto `promo_credit`, audyt, formularz w „Raportach operatora”
   - DoD: tylko administrator platformy; idempotencja po kluczu, także przy równoległych żądaniach; walidacja kwoty; testy negatywne.
 - [x] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
-  - Stan: każda z 43 capabilities ma przykład w manifeście (zgodny ze schematem wejścia); `onemcp-connector smoke` wywołuje je przez `SafeHttpClient` i raportuje tylko metadane (status, czas, rozmiar, kształt). Uruchomienie na żywo wymaga maszyny z internetem (sesja agenta ma blokadę egress) — wynik uzupełnia OMCP-1001.
+  - Stan: każda z 43 capabilities ma przykład w manifeście (zgodny ze schematem wejścia); `onemcp-connector smoke` wywołuje je przez `SafeHttpClient` i raportuje tylko metadane (status, czas, rozmiar, kształt).
+  - Wynik na żywo (2026-09-28): **36/36 capabilities bez klucza OK** (HTTP 200, odpowiedź parsuje się, `select` zwraca dane) — CoinGecko, DefiLlama, Ethereum RPC, Frankfurter, GLEIF, KRS, NBP, Open-Meteo, Wikipedia. 7 pominiętych czeka na klucze: Etherscan (5) i CoinGecko Pro (2); uruchomić z `CREDENTIAL_ETHERSCAN` / `CREDENTIAL_COINGECKO_PRO`.
