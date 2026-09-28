@@ -11,11 +11,11 @@ Encyclopedia article search and summaries (English and Polish).
 
 ## Capabilities
 
-| Capability                  | Opis                                                                                    | Koszt / wywołanie |
-| --------------------------- | --------------------------------------------------------------------------------------- | ----------------- |
-| `wikipedia.page.search`     | Search English Wikipedia articles by keywords; returns titles and short descriptions.   | free              |
-| `wikipedia.page.summary`    | Short summary (lead paragraph) of an English Wikipedia article by exact title.          | free              |
-| `wikipedia.page.summary_pl` | Short summary of a Polish-language Wikipedia article (pl.wikipedia.org) by exact title. | free              |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `wikipedia.page.search` | Search English Wikipedia articles by keywords; returns titles and short descriptions. | free |
+| `wikipedia.page.summary` | Short summary (lead paragraph) of an English Wikipedia article by exact title. | free |
+| `wikipedia.page.summary_pl` | Short summary of a Polish-language Wikipedia article (pl.wikipedia.org) by exact title. | free |
 
 ## Status prawny
 

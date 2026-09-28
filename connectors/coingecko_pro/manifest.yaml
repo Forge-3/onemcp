@@ -60,6 +60,8 @@ capabilities:
       select: '$'
       output_hint: '{ <coin>: { <currency>: number } }'
     cache_ttl_s: 10
+    examples:
+      - { ids: bitcoin, vs_currencies: usd }
 
   - id: coingecko_pro.onchain.token_price
     title: DEX token price by contract
@@ -79,3 +81,5 @@ capabilities:
       select: '$.data.attributes.token_prices'
       output_hint: '{ <address>: "<usd price>" }'
     cache_ttl_s: 15
+    examples:
+      - { network: eth, addresses: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48' }

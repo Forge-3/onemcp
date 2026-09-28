@@ -87,6 +87,8 @@ capabilities:
       select: '$.coins'
       output_hint: '[{ id, name, symbol, market_cap_rank }]'
     cache_ttl_s: 3600
+    examples:
+      - { query: bitcoin }
 
   - id: coingecko.coins.markets
     title: Coins by market cap
@@ -112,6 +114,8 @@ capabilities:
       select: '$'
       output_hint: '[{ id, symbol, current_price, market_cap, market_cap_rank, total_volume, price_change_percentage_24h }]'
     cache_ttl_s: 60
+    examples:
+      - { vs_currency: usd, per_page: 5 }
 
   - id: coingecko.coins.market_chart
     title: Coin price history
@@ -134,6 +138,8 @@ capabilities:
       select: '$'
       output_hint: '{ prices: [[ts_ms, price]], market_caps: [[ts_ms, n]], total_volumes: [[ts_ms, n]] }'
     cache_ttl_s: 300
+    examples:
+      - { id: bitcoin, days: '7' }
 
   - id: coingecko.market.global
     title: Global crypto market
@@ -145,6 +151,8 @@ capabilities:
       select: '$.data'
       output_hint: '{ active_cryptocurrencies, total_market_cap: {usd}, total_volume: {usd}, market_cap_percentage: {btc, eth} }'
     cache_ttl_s: 120
+    examples:
+      - {}
 
   - id: coingecko.coins.trending
     title: Trending coins
@@ -156,3 +164,5 @@ capabilities:
       select: '$.coins[*].item'
       output_hint: '[{ id, name, symbol, market_cap_rank, price_btc }]'
     cache_ttl_s: 300
+    examples:
+      - {}

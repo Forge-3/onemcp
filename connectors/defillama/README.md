@@ -11,12 +11,12 @@ DeFi analytics — TVL of protocols and chains, stablecoins, token prices.
 
 ## Capabilities
 
-| Capability                   | Opis                                                                                                | Koszt / wywołanie |
-| ---------------------------- | --------------------------------------------------------------------------------------------------- | ----------------- |
-| `defillama.protocol.tvl`     | Current total value locked (TVL, USD) of a DeFi protocol, e.g. 'aave', 'uniswap', 'lido'.           | $0.0001           |
-| `defillama.chains.tvl`       | Current DeFi TVL (USD) of every blockchain (Ethereum, Solana, …), largest first.                    | $0.0001           |
-| `defillama.coins.price`      | Current USD price of tokens by 'chain:address' or 'coingecko:<id>' keys, e.g. 'coingecko:ethereum'. | $0.0001           |
-| `defillama.stablecoins.list` | Stablecoins with their circulating supply (market cap) and peg type, e.g. USDT, USDC, DAI.          | $0.0001           |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `defillama.protocol.tvl` | Current total value locked (TVL, USD) of a DeFi protocol, e.g. 'aave', 'uniswap', 'lido'. | $0.0001 |
+| `defillama.chains.tvl` | Current DeFi TVL (USD) of every blockchain (Ethereum, Solana, …), largest first. | $0.0001 |
+| `defillama.coins.price` | Current USD price of tokens by 'chain:address' or 'coingecko:<id>' keys, e.g. 'coingecko:ethereum'. | $0.0001 |
+| `defillama.stablecoins.list` | Stablecoins with their circulating supply (market cap) and peg type, e.g. USDT, USDC, DAI. | $0.0001 |
 
 ## Status prawny
 

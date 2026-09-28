@@ -45,6 +45,8 @@ capabilities:
     response:
       select: '$'
       output_hint: number (USD)
+    examples:
+      - { protocol: aave }
 
   - id: defillama.chains.tvl
     title: TVL by chain
@@ -55,6 +57,8 @@ capabilities:
     response:
       select: '$'
       output_hint: '[{ name, tvl, tokenSymbol, chainId }]'
+    examples:
+      - {}
 
   - id: defillama.coins.price
     title: Token prices (DefiLlama)
@@ -77,6 +81,8 @@ capabilities:
       select: '$.coins'
       output_hint: '{ <key>: { price, symbol, timestamp, confidence } }'
     cache_ttl_s: 60
+    examples:
+      - { coins: 'coingecko:ethereum' }
 
   - id: defillama.stablecoins.list
     title: Stablecoins market caps
@@ -91,3 +97,5 @@ capabilities:
       select: '$.peggedAssets[*]'
       output_hint: '[{ name, symbol, pegType, circulating: { peggedUSD } }]'
     cache_ttl_s: 900
+    examples:
+      - {}

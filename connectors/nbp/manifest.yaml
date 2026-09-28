@@ -42,6 +42,8 @@ capabilities:
     response:
       select: '$'
       output_hint: '{ code, currency, rates: [{ effectiveDate, mid | bid, ask }] }'
+    examples:
+      - { code: EUR }
 
   - id: nbp.rates.last_n
     title: NBP rate history (last N)
@@ -61,6 +63,8 @@ capabilities:
     response:
       select: '$.rates'
       output_hint: '[{ no, effectiveDate, mid }]'
+    examples:
+      - { code: USD, count: 5 }
 
   - id: nbp.rates.on_date
     title: NBP rate on a date
@@ -80,6 +84,8 @@ capabilities:
     response:
       select: '$.rates'
       output_hint: '[{ no, effectiveDate, mid }]'
+    examples:
+      - { code: EUR, date: '2024-01-02' }
 
   - id: nbp.rates.table
     title: NBP rates table
@@ -96,6 +102,8 @@ capabilities:
     response:
       select: '$[0]'
       output_hint: '{ table, effectiveDate, rates: [{ currency, code, mid }] }'
+    examples:
+      - { table: a }
 
   - id: nbp.gold.price
     title: NBP gold price
@@ -109,3 +117,5 @@ capabilities:
     response:
       select: '$'
       output_hint: '[{ data, cena }]'
+    examples:
+      - {}

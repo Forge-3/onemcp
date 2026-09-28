@@ -52,6 +52,8 @@ capabilities:
       select: '$.result'
       output_hint: '{ LastBlock, SafeGasPrice, ProposeGasPrice, FastGasPrice, suggestBaseFee }'
     cache_ttl_s: 10
+    examples:
+      - { chainid: 1 }
 
   - id: etherscan.account.balance
     title: Address ETH balance
@@ -78,6 +80,8 @@ capabilities:
       select: '$.result'
       output_hint: '"<wei as decimal string>"'
     cache_ttl_s: 15
+    examples:
+      - { address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' }
 
   - id: etherscan.account.txlist
     title: Address transactions
@@ -107,6 +111,8 @@ capabilities:
       select: '$.result'
       output_hint: '[{ blockNumber, timeStamp, hash, from, to, value, gasUsed, isError }]'
     cache_ttl_s: 15
+    examples:
+      - { address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', page_size: 5 }
 
   - id: etherscan.account.tokentx
     title: Address ERC-20 transfers
@@ -133,6 +139,8 @@ capabilities:
     response:
       select: '$.result'
       output_hint: '[{ timeStamp, hash, from, to, value, tokenSymbol, tokenDecimal, contractAddress }]'
+    examples:
+      - { address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', page_size: 5 }
 
   - id: etherscan.stats.ethprice
     title: ETH price (Etherscan)
@@ -147,3 +155,5 @@ capabilities:
       select: '$.result'
       output_hint: '{ ethbtc, ethusd, ethusd_timestamp }'
     cache_ttl_s: 30
+    examples:
+      - {}

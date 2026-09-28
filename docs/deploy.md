@@ -50,6 +50,14 @@ curl -fsS https://mcp.<domena>/readyz
 curl -fsS https://api.<domena>/.well-known/oauth-authorization-server | head -c 200
 ```
 
+Sprawdzenie konektorów na żywym API (z serwera albo dowolnej maszyny z internetem, bez bazy):
+
+```bash
+pnpm install && pnpm build && pnpm connectors:smoke   # raport: connectors-smoke-report.json
+```
+
+Każda capability dostaje jedno wywołanie z przykładu w manifeście. `✖` oznacza zmianę po stronie API: sprawdź ścieżkę albo `response.select` w `connectors/<dostawca>/manifest.yaml`. `·` oznacza brak klucza, np. `CREDENTIAL_ETHERSCAN=… pnpm connectors:smoke`.
+
 Następnie zaloguj się na `https://app.<domena>`, utwórz klucz API i podłącz agenta według zakładki „Podłącz agenta”.
 
 ## Konfiguracja

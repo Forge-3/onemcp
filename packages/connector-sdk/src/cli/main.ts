@@ -12,6 +12,7 @@ import { SearchIndex, type SearchDoc } from '../search/index.js';
 import { loadRootEnv } from './env.js';
 import { renderReadme } from './readme.js';
 import { runSearchEval } from './eval.js';
+import { runSmoke } from './smoke.js';
 
 loadRootEnv();
 const program = new Command('onemcp-connector').description('onemcp connector tooling');
@@ -283,6 +284,42 @@ program
             `  miss: "${m.query}" expected ${m.expected.join('|')} got ${m.got.join(', ')}`,
           );
       process.exitCode = r.recallAt5 < Number(o.minRecall5) ? 1 : 0;
+    },
+  );
+
+program
+  .command('smoke')
+  .description('call every capability example against the live upstream (metadata-only report)')
+  .argument('[dirs...]', 'connector directories (or the parent with --all)', ['connectors'])
+  .option('--all', 'treat the argument as the parent directory of all connectors')
+  .option('--only <prefixes>', 'comma-separated capability id prefixes, e.g. nbp.,gleif.')
+  .option('--delay-ms <n>', 'pause between calls to the same provider', '300')
+  .option('--report <file>', 'write a JSON report (metadata only)')
+  .action(
+    async (
+      dirs: string[],
+      o: { all?: boolean; only?: string; delayMs: string; report?: string },
+    ) => {
+      const list = await expandDirs(dirs, o.all);
+      const results = await runSmoke(list, {
+        ...(o.only ? { only: o.only.split(',').map((s) => s.trim()) } : {}),
+        delayMs: Number(o.delayMs),
+      });
+      const icon = { ok: '✔', fail: '✖', skip: '·' } as const;
+      for (const r of results) {
+        const meta = r.httpStatus ? ` ${r.httpStatus} ${r.ms}ms ${r.bytes}B` : '';
+        console.log(
+          `${icon[r.status]} ${r.capability}${meta}${r.shape ? ` ${r.shape}` : ''}${r.reason ? ` — ${r.reason}` : ''}`,
+        );
+      }
+      const count = (s: string) => results.filter((r) => r.status === s).length;
+      console.log(`\nok=${count('ok')} fail=${count('fail')} skip=${count('skip')}`);
+      if (o.report) {
+        const report = { at: new Date().toISOString(), results };
+        await writeFile(o.report, `${JSON.stringify(report, null, 2)}\n`);
+        console.log(`report: ${o.report}`);
+      }
+      process.exitCode = count('fail') > 0 ? 1 : 0;
     },
   );
 
