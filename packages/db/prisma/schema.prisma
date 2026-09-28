@@ -225,7 +225,7 @@ model Policy {
 model LedgerAccount {
   id        String   @id @default(cuid())
   orgId     String?
-  type      String // wallet | reserve | receivable | stripe_clearing | revenue_markup | upstream_cost
+  type      String // wallet | reserve | receivable | stripe_clearing | revenue_markup | upstream_cost | promo_credit
   currency  String   @default("USD")
   createdAt DateTime @default(now())
 
