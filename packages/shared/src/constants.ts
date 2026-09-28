@@ -21,6 +21,12 @@ export const CONSUMER_GROUPS = {
 export const API_KEY_PREFIXES = ['omcp_live_', 'omcp_test_'] as const;
 
 /** Global (non-org) ledger account types. */
-export const GLOBAL_ACCOUNTS = ['stripe_clearing', 'revenue_markup', 'upstream_cost'] as const;
+export const GLOBAL_ACCOUNTS = [
+  'stripe_clearing',
+  'revenue_markup',
+  'upstream_cost',
+  /** Credits granted by an operator (pilot, goodwill, off-Stripe invoices), OMCP-1107. */
+  'promo_credit',
+] as const;
 export const ORG_ACCOUNTS = ['wallet', 'reserve', 'receivable'] as const;
 export type LedgerAccountType = (typeof GLOBAL_ACCOUNTS)[number] | (typeof ORG_ACCOUNTS)[number];

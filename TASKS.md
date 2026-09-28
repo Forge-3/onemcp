@@ -202,4 +202,6 @@
 - [x] OMCP-1104 🔒 Bootstrap produkcji bez seeda: CLI tworzące administratora platformy i pierwszą organizację
   - DoD: `node packages/db/dist/bootstrap.js --email … --org …` jest idempotentne, hasło nie trafia do logów; test.
 - [x] OMCP-1105 Backupy Postgresa (codzienny `pg_dump`, retencja, opcjonalna kopia S3) i procedura odtworzenia sprawdzona w runbooku
+- [x] OMCP-1107 💰 Środki przyznawane przez operatora (pilotaż bez Stripe): `POST /v1/admin/orgs/:id/credits`, konto `promo_credit`, audyt, formularz w „Raportach operatora”
+  - DoD: tylko administrator platformy; idempotencja po kluczu, także przy równoległych żądaniach; walidacja kwoty; testy negatywne.
 - [ ] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001

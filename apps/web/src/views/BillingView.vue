@@ -130,7 +130,9 @@ const kindLabel: Record<string, string> = {
         {{
           bal?.topupMode === 'demo'
             ? 'Tryb demo: środki dopisywane bez płatności (BILLING_DEMO_TOPUP).'
-            : 'Stripe Checkout; saldo po webhooku z weryfikacją podpisu.'
+            : bal?.topupMode === 'disabled'
+              ? 'Płatności online nie są włączone. Środki przyznaje operator platformy (np. w ramach pilotażu).'
+              : 'Stripe Checkout; saldo po webhooku z weryfikacją podpisu.'
         }}
       </p>
       <ErrorNote :error="error" class="mt-3" />
