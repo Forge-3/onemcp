@@ -191,8 +191,9 @@
 
 ## F11 — Produkcja MVP (pilotaż u klientów, ADR-0011)
 
-- [ ] OMCP-1101 Stack produkcyjny: `deploy/compose.prod.yml`, Caddy (TLS, trzy subdomeny), `.env.production.example`, runbook `docs/deploy.md`
+- [x] OMCP-1101 Stack produkcyjny: `deploy/compose.prod.yml`, Caddy (TLS, trzy subdomeny), `.env.production.example`, runbook `docs/deploy.md`
   - DoD: czysta VM z Dockerem → `docker compose -f deploy/compose.prod.yml up -d` daje działające `app.`, `api.`, `mcp.` po HTTPS; migracje i publikacja konektorów jako job; brak seeda demo.
+  - Stan: sprawdzone lokalnie z `ONEMCP_DOMAIN=localhost` (certyfikaty lokalnego CA Caddy): wszystkie usługi healthy w `NODE_ENV=production`, bootstrap, logowanie ciasteczkiem `__Host-`, odmowy CSRF, klucz API, MCP `initialize`/`tools/list`/`onemcp_search` przez https, wylogowanie, hasło roli `onemcp_app` z `.env`, `/metrics` zablokowane, backup i odtworzenie do osobnej bazy.
 - [x] OMCP-1102 🔒 Twarda konfiguracja produkcyjna api i gateway
   - DoD: `NODE_ENV=production` odrzuca znane sekrety deweloperskie, za krótki klucz KMS, `http://` w publicznych URL-ach i `BILLING_DEMO_TOPUP`; testy negatywne.
 - [x] OMCP-808 (z F8) 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF — realizowane w F11
@@ -200,5 +201,5 @@
 - [x] OMCP-1103 Konfiguracja dashboardu w runtime (`/config.js` z ENV kontenera), jeden obraz `web` dla wszystkich środowisk
 - [x] OMCP-1104 🔒 Bootstrap produkcji bez seeda: CLI tworzące administratora platformy i pierwszą organizację
   - DoD: `node packages/db/dist/bootstrap.js --email … --org …` jest idempotentne, hasło nie trafia do logów; test.
-- [ ] OMCP-1105 Backupy Postgresa (codzienny `pg_dump`, retencja, opcjonalna kopia S3) i procedura odtworzenia sprawdzona w runbooku
+- [x] OMCP-1105 Backupy Postgresa (codzienny `pg_dump`, retencja, opcjonalna kopia S3) i procedura odtworzenia sprawdzona w runbooku
 - [ ] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
