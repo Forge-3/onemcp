@@ -1,0 +1,64 @@
+{
+  "data": {
+    "type": "standard",
+    "title": "Narodowy Bank Polski",
+    "displaytitle": "<span lang=\"pl\" dir=\"ltr\"><span class=\"mw-page-title-main\">Narodowy Bank Polski</span></span>",
+    "namespace": {
+      "id": 0,
+      "text": ""
+    },
+    "wikibase_item": "Q168844",
+    "titles": {
+      "canonical": "Narodowy_Bank_Polski",
+      "normalized": "Narodowy Bank Polski",
+      "display": "<span lang=\"pl\" dir=\"ltr\"><span class=\"mw-page-title-main\">Narodowy Bank Polski</span></span>"
+    },
+    "pageid": 4054,
+    "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/NBP_Entry_AB.jpg/330px-NBP_Entry_AB.jpg?utm_source=pl.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 330,
+      "height": 220
+    },
+    "originalimage": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/NBP_Entry_AB.jpg/3840px-NBP_Entry_AB.jpg?utm_source=pl.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 5616,
+      "height": 3744
+    },
+    "lang": "pl",
+    "dir": "ltr",
+    "revision": "80430064",
+    "tid": "a50ebc59-9706-11f1-aff5-83890ebdba02",
+    "timestamp": "2026-08-13T11:03:42Z",
+    "description": "polski bank centralny",
+    "description_source": "central",
+    "coordinates": {
+      "lat": 52.236111,
+      "lon": 21.014722
+    },
+    "content_urls": {
+      "desktop": {
+        "page": "https://pl.wikipedia.org/wiki/Narodowy_Bank_Polski",
+        "revisions": "https://pl.wikipedia.org/wiki/Narodowy_Bank_Polski?action=history",
+        "edit": "https://pl.wikipedia.org/wiki/Narodowy_Bank_Polski?action=edit",
+        "talk": "https://pl.wikipedia.org/wiki/Dyskusja:Narodowy_Bank_Polski"
+      },
+      "mobile": {
+        "page": "https://pl.wikipedia.org/wiki/Narodowy_Bank_Polski",
+        "revisions": "https://pl.wikipedia.org/wiki/Special:History/Narodowy_Bank_Polski",
+        "edit": "https://pl.wikipedia.org/wiki/Narodowy_Bank_Polski?action=edit",
+        "talk": "https://pl.wikipedia.org/wiki/Dyskusja:Narodowy_Bank_Polski"
+      }
+    },
+    "extract": "Narodowy Bank Polski – polski bank centralny z siedzibą główną w Warszawie. NBP jest bankiem centralnym Rzeczypospolitej Polskiej. Wypełnia zadania określone w Konstytucji RP, ustawie o Narodowym Banku Polskim i ustawie Prawo bankowe. Wymienione akty prawne gwarantują niezależność NBP od innych organów państwa. NBP pełni trzy podstawowe funkcje: banku emisyjnego, banku banków oraz centralnego banku państwa.",
+    "extract_html": "<p><b>Narodowy Bank Polski</b> – polski bank centralny z siedzibą główną w Warszawie. NBP jest bankiem centralnym Rzeczypospolitej Polskiej. Wypełnia zadania określone w Konstytucji RP, ustawie o Narodowym Banku Polskim i ustawie Prawo bankowe. Wymienione akty prawne gwarantują niezależność NBP od innych organów państwa. NBP pełni trzy podstawowe funkcje: banku emisyjnego, banku banków oraz centralnego banku państwa.</p>"
+  },
+  "meta": {
+    "cost": "free",
+    "cached": false,
+    "source": "wikipedia",
+    "latency_ms": 295,
+    "truncated": false,
+    "next_cursor": null
+  },
+  "untrusted": true
+}

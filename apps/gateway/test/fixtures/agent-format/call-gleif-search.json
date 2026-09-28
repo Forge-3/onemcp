@@ -1,0 +1,520 @@
+{
+  "data": [
+    {
+      "lei": "259400VVMM70CQREJT74",
+      "entity": {
+        "legalName": {
+          "name": "ORLEN SPÓŁKA AKCYJNA",
+          "language": "pl-PL"
+        },
+        "otherNames": [
+          {
+            "name": "POLSKI KONCERN NAFTOWY ORLEN SPÓŁKA AKCYJNA",
+            "language": "pl-PL",
+            "type": "PREVIOUS_LEGAL_NAME"
+          }
+        ],
+        "transliteratedOtherNames": [
+          {
+            "name": "ORLEN SPOLKA AKCYJNA",
+            "language": "pl-PL",
+            "type": "PREFERRED_ASCII_TRANSLITERATED_LEGAL_NAME"
+          }
+        ],
+        "legalAddress": {
+          "language": "pl-PL",
+          "addressLines": ["PŁOCK CHEMIKÓW 7"],
+          "addressNumber": "7",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "PŁOCK",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "09-411"
+        },
+        "headquartersAddress": {
+          "language": "pl-PL",
+          "addressLines": ["PŁOCK CHEMIKÓW 7"],
+          "addressNumber": "7",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "PŁOCK",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "09-411"
+        },
+        "registeredAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "registeredAs": "0000028860",
+        "jurisdiction": "PL",
+        "category": "GENERAL",
+        "legalForm": {
+          "id": "FJ0E",
+          "other": null
+        },
+        "associatedEntity": {
+          "lei": null,
+          "name": null
+        },
+        "status": "ACTIVE",
+        "expiration": {
+          "date": null,
+          "reason": null
+        },
+        "successorEntity": {
+          "lei": null,
+          "name": null
+        },
+        "successorEntities": [],
+        "creationDate": "2001-07-18T22:00:00Z",
+        "subCategory": null,
+        "otherAddresses": [],
+        "eventGroups": [
+          {
+            "groupType": "STANDALONE",
+            "events": [
+              {
+                "validationDocuments": "SUPPORTING_DOCUMENTS",
+                "effectiveDate": "2023-07-02T22:00:00Z",
+                "recordedDate": "2023-07-05T08:42:16Z",
+                "type": "CHANGE_LEGAL_NAME",
+                "status": "COMPLETED"
+              }
+            ]
+          }
+        ]
+      },
+      "registration": {
+        "initialRegistrationDate": "2014-01-02T13:13:44Z",
+        "lastUpdateDate": "2025-12-10T10:44:39Z",
+        "status": "ISSUED",
+        "nextRenewalDate": "2027-01-04T13:13:43Z",
+        "managingLou": "259400L3KBYEVNHEJF55",
+        "corroborationLevel": "FULLY_CORROBORATED",
+        "validatedAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "validatedAs": "0000028860",
+        "otherValidationAuthorities": []
+      },
+      "bic": null,
+      "mic": null,
+      "ocid": "pl/0000028860",
+      "qcc": "QPLKFNK13F",
+      "gem": "E100000000827",
+      "spglobal": ["883676"],
+      "conformityFlag": "CONFORMING"
+    },
+    {
+      "lei": "2594009MQANKWPRO2Q17",
+      "entity": {
+        "legalName": {
+          "name": "ORLEN UPSTREAM POLSKA SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+          "language": "pl-PL"
+        },
+        "otherNames": [
+          {
+            "name": "ORLEN UPSTREAM SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+            "language": "pl-PL",
+            "type": "PREVIOUS_LEGAL_NAME"
+          }
+        ],
+        "transliteratedOtherNames": [
+          {
+            "name": "ORLEN UPSTREAM POLSKA SPOLKA Z OGRANICZONA ODPOWIEDZIALNOSCIA",
+            "language": "pl-PL",
+            "type": "PREFERRED_ASCII_TRANSLITERATED_LEGAL_NAME"
+          }
+        ],
+        "legalAddress": {
+          "language": "pl-PL",
+          "addressLines": ["WARSZAWA MARCINA KASPRZAKA 25"],
+          "addressNumber": "25",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "WARSZAWA",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "01-224"
+        },
+        "headquartersAddress": {
+          "language": "pl-PL",
+          "addressLines": ["WARSZAWA MARCINA KASPRZAKA 25"],
+          "addressNumber": "25",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "WARSZAWA",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "01-224"
+        },
+        "registeredAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "registeredAs": "0000256011",
+        "jurisdiction": "PL",
+        "category": "GENERAL",
+        "legalForm": {
+          "id": "O7XB",
+          "other": null
+        },
+        "associatedEntity": {
+          "lei": null,
+          "name": null
+        },
+        "status": "ACTIVE",
+        "expiration": {
+          "date": null,
+          "reason": null
+        },
+        "successorEntity": {
+          "lei": null,
+          "name": null
+        },
+        "successorEntities": [],
+        "creationDate": "2006-04-03T22:00:00Z",
+        "subCategory": null,
+        "otherAddresses": [],
+        "eventGroups": [
+          {
+            "groupType": "STANDALONE",
+            "events": [
+              {
+                "validationDocuments": "SUPPORTING_DOCUMENTS",
+                "effectiveDate": "2024-12-17T23:00:00Z",
+                "recordedDate": "2026-03-17T11:20:34Z",
+                "type": "CHANGE_HQ_ADDRESS",
+                "status": "COMPLETED"
+              }
+            ]
+          },
+          {
+            "groupType": "STANDALONE",
+            "events": [
+              {
+                "validationDocuments": "SUPPORTING_DOCUMENTS",
+                "effectiveDate": "2024-12-17T23:00:00Z",
+                "recordedDate": "2026-03-17T11:20:34Z",
+                "type": "CHANGE_LEGAL_ADDRESS",
+                "status": "COMPLETED"
+              }
+            ]
+          },
+          {
+            "groupType": "STANDALONE",
+            "events": [
+              {
+                "validationDocuments": "SUPPORTING_DOCUMENTS",
+                "effectiveDate": "2024-11-18T23:00:00Z",
+                "recordedDate": "2026-03-17T11:20:34Z",
+                "type": "CHANGE_LEGAL_NAME",
+                "status": "COMPLETED"
+              }
+            ]
+          }
+        ]
+      },
+      "registration": {
+        "initialRegistrationDate": "2018-01-18T18:09:20Z",
+        "lastUpdateDate": "2026-03-18T14:41:18Z",
+        "status": "ISSUED",
+        "nextRenewalDate": "2027-03-18T18:09:19Z",
+        "managingLou": "259400L3KBYEVNHEJF55",
+        "corroborationLevel": "FULLY_CORROBORATED",
+        "validatedAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "validatedAs": "0000256011",
+        "otherValidationAuthorities": []
+      },
+      "bic": null,
+      "mic": null,
+      "ocid": "pl/0000256011",
+      "qcc": "QPL16PRMPA",
+      "gem": null,
+      "spglobal": ["34246705"],
+      "conformityFlag": "CONFORMING"
+    },
+    {
+      "lei": "259400VXWB0VHVX1GY56",
+      "entity": {
+        "legalName": {
+          "name": "ORLEN SERWIS SPÓŁKA AKCYJNA",
+          "language": "pl-PL"
+        },
+        "otherNames": [],
+        "transliteratedOtherNames": [
+          {
+            "name": "ORLEN SERWIS SPOLKA AKCYJNA",
+            "language": "pl-PL",
+            "type": "PREFERRED_ASCII_TRANSLITERATED_LEGAL_NAME"
+          }
+        ],
+        "legalAddress": {
+          "language": "pl-PL",
+          "addressLines": ["PŁOCK CHEMIKÓW 7"],
+          "addressNumber": "7",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "PŁOCK",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "09-411"
+        },
+        "headquartersAddress": {
+          "language": "pl-PL",
+          "addressLines": ["PŁOCK CHEMIKÓW 7"],
+          "addressNumber": "7",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "PŁOCK",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "09-411"
+        },
+        "registeredAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "registeredAs": "0000531983",
+        "jurisdiction": "PL",
+        "category": "GENERAL",
+        "legalForm": {
+          "id": "FJ0E",
+          "other": null
+        },
+        "associatedEntity": {
+          "lei": null,
+          "name": null
+        },
+        "status": "ACTIVE",
+        "expiration": {
+          "date": null,
+          "reason": null
+        },
+        "successorEntity": {
+          "lei": null,
+          "name": null
+        },
+        "successorEntities": [],
+        "creationDate": "2014-11-18T23:00:00Z",
+        "subCategory": null,
+        "otherAddresses": [],
+        "eventGroups": []
+      },
+      "registration": {
+        "initialRegistrationDate": "2018-02-22T17:22:52Z",
+        "lastUpdateDate": "2026-01-22T06:19:38Z",
+        "status": "ISSUED",
+        "nextRenewalDate": "2027-02-21T17:22:51Z",
+        "managingLou": "259400L3KBYEVNHEJF55",
+        "corroborationLevel": "FULLY_CORROBORATED",
+        "validatedAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "validatedAs": "0000531983",
+        "otherValidationAuthorities": []
+      },
+      "bic": null,
+      "mic": null,
+      "ocid": null,
+      "qcc": "QPLD6RCK86",
+      "gem": null,
+      "spglobal": ["432178882"],
+      "conformityFlag": "CONFORMING"
+    },
+    {
+      "lei": "259400ILZ6O6W7I71O45",
+      "entity": {
+        "legalName": {
+          "name": "ORLEN VC SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+          "language": "pl-PL"
+        },
+        "otherNames": [],
+        "transliteratedOtherNames": [
+          {
+            "name": "ORLEN VC SPOLKA Z OGRANICZONA ODPOWIEDZIALNOSCIA",
+            "language": "pl-PL",
+            "type": "PREFERRED_ASCII_TRANSLITERATED_LEGAL_NAME"
+          }
+        ],
+        "legalAddress": {
+          "language": "pl-PL",
+          "addressLines": ["Warszawa Bielańska 12"],
+          "addressNumber": "12",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "Warszawa",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "00-085"
+        },
+        "headquartersAddress": {
+          "language": "pl-PL",
+          "addressLines": ["Warszawa Bielańska 12"],
+          "addressNumber": "12",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "Warszawa",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "00-085"
+        },
+        "registeredAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "registeredAs": "0000886104",
+        "jurisdiction": "PL",
+        "category": "GENERAL",
+        "legalForm": {
+          "id": "O7XB",
+          "other": null
+        },
+        "associatedEntity": {
+          "lei": null,
+          "name": null
+        },
+        "status": "ACTIVE",
+        "expiration": {
+          "date": null,
+          "reason": null
+        },
+        "successorEntity": {
+          "lei": null,
+          "name": null
+        },
+        "successorEntities": [],
+        "creationDate": "2021-03-01T23:00:00Z",
+        "subCategory": null,
+        "otherAddresses": [],
+        "eventGroups": []
+      },
+      "registration": {
+        "initialRegistrationDate": "2026-09-10T10:11:37Z",
+        "lastUpdateDate": "2026-09-10T10:11:37Z",
+        "status": "ISSUED",
+        "nextRenewalDate": "2027-09-10T10:11:36Z",
+        "managingLou": "259400L3KBYEVNHEJF55",
+        "corroborationLevel": "FULLY_CORROBORATED",
+        "validatedAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "validatedAs": "0000886104",
+        "otherValidationAuthorities": []
+      },
+      "bic": null,
+      "mic": null,
+      "ocid": null,
+      "qcc": null,
+      "gem": null,
+      "spglobal": null,
+      "conformityFlag": "CONFORMING"
+    },
+    {
+      "lei": "2594009SFJZ40SZLMH47",
+      "entity": {
+        "legalName": {
+          "name": "ORLEN TRANSPORT SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
+          "language": "pl-PL"
+        },
+        "otherNames": [],
+        "transliteratedOtherNames": [
+          {
+            "name": "ORLEN TRANSPORT SPOLKA Z OGRANICZONA ODPOWIEDZIALNOSCIA",
+            "language": "pl-PL",
+            "type": "PREFERRED_ASCII_TRANSLITERATED_LEGAL_NAME"
+          }
+        ],
+        "legalAddress": {
+          "language": "pl-PL",
+          "addressLines": ["Płock Chemików 7"],
+          "addressNumber": "7",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "Płock",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "09-411"
+        },
+        "headquartersAddress": {
+          "language": "pl-PL",
+          "addressLines": ["Płock Chemików 7"],
+          "addressNumber": "7",
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "Płock",
+          "region": "PL-14",
+          "country": "PL",
+          "postalCode": "09-411"
+        },
+        "registeredAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "registeredAs": "0000858820",
+        "jurisdiction": "PL",
+        "category": "GENERAL",
+        "legalForm": {
+          "id": "O7XB",
+          "other": null
+        },
+        "associatedEntity": {
+          "lei": null,
+          "name": null
+        },
+        "status": "ACTIVE",
+        "expiration": {
+          "date": null,
+          "reason": null
+        },
+        "successorEntity": {
+          "lei": null,
+          "name": null
+        },
+        "successorEntities": [],
+        "creationDate": "2020-09-29T22:00:00Z",
+        "subCategory": null,
+        "otherAddresses": [],
+        "eventGroups": []
+      },
+      "registration": {
+        "initialRegistrationDate": "2026-02-11T14:56:07Z",
+        "lastUpdateDate": "2026-02-11T14:56:07Z",
+        "status": "ISSUED",
+        "nextRenewalDate": "2027-02-11T14:56:06Z",
+        "managingLou": "259400L3KBYEVNHEJF55",
+        "corroborationLevel": "FULLY_CORROBORATED",
+        "validatedAt": {
+          "id": "RA000484",
+          "other": null
+        },
+        "validatedAs": "0000858820",
+        "otherValidationAuthorities": []
+      },
+      "bic": null,
+      "mic": null,
+      "ocid": null,
+      "qcc": null,
+      "gem": null,
+      "spglobal": ["673771515"],
+      "conformityFlag": "NON_CONFORMING"
+    }
+  ],
+  "meta": {
+    "cost": "free",
+    "cached": false,
+    "source": "gleif",
+    "latency_ms": 418,
+    "truncated": false,
+    "next_cursor": null
+  },
+  "untrusted": true
+}

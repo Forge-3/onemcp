@@ -5,6 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { Body, Controller, Get, Inject, Post } from '@nestjs/common';
+import { decodeAgentText } from '@onemcp/shared';
 import type { Logger } from 'pino';
 import { z } from 'zod';
 import { Session } from '../common/auth.guard.js';
@@ -155,12 +156,8 @@ export class AgentController {
                 arguments: (call.input ?? {}) as Record<string, unknown>,
               })) as { isError?: boolean; content: { type: string; text?: string }[] };
               const out = r.content.map((c) => c.text ?? '').join('');
-              let parsed: unknown = out;
-              try {
-                parsed = JSON.parse(out);
-              } catch {
-                /* keep text */
-              }
+              // The model gets the text as is (TOON by default); the dashboard trace gets structured data.
+              const parsed = decodeAgentText(out);
               steps.push({
                 tool: call.name,
                 input: call.input,

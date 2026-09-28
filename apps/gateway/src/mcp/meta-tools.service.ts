@@ -2,12 +2,14 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   BalanceInput,
   CallInput,
+  DEFAULT_AGENT_FORMAT,
   DescribeInput,
   hasScope,
   isAllowedByPolicy,
   Money,
   OnemcpError,
   SearchInput,
+  type AgentFormat,
   type BalanceOutput,
   type CallOutput,
   type SearchCard,
@@ -50,7 +52,12 @@ export class MetaToolsService {
     @Inject(McpUpstreamService) private readonly mcp: McpUpstreamService,
   ) {}
 
-  async dispatch(auth: AuthResult, name: string, args: unknown): Promise<unknown> {
+  async dispatch(
+    auth: AuthResult,
+    name: string,
+    args: unknown,
+    format: AgentFormat = DEFAULT_AGENT_FORMAT,
+  ): Promise<unknown> {
     switch (name) {
       case 'onemcp_search':
         return this.search(auth, parse(SearchInput, args));
@@ -58,7 +65,7 @@ export class MetaToolsService {
         return this.describe(auth, parse(DescribeInput, args));
       case 'onemcp_call':
         return span('call', { tool: 'onemcp_call' }, () =>
-          this.executor.call(auth, parse(CallInput, args)),
+          this.executor.call(auth, parse(CallInput, args), format),
         );
       case 'onemcp_balance':
         parse(BalanceInput, args);

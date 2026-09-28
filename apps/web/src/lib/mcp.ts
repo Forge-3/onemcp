@@ -26,6 +26,8 @@ export async function rpc(method: string, params: Record<string, unknown> = {}):
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
       'mcp-protocol-version': '2025-06-18',
+      // The playground parses results; agents get the TOON default (docs/meta-tools.md).
+      'x-onemcp-format': 'json',
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: seq++, method, params }),
   });

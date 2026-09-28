@@ -1,0 +1,9 @@
+{
+  "balance": "$25.00",
+  "mode": "prepaid",
+  "today": "$0.00",
+  "month": "$0.00",
+  "limits": {
+    "daily": "$5.00"
+  }
+}

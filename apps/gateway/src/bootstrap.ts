@@ -47,6 +47,7 @@ export async function createGatewayApp(): Promise<NestFastifyApplication> {
       'mcp-session-id',
       'last-event-id',
       'x-correlation-id',
+      'x-onemcp-format',
     ],
     exposedHeaders: ['mcp-session-id', 'x-correlation-id', 'www-authenticate'],
     maxAge: 600,

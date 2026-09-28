@@ -1,5 +1,5 @@
 import { project, selectPath, type CapabilityManifest } from '@onemcp/connector-sdk';
-import { OnemcpError } from '@onemcp/shared';
+import { encodeForAgent, OnemcpError, type AgentFormat } from '@onemcp/shared';
 
 export interface PageCursor {
   /** Upstream page/offset/cursor value, if any. */
@@ -29,9 +29,12 @@ export function decodeCursor(s: string | null | undefined): PageCursor | null {
   }
 }
 
-/** ~4 characters per token for JSON — cheap, deterministic, slightly conservative. */
-export function estimateTokens(v: unknown): number {
-  return Math.ceil((JSON.stringify(v) ?? '').length / 4);
+/**
+ * ~4 characters per token of the text the agent will actually receive (`format`), so `max_tokens`
+ * bounds real output — cheap, deterministic, slightly conservative.
+ */
+export function estimateTokens(v: unknown, format: AgentFormat = 'json'): number {
+  return Math.ceil(encodeForAgent(v, format).length / 4);
 }
 
 export interface Selected {
@@ -134,8 +137,10 @@ export function shape(
     maxTokens: number;
     cursor: PageCursor | null;
     page: string | number | undefined;
+    format?: AgentFormat;
   },
 ): Shaped {
+  const format = opts.format ?? 'json';
   let data = selected.data;
   const startOffset = opts.cursor?.o ?? 0;
   const arrPath = opts.cursor?.a;
@@ -147,7 +152,7 @@ export function shape(
 
   const upstreamNext = (): string | null =>
     selected.nextUpstream !== null ? encodeCursor({ p: selected.nextUpstream }) : null;
-  if (estimateTokens(data) <= opts.maxTokens)
+  if (estimateTokens(data, format) <= opts.maxTokens)
     return { data, truncated: false, nextCursor: upstreamNext() };
 
   const target = largestArrayPath(data);
@@ -157,7 +162,8 @@ export function shape(
     let hi = arr.length;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
-      if (estimateTokens(setAt(data, target.path, arr.slice(0, mid))) <= opts.maxTokens) lo = mid;
+      if (estimateTokens(setAt(data, target.path, arr.slice(0, mid)), format) <= opts.maxTokens)
+        lo = mid;
       else hi = mid - 1;
     }
     if (lo > 0) {
@@ -170,7 +176,7 @@ export function shape(
       };
     }
   }
-  const text = JSON.stringify(data);
+  const text = encodeForAgent(data, format);
   return {
     data: `${text.slice(0, Math.max(0, opts.maxTokens * 4 - 20))}…[truncated]`,
     truncated: true,

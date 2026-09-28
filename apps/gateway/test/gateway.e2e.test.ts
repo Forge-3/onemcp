@@ -1,6 +1,7 @@
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { STREAMS } from '@onemcp/shared';
+import { STREAMS, tabularize } from '@onemcp/shared';
+import { decode } from '@toon-format/toon';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -402,5 +403,118 @@ describe('policies, scopes, funds, limits (OMCP-404/405/507)', () => {
     ).toBe(true);
     expect((await callTool(c, 'onemcp_balance', {})).body.balance).toBe('$0.00');
     await c.close();
+  });
+});
+
+describe('agent output format (OMCP-1006)', () => {
+  const rawCall = async (c: Client, name: string, args: Record<string, unknown>) => {
+    const r = (await c.callTool({ name, arguments: args })) as {
+      isError?: boolean;
+      content: { type: string; text: string }[];
+    };
+    return { isError: !!r.isError, text: r.content[0]!.text };
+  };
+
+  it('defaults to TOON: same data as JSON, tabular header, fewer characters', async () => {
+    const toon = await mcpClient(url, org.key, null);
+    try {
+      const args = { id: `${slug}.items.list`, max_tokens: 20000, fields: ['[*].id', '[*].name'] };
+      const t = await rawCall(toon, 'onemcp_call', args);
+      const j = await rawCall(client, 'onemcp_call', args);
+      expect(t.isError).toBe(false);
+      expect(() => JSON.parse(t.text) as unknown).toThrow();
+      expect(t.text).toMatch(/^data\[\d+\]\{/m);
+      const td = decode(t.text) as { data: unknown; untrusted: boolean };
+      const jd = JSON.parse(j.text) as { data: unknown; untrusted: boolean };
+      expect(td.data).toEqual(tabularize(jd.data));
+      expect(td.untrusted).toBe(true);
+      expect(t.text.length).toBeLessThan(j.text.length);
+    } finally {
+      await toon.close();
+    }
+  });
+
+  it('keeps the untrusted envelope in TOON results and in the small-payload JSON fallback', async () => {
+    const toon = await mcpClient(url, org.key, null);
+    try {
+      const table = await rawCall(toon, 'onemcp_call', {
+        id: `${slug}.items.list`,
+        max_tokens: 2000,
+      });
+      expect(table.text).toMatch(/^data\[\d+\]\{/m);
+      expect(table.text).toMatch(/^untrusted: true$/m);
+      const small = await rawCall(toon, 'onemcp_call', {
+        id: `${slug}.price.simple`,
+        args: { ids: 'ethereum' },
+        fields: ['ethereum.usd'],
+      });
+      expect(JSON.parse(small.text)).toMatchObject({
+        data: { ethereum: { usd: 4123.51 } },
+        untrusted: true,
+      });
+    } finally {
+      await toon.close();
+    }
+  });
+
+  it('honours ?format=json and falls back to TOON for unknown values', async () => {
+    const q = await mcpClient(`${url}?format=json`, org.key, null);
+    const bad = await mcpClient(url, org.key, 'xml' as 'toon');
+    try {
+      const a = await rawCall(q, 'onemcp_balance', {});
+      expect(JSON.parse(a.text)).toHaveProperty('balance');
+      const b = await rawCall(bad, 'onemcp_balance', {});
+      expect(b.text).toMatch(/^balance: /m);
+    } finally {
+      await q.close();
+      await bad.close();
+    }
+  });
+
+  it('measures max_tokens in the output format (TOON fits at least as many rows)', async () => {
+    const toon = await mcpClient(url, org.key, null);
+    try {
+      const args = { id: `${slug}.items.list`, max_tokens: 300 };
+      const t = await rawCall(toon, 'onemcp_call', args);
+      const j = await callTool(client, 'onemcp_call', args);
+      const td = decode(t.text) as { data: unknown[]; meta: { truncated: boolean } };
+      expect(td.meta.truncated).toBe(true);
+      expect(td.data.length).toBeGreaterThanOrEqual(j.body.data.length);
+      expect(Math.ceil(t.text.length / 4)).toBeLessThan(300 + 100);
+    } finally {
+      await toon.close();
+    }
+  });
+
+  it('accepts call args as TOON text (same result and charge as an object)', async () => {
+    const r = await callTool(client, 'onemcp_call', {
+      id: `${slug}.price.simple`,
+      args: 'ids: "ethereum,toon-args"',
+      fields: ['ethereum.usd'],
+    });
+    expect(r.isError).toBe(false);
+    expect(r.body).toMatchObject({
+      data: { ethereum: { usd: 4123.51 } },
+      meta: { cost: '$0.0014', cached: false },
+    });
+    const hit = new URL(upstream.hits.at(-1)!.path, 'http://x');
+    expect(hit.searchParams.get('ids')).toBe('ethereum,toon-args');
+    const bad = await callTool(client, 'onemcp_call', {
+      id: `${slug}.price.simple`,
+      args: '[1,2]',
+    });
+    expect(bad.body.error.code).toBe('INVALID_ARGS');
+    expect(bad.body.error.message).toMatch(/args/);
+  });
+
+  it('keeps errors as JSON so clients can read the code', async () => {
+    const toon = await mcpClient(url, org.key, null);
+    try {
+      const r = await rawCall(toon, 'onemcp_search', { query: '' });
+      expect(r.isError).toBe(true);
+      expect(JSON.parse(r.text)).toMatchObject({ error: { code: 'INVALID_ARGS' } });
+    } finally {
+      await toon.close();
+    }
   });
 });

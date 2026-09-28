@@ -17,6 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@toon-format/toon": "^4.1.1",
     "zod": "^4.1.0"
   }
 }

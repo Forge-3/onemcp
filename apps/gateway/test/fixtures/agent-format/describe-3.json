@@ -1,0 +1,79 @@
+{
+  "capabilities": [
+    {
+      "id": "nbp.rates.current",
+      "summary": "Official current NBP exchange rate of a currency against the Polish zloty (PLN), e.g. USD, EUR, CHF.",
+      "input_schema": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "description": "ISO 4217 code, e.g. 'USD'"
+          },
+          "table": {
+            "enum": ["a", "b", "c"],
+            "type": "string",
+            "default": "a",
+            "description": "a = mid rates, c = bid/ask"
+          }
+        }
+      },
+      "output_hint": "{ code, currency, rates: [{ effectiveDate, mid | bid, ask }] }",
+      "cost": "free",
+      "cache_ttl_s": 600
+    },
+    {
+      "id": "coingecko.coins.markets",
+      "summary": "Top coins ranked by market cap with price, volume, 24h change and supply (paginated).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "string",
+            "description": "Optional comma-separated coin ids"
+          },
+          "per_page": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 100,
+            "minimum": 1
+          },
+          "vs_currency": {
+            "type": "string",
+            "default": "usd"
+          }
+        }
+      },
+      "output_hint": "[{ id, symbol, current_price, market_cap, market_cap_rank, total_volume, price_change_percentage_24h }]",
+      "cost": "$0.0001",
+      "cache_ttl_s": 60,
+      "pagination": "page"
+    },
+    {
+      "id": "gleif.lei.search",
+      "summary": "Search companies and legal entities by name in the global LEI registry (KYC, counterparty checks).",
+      "input_schema": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "description": "Company name or part of it"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 5,
+            "maximum": 20,
+            "minimum": 1
+          }
+        }
+      },
+      "output_hint": "[{ lei, entity: { legalName: {name}, legalAddress, jurisdiction, status }, registration: {status} }]",
+      "cost": "free",
+      "cache_ttl_s": 3600
+    }
+  ]
+}

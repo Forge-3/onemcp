@@ -7,7 +7,13 @@ import {
   ListToolsRequestSchema,
   type CallToolResult,
 } from '@modelcontextprotocol/sdk/types.js';
-import { OnemcpError } from '@onemcp/shared';
+import {
+  AGENT_FORMAT_HEADER,
+  encodeForAgent,
+  OnemcpError,
+  parseAgentFormat,
+  type AgentFormat,
+} from '@onemcp/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
@@ -51,7 +57,7 @@ export class McpController {
     return this.protectedResource();
   }
 
-  private createServer(auth: AuthResult): Server {
+  private createServer(auth: AuthResult, format: AgentFormat): Server {
     const server = new Server(
       { name: 'onemcp', version: '0.1.0' },
       { capabilities: { tools: {} }, instructions: SERVER_INSTRUCTIONS },
@@ -62,9 +68,9 @@ export class McpController {
     server.setRequestHandler(CallToolRequestSchema, async (req): Promise<CallToolResult> => {
       const name = req.params.name;
       try {
-        const result = await this.tools.dispatch(auth, name, req.params.arguments);
+        const result = await this.tools.dispatch(auth, name, req.params.arguments, format);
         this.metrics.calls.inc({ tool: name, code: 'ok' });
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+        return { content: [{ type: 'text', text: encodeForAgent(result, format) }] };
       } catch (e) {
         const err = OnemcpError.from(e, auth.ctx.correlationId);
         this.metrics.calls.inc({ tool: name, code: err.code });
@@ -119,7 +125,12 @@ export class McpController {
     }
     endAuth();
 
-    const server = this.createServer(auth);
+    // Header wins over `?format=` (the query form is for clients that cannot set headers).
+    const format = parseAgentFormat(
+      req.headers[AGENT_FORMAT_HEADER] ??
+        (req.query as Record<string, unknown> | undefined)?.format,
+    );
+    const server = this.createServer(auth, format);
     // Stateless mode requires an explicit `sessionIdGenerator: undefined` (SDK types predate exactOptionalPropertyTypes).
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

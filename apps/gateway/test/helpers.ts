@@ -282,10 +282,17 @@ export async function publishTestManifest(db: Db, manifest: unknown): Promise<vo
   if (!r.ok) throw new Error(JSON.stringify(r.issues));
 }
 
-export async function mcpClient(url: string, token: string): Promise<Client> {
+/** Tests parse results, so they ask for JSON unless `format` is null (the agent default, TOON). */
+export async function mcpClient(
+  url: string,
+  token: string,
+  format: 'json' | 'toon' | null = 'json',
+): Promise<Client> {
   const client = new Client({ name: 'test', version: '1.0.0' });
+  const headers: Record<string, string> = { authorization: `Bearer ${token}` };
+  if (format) headers['x-onemcp-format'] = format;
   const transport = new StreamableHTTPClientTransport(new URL(url), {
-    requestInit: { headers: { authorization: `Bearer ${token}` } },
+    requestInit: { headers },
   });
   await client.connect(transport as never);
   return client;

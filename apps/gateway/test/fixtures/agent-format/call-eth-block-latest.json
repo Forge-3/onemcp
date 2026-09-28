@@ -1,0 +1,12 @@
+{
+  "data": "0x18de598",
+  "meta": {
+    "cost": "free",
+    "cached": false,
+    "source": "ethereum_rpc",
+    "latency_ms": 94,
+    "truncated": false,
+    "next_cursor": null
+  },
+  "untrusted": true
+}

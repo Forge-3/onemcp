@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test",
     "test": "vitest run --exclude test/overhead.bench.test.ts",
-    "bench": "vitest run test/overhead.bench.test.ts"
+    "bench": "vitest run test/overhead.bench.test.ts",
+    "bench:format": "BENCH_FORMAT=1 vitest run test/format.bench.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.3.0",
@@ -36,5 +37,11 @@
     "rxjs": "^7.8.0",
     "undici": "^7.16.0",
     "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^0.128.0",
+    "@toon-format/toon": "^4.1.1",
+    "gpt-tokenizer": "^4.0.0",
+    "yaml": "^2.9.1"
   }
 }

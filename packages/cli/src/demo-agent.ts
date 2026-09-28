@@ -19,7 +19,8 @@ type Json = Record<string, unknown>;
 const client = new Client({ name: 'onemcp-demo-agent', version: '0.1.0' });
 await client.connect(
   new StreamableHTTPClientTransport(new URL(url), {
-    requestInit: { headers: { authorization: `Bearer ${key}` } },
+    // This scripted agent parses results itself, so it asks for JSON (LLM agents get the TOON default).
+    requestInit: { headers: { authorization: `Bearer ${key}`, 'x-onemcp-format': 'json' } },
   }) as unknown as Transport,
 );
 

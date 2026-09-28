@@ -3,10 +3,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { buildRequest, RequestBuildError, redactUrl } from '@onemcp/connector-sdk';
 import {
   billingKeys,
+  DEFAULT_AGENT_FORMAT,
   DEFAULT_MAX_TOKENS,
   hasScope,
   isAllowedByPolicy,
   OnemcpError,
+  type AgentFormat,
   type CallInput,
   type CallOutput,
   type HandoffOutput,
@@ -106,7 +108,11 @@ export class ExecutorService {
     return { cap, org };
   }
 
-  async call(auth: AuthResult, input: CallInput): Promise<CallOutput> {
+  async call(
+    auth: AuthResult,
+    input: CallInput,
+    format: AgentFormat = DEFAULT_AGENT_FORMAT,
+  ): Promise<CallOutput> {
     const { ctx } = auth;
     const started = performance.now();
     if (!hasScope(ctx.scopes, 'call', input.id))
@@ -131,7 +137,7 @@ export class ExecutorService {
       }
     }
     try {
-      const out = await this.execute(auth, input, cap, org, started);
+      const out = await this.execute(auth, input, cap, org, started, format);
       if (idemKey) await this.redis.set(idemKey, JSON.stringify(out), 'EX', 86_400);
       return out;
     } catch (e) {
@@ -146,6 +152,7 @@ export class ExecutorService {
     cap: RuntimeCapability,
     org: OrgInfo,
     started: number,
+    format: AgentFormat,
   ): Promise<CallOutput> {
     const { ctx } = auth;
     const args: Record<string, unknown> = structuredClone(input.args ?? {});
@@ -247,7 +254,7 @@ export class ExecutorService {
     }
 
     const shaped = await this.metrics.time('shape', 'call', async () =>
-      shape(selected, { fields: input.fields, maxTokens, cursor, page }),
+      shape(selected, { fields: input.fields, maxTokens, cursor, page, format }),
     );
 
     const units = cap.pricing.per_unit

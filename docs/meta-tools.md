@@ -98,6 +98,44 @@ Wywołuje capability.
 **Wejście:** `{}`
 **Wyjście:** `{ "balance": "$12.40", "mode": "prepaid", "today": "$0.31", "month": "$4.02", "limits": { "daily": "$5.00" } }`
 
+## Format odpowiedzi
+
+Przykłady w tym dokumencie pokazują **strukturę** wyników w notacji JSON. Na drucie tekst wyniku (`content[0].text`) ma format wybrany przez klienta ([ADR-0011](adr/0011-agent-output-format.md)):
+
+| Format            | Jak wybrać                                                        | Co dostaje klient                                                                                                                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toon` (domyślny) | nic, albo `x-onemcp-format: toon`                                 | [TOON](https://toonformat.dev): tablice obiektów jako nagłówek + wiersze. Zagnieżdżone pola wierszy spłaszczone do kolumn z kropką, brakujące = `null`. Jeśli TOON nie jest krótszy od JSON o ≥ 10%, ta odpowiedź idzie jako JSON. |
+| `json`            | nagłówek `x-onemcp-format: json` albo `?format=json` w URL `/mcp` | zawsze zminifikowany JSON — dla klientów, którzy parsują wynik programowo                                                                                                                                                          |
+
+**Wejście też w obu formatach.** `args` w `onemcp_call` to obiekt (JSON, jak w przykładach) albo tekst — JSON lub TOON — który dekoduje się do obiektu, np. `"args": "ids: ethereum\nvs_currencies: usd"`. Samo wywołanie narzędzia (`tools/call`) zawsze jest obiektem JSON, bo tak działa MCP i API modeli; tekst w `args` ma limit 8000 znaków, a tekst, który nie jest obiektem, daje `INVALID_ARGS`.
+
+Nagłówek ma pierwszeństwo przed parametrem; nieznana wartość = `toon`. **Błędy (`isError`) są zawsze w JSON.** `max_tokens` w `onemcp_call` dotyczy formatu, który klient dostaje. Zmiana domyślnego formatu z JSON na TOON jest świadomą zmianą kontraktu `onemcp/v1` (OMCP-1006): klienci parsujący tekst wyniku jako JSON muszą wysłać `x-onemcp-format: json`.
+
+Przykład: wynik `onemcp_search` w TOON (ten sam, co w sekcji `onemcp_search`):
+
+```text
+results[2]{id,summary,args,cost,latency}:
+  nbp.rates.current,Official current NBP exchange rate of a currency against PLN.,"code, table?",free,~90ms
+  frankfurter.fx.latest,Latest ECB reference rates.,"from?, to?",free,~110ms
+hint: Call with onemcp_call; use onemcp_describe only if args are unclear.
+```
+
+Wynik `onemcp_call` z tablicą w `data` (`untrusted: true` zostaje polem najwyższego poziomu, poza danymi):
+
+```text
+data[2]{code,currency,mid}:
+  USD,dolar amerykański,3.6412
+  EUR,euro,4.2711
+meta:
+  cost: free
+  cached: false
+  source: nbp
+  latency_ms: 94
+  truncated: false
+  next_cursor: null
+untrusted: true
+```
+
 ---
 
 ## Kody błędów (`OnemcpError`)

@@ -1,0 +1,66 @@
+{
+  "results": [
+    {
+      "id": "ethereum_rpc.block.latest",
+      "summary": "Latest block number (block height) on Ethereum mainnet, hex encoded.",
+      "args": "",
+      "cost": "free"
+    },
+    {
+      "id": "ethereum_rpc.block.by_number",
+      "summary": "Ethereum block header and transaction hashes by number (hex) or 'latest'.",
+      "args": "block?",
+      "cost": "free"
+    },
+    {
+      "id": "coingecko.price.simple",
+      "summary": "Current price of crypto coins (e.g. bitcoin BTC, ethereum ETH) in USD, EUR, PLN or other currencies, optional 24h change.",
+      "args": "ids, vs_currencies?, include_24h_change?, include_market_cap?",
+      "cost": "$0.0001"
+    },
+    {
+      "id": "ethereum_rpc.gas.price",
+      "summary": "Current gas price on Ethereum mainnet in wei (hex), from the node's fee estimate.",
+      "args": "",
+      "cost": "free",
+      "latency": "~90ms"
+    },
+    {
+      "id": "ethereum_rpc.account.balance",
+      "summary": "ETH balance of an address in wei (hex) at the latest block, no API key needed.",
+      "args": "address",
+      "cost": "free"
+    },
+    {
+      "id": "ethereum_rpc.tx.by_hash",
+      "summary": "Ethereum transaction details (from, to, value, gas, block) by transaction hash.",
+      "args": "hash",
+      "cost": "free"
+    },
+    {
+      "id": "defillama.chains.tvl",
+      "summary": "Current DeFi TVL (USD) of every blockchain (Ethereum, Solana, …), largest first.",
+      "args": "",
+      "cost": "$0.0001"
+    },
+    {
+      "id": "defillama.coins.price",
+      "summary": "Current USD price of tokens by 'chain:address' or 'coingecko:<id>' keys, e.g. 'coingecko:ethereum'.",
+      "args": "coins",
+      "cost": "$0.0001"
+    },
+    {
+      "id": "coingecko.market.global",
+      "summary": "Global cryptocurrency market overview — total market cap, 24h volume and BTC/ETH dominance.",
+      "args": "",
+      "cost": "$0.0001"
+    },
+    {
+      "id": "frankfurter.fx.latest",
+      "summary": "Latest ECB reference exchange rates from a base currency, optionally converting an amount.",
+      "args": "to?, from?, amount?",
+      "cost": "free"
+    }
+  ],
+  "hint": "Call with onemcp_call; use onemcp_describe only if args are unclear."
+}
