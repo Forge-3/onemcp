@@ -188,3 +188,16 @@
 - [ ] OMCP-1003 Konektor `deepwiki` (mcp-upstream) wygenerowany `import-mcp` i zatwierdzony w Studio
 - [ ] OMCP-1004 Redis HA (replika + AOF) i test utraty Redis vs outbox (ADR-0007)
 - [ ] OMCP-1005 Dashboard: edycja limitów kluczy, zakres dat w zużyciu, eksport CSV
+
+## F11 — Produkcja MVP (pilotaż u klientów, ADR-0011)
+
+- [ ] OMCP-1101 Stack produkcyjny: `deploy/compose.prod.yml`, Caddy (TLS, trzy subdomeny), `.env.production.example`, runbook `docs/deploy.md`
+  - DoD: czysta VM z Dockerem → `docker compose -f deploy/compose.prod.yml up -d` daje działające `app.`, `api.`, `mcp.` po HTTPS; migracje i publikacja konektorów jako job; brak seeda demo.
+- [x] OMCP-1102 🔒 Twarda konfiguracja produkcyjna api i gateway
+  - DoD: `NODE_ENV=production` odrzuca znane sekrety deweloperskie, za krótki klucz KMS, `http://` w publicznych URL-ach i `BILLING_DEMO_TOPUP`; testy negatywne.
+- [ ] OMCP-808 (z F8) 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF — realizowane w F11
+- [ ] OMCP-1103 Konfiguracja dashboardu w runtime (`/config.js` z ENV kontenera), jeden obraz `web` dla wszystkich środowisk
+- [ ] OMCP-1104 🔒 Bootstrap produkcji bez seeda: CLI tworzące administratora platformy i pierwszą organizację
+  - DoD: `node packages/db/dist/bootstrap.js --email … --org …` jest idempotentne, hasło nie trafia do logów; test.
+- [ ] OMCP-1105 Backupy Postgresa (codzienny `pg_dump`, retencja, opcjonalna kopia S3) i procedura odtworzenia sprawdzona w runbooku
+- [ ] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001

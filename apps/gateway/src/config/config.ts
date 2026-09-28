@@ -1,3 +1,4 @@
+import { productionConfigIssues } from '@onemcp/shared';
 import { z } from 'zod';
 
 const bool = z
@@ -62,8 +63,18 @@ export const GatewayEnvSchema = z
           path: ['EGRESS_ALLOW_HTTP'],
           message: 'forbidden in production',
         });
-      if (e.API_KEY_PEPPER === 'change-me')
-        ctx.addIssue({ code: 'custom', path: ['API_KEY_PEPPER'], message: 'set a random pepper' });
+      const issues = productionConfigIssues({
+        secrets: { API_KEY_PEPPER: e.API_KEY_PEPPER },
+        publicUrls: {
+          GATEWAY_PUBLIC_URL: e.GATEWAY_PUBLIC_URL,
+          API_PUBLIC_URL: e.API_PUBLIC_URL,
+          WEB_PUBLIC_URL: e.WEB_PUBLIC_URL,
+          AUTH_ISSUER: e.AUTH_ISSUER,
+        },
+        kmsProvider: e.KMS_PROVIDER,
+        kmsLocalMasterKey: e.KMS_LOCAL_MASTER_KEY,
+      });
+      for (const i of issues) ctx.addIssue({ code: 'custom', path: [i.path], message: i.message });
     }
   });
 
