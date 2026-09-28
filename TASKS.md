@@ -198,7 +198,7 @@
 - [x] OMCP-808 (z F8) 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF — realizowane w F11
   - Stan: ciasteczko `__Host-omcp_session` (https) / `omcp_session` (dev), `SameSite=Lax`; zapisy z ciasteczkiem wymagają nagłówka `x-onemcp-csrf` i Origin z listy; wylogowanie i zmiana organizacji unieważniają `jti` w Redis; klienci API dalej dostają token (Bearer).
 - [x] OMCP-1103 Konfiguracja dashboardu w runtime (`/config.js` z ENV kontenera), jeden obraz `web` dla wszystkich środowisk
-- [ ] OMCP-1104 🔒 Bootstrap produkcji bez seeda: CLI tworzące administratora platformy i pierwszą organizację
+- [x] OMCP-1104 🔒 Bootstrap produkcji bez seeda: CLI tworzące administratora platformy i pierwszą organizację
   - DoD: `node packages/db/dist/bootstrap.js --email … --org …` jest idempotentne, hasło nie trafia do logów; test.
 - [ ] OMCP-1105 Backupy Postgresa (codzienny `pg_dump`, retencja, opcjonalna kopia S3) i procedura odtworzenia sprawdzona w runbooku
 - [ ] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
