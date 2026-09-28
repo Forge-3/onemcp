@@ -1,7 +1,14 @@
-import { createPrivateKey, createPublicKey, hkdfSync, type KeyObject } from 'node:crypto';
+import {
+  createPrivateKey,
+  createPublicKey,
+  hkdfSync,
+  randomUUID,
+  type KeyObject,
+} from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { exportJWK, jwtVerify, SignJWT, type JWK } from 'jose';
 import { CONFIG, issuer, type ApiConfig } from '../config/config.js';
+import { SESSION_TTL_S } from './session-cookie.js';
 
 export type Role = 'owner' | 'admin' | 'member' | 'billing';
 
@@ -11,6 +18,10 @@ export interface SessionClaims {
   role: Role;
   admin: boolean;
   email: string;
+  /** Session id (JWT `jti`), used to revoke the session on sign-out. */
+  sid?: string;
+  /** Expiry (epoch seconds). */
+  exp?: number;
 }
 
 const ED25519_PKCS8_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
@@ -48,12 +59,13 @@ export class JwtService {
     return issuer(this.cfg);
   }
 
-  async signSession(c: SessionClaims, ttl = '12h'): Promise<string> {
+  async signSession(c: SessionClaims, ttl = `${SESSION_TTL_S}s`): Promise<string> {
     return new SignJWT({ org: c.orgId, role: c.role, adm: c.admin, email: c.email })
       .setProtectedHeader({ alg: 'HS256' })
       .setSubject(c.userId)
       .setIssuer(this.issuer)
       .setAudience(SESSION_AUD)
+      .setJti(randomUUID())
       .setIssuedAt()
       .setExpirationTime(ttl)
       .sign(this.hmacKey);
@@ -71,6 +83,8 @@ export class JwtService {
       role: payload.role as Role,
       admin: payload.adm === true,
       email: String(payload.email ?? ''),
+      ...(payload.jti ? { sid: payload.jti } : {}),
+      ...(payload.exp ? { exp: payload.exp } : {}),
     };
   }
 

@@ -68,6 +68,13 @@ describe('productionConfigIssues', () => {
     expect(productionConfigIssues(e)).toEqual([]);
   });
 
+  it('accepts many random secrets (no false positives from the placeholder markers)', () => {
+    for (let i = 0; i < 2000; i++) {
+      const e = good();
+      expect(productionConfigIssues(e)).toEqual([]);
+    }
+  });
+
   it('never echoes secret values in messages', () => {
     const e = good();
     e.secrets.API_KEY_PEPPER = 'change-me-super-secret-value-123456789';

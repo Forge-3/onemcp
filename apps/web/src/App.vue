@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { logout, post, session, setSession, type OrgRef } from './lib/api';
+import { logout, post, session, setSession, type SessionInfo } from './lib/api';
 
 const route = useRoute();
 const router = useRouter();
@@ -27,16 +27,12 @@ const adminNav = [
 
 async function switchOrg(e: Event) {
   const orgId = (e.target as HTMLSelectElement).value;
-  const r = await post<{ token: string; user: typeof session.user; org: OrgRef; orgs: OrgRef[] }>(
-    '/v1/auth/switch-org',
-    { orgId },
-  );
-  setSession(r);
+  setSession(await post<SessionInfo>('/v1/auth/switch-org', { orgId }));
   location.reload();
 }
 
-function signOut() {
-  logout();
+async function signOut() {
+  await logout();
   void router.push('/login');
 }
 </script>
