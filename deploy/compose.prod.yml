@@ -1,0 +1,179 @@
+# Production MVP stack (ADR-0011, OMCP-1101). Runbook: docs/deploy.md
+#
+#   cp deploy/.env.production.example deploy/.env && ./deploy/gen-secrets.sh   # once
+#   docker compose -f deploy/compose.prod.yml up -d --build                      # deploy / update
+#
+# Public: Caddy on 80/443 only. Postgres, Redis, api, gateway and web stay on the internal network.
+name: onemcp-prod
+
+x-app-env: &app-env
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgresql://onemcp_app:${ONEMCP_APP_DB_PASSWORD}@postgres:5432/onemcp
+  DATABASE_ADMIN_URL: postgresql://onemcp:${POSTGRES_PASSWORD}@postgres:5432/onemcp
+  REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+  API_PUBLIC_URL: https://api.${ONEMCP_DOMAIN}
+  AUTH_ISSUER: https://api.${ONEMCP_DOMAIN}
+  API_INTERNAL_URL: http://api:4100
+  GATEWAY_PUBLIC_URL: https://mcp.${ONEMCP_DOMAIN}
+  GATEWAY_INTERNAL_URL: http://gateway:4000
+  WEB_PUBLIC_URL: https://app.${ONEMCP_DOMAIN}
+  AUTH_JWT_SECRET: ${AUTH_JWT_SECRET}
+  API_KEY_PEPPER: ${API_KEY_PEPPER}
+  KMS_PROVIDER: local
+  KMS_LOCAL_MASTER_KEY: ${KMS_LOCAL_MASTER_KEY}
+  ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  # Hashing embedder: no model download at runtime, recall@5 = 1.0 on the eval set (ADR-0010).
+  EMBEDDINGS_PROVIDER: ${EMBEDDINGS_PROVIDER:-hash}
+  EMBEDDINGS_CACHE_DIR: /models
+  ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  COINGECKO_DEMO_API_KEY: ${COINGECKO_DEMO_API_KEY:-}
+  ETHERSCAN_API_KEY: ${ETHERSCAN_API_KEY:-}
+
+x-app: &app
+  image: onemcp:prod
+  build: { context: .., target: runtime }
+  environment: *app-env
+  restart: unless-stopped
+  volumes: [models:/models]
+  networks: [internal]
+  logging:
+    driver: json-file
+    options: { max-size: 20m, max-file: '5' }
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: onemcp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: onemcp
+      ONEMCP_APP_DB_PASSWORD: ${ONEMCP_APP_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../infra/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+      - ./postgres/10-app-role-password.sh:/docker-entrypoint-initdb.d/10-app-role-password.sh:ro
+    networks: [internal]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U onemcp -d onemcp']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - >-
+        exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --appendfsync everysec
+        --maxmemory-policy noeviction
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes: [redisdata:/data]
+    networks: [internal]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # One-shot: migrations + first-party connector catalog. No demo seed in production.
+  migrate:
+    <<: *app
+    restart: 'no'
+    command:
+      - sh
+      - -c
+      - >-
+        cd packages/db && npx prisma migrate deploy && cd /app &&
+        node packages/connector-sdk/dist/cli/main.js publish --all connectors --approve
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  api:
+    <<: *app
+    command: ['node', '--enable-source-maps', 'apps/api/dist/main.js']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:4100/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      retries: 30
+
+  gateway:
+    <<: *app
+    command: ['node', '--enable-source-maps', 'apps/gateway/dist/main.js']
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:4000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      retries: 30
+
+  web:
+    image: onemcp-web:prod
+    build: { context: .., target: web }
+    restart: unless-stopped
+    environment:
+      ONEMCP_API_URL: https://api.${ONEMCP_DOMAIN}
+      ONEMCP_GATEWAY_URL: https://mcp.${ONEMCP_DOMAIN}
+      ONEMCP_DEMO: 'false'
+    networks: [internal]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      ONEMCP_DOMAIN: ${ONEMCP_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [internal]
+    depends_on: [api, gateway, web]
+
+  backup:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    entrypoint: ['/bin/sh', '/backup.sh']
+    environment:
+      PGHOST: postgres
+      PGUSER: onemcp
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: onemcp
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ./postgres/backup.sh:/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    networks: [internal]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+networks:
+  internal:
+
+volumes:
+  pgdata:
+  redisdata:
+  models:
+  caddy_data:
+  caddy_config:

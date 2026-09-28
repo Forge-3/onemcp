@@ -1,0 +1,33 @@
+# Production reverse proxy (ADR-0011): automatic HTTPS (Let's Encrypt) for three subdomains.
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	# Internal endpoints never leave the host.
+	@internal path /metrics /metrics/*
+	respond @internal 404
+}
+
+app.{$ONEMCP_DOMAIN} {
+	import common
+	reverse_proxy web:80
+}
+
+api.{$ONEMCP_DOMAIN} {
+	import common
+	reverse_proxy api:4100
+}
+
+mcp.{$ONEMCP_DOMAIN} {
+	import common
+	# Streamable HTTP (SSE): stream responses as they are produced.
+	reverse_proxy gateway:4000 {
+		flush_interval -1
+	}
+}
