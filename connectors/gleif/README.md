@@ -11,11 +11,11 @@ Global Legal Entity Identifier registry — legal entities, LEI codes and owners
 
 ## Capabilities
 
-| Capability                | Opis                                                                                                   | Koszt / wywołanie |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------- |
-| `gleif.lei.search`        | Search companies and legal entities by name in the global LEI registry (KYC, counterparty checks).     | free              |
-| `gleif.lei.get`           | Full LEI record of a legal entity — legal name, addresses, jurisdiction, status — by 20-char LEI code. | free              |
-| `gleif.lei.direct_parent` | Direct parent company (ownership) of a legal entity by LEI, if reported.                               | free              |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `gleif.lei.search` | Search companies and legal entities by name in the global LEI registry (KYC, counterparty checks). | free |
+| `gleif.lei.get` | Full LEI record of a legal entity — legal name, addresses, jurisdiction, status — by 20-char LEI code. | free |
+| `gleif.lei.direct_parent` | Direct parent company (ownership) of a legal entity by LEI, if reported. | free |
 
 ## Status prawny
 

@@ -11,13 +11,13 @@ Keyless Ethereum mainnet JSON-RPC via a public node.
 
 ## Capabilities
 
-| Capability                     | Opis                                                                              | Koszt / wywołanie |
-| ------------------------------ | --------------------------------------------------------------------------------- | ----------------- |
-| `ethereum_rpc.block.latest`    | Latest block number (block height) on Ethereum mainnet, hex encoded.              | free              |
-| `ethereum_rpc.gas.price`       | Current gas price on Ethereum mainnet in wei (hex), from the node's fee estimate. | free              |
-| `ethereum_rpc.account.balance` | ETH balance of an address in wei (hex) at the latest block, no API key needed.    | free              |
-| `ethereum_rpc.block.by_number` | Ethereum block header and transaction hashes by number (hex) or 'latest'.         | free              |
-| `ethereum_rpc.tx.by_hash`      | Ethereum transaction details (from, to, value, gas, block) by transaction hash.   | free              |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `ethereum_rpc.block.latest` | Latest block number (block height) on Ethereum mainnet, hex encoded. | free |
+| `ethereum_rpc.gas.price` | Current gas price on Ethereum mainnet in wei (hex), from the node's fee estimate. | free |
+| `ethereum_rpc.account.balance` | ETH balance of an address in wei (hex) at the latest block, no API key needed. | free |
+| `ethereum_rpc.block.by_number` | Ethereum block header and transaction hashes by number (hex) or 'latest'. | free |
+| `ethereum_rpc.tx.by_hash` | Ethereum transaction details (from, to, value, gas, block) by transaction hash. | free |
 
 ## Status prawny
 

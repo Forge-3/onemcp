@@ -42,6 +42,8 @@ capabilities:
     response:
       select: '$.pages[*]'
       output_hint: '[{ key, title, description, excerpt }]'
+    examples:
+      - { query: Warsaw, limit: 3 }
 
   - id: wikipedia.page.summary
     title: Wikipedia article summary
@@ -58,6 +60,8 @@ capabilities:
     response:
       select: '$'
       output_hint: '{ title, description, extract, content_urls }'
+    examples:
+      - { title: Warsaw }
 
   - id: wikipedia.page.summary_pl
     title: Polish Wikipedia summary
@@ -76,3 +80,5 @@ capabilities:
     response:
       select: '$'
       output_hint: '{ title, description, extract }'
+    examples:
+      - { title: Warszawa }

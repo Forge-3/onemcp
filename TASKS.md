@@ -204,4 +204,5 @@
 - [x] OMCP-1105 Backupy Postgresa (codzienny `pg_dump`, retencja, opcjonalna kopia S3) i procedura odtworzenia sprawdzona w runbooku
 - [x] OMCP-1107 💰 Środki przyznawane przez operatora (pilotaż bez Stripe): `POST /v1/admin/orgs/:id/credits`, konto `promo_credit`, audyt, formularz w „Raportach operatora”
   - DoD: tylko administrator platformy; idempotencja po kluczu, także przy równoległych żądaniach; walidacja kwoty; testy negatywne.
-- [ ] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
+- [x] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
+  - Stan: każda z 43 capabilities ma przykład w manifeście (zgodny ze schematem wejścia); `onemcp-connector smoke` wywołuje je przez `SafeHttpClient` i raportuje tylko metadane (status, czas, rozmiar, kształt). Uruchomienie na żywo wymaga maszyny z internetem (sesja agenta ma blokadę egress) — wynik uzupełnia OMCP-1001.

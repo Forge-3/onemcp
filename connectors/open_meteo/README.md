@@ -11,12 +11,12 @@ Weather forecasts, historical weather, air quality and geocoding (no key).
 
 ## Capabilities
 
-| Capability                      | Opis                                                                                          | Koszt / wywołanie |
-| ------------------------------- | --------------------------------------------------------------------------------------------- | ----------------- |
-| `open_meteo.geo.search`         | Find latitude and longitude of a city or place by name (use before weather forecast).         | free              |
-| `open_meteo.weather.forecast`   | Current weather and daily forecast (temperature, precipitation, wind) for given coordinates.  | free              |
-| `open_meteo.weather.historical` | Daily historical weather (temperature, precipitation) for coordinates between two past dates. | free              |
-| `open_meteo.air.quality`        | Current air quality (PM10, PM2.5, European AQI) for given coordinates.                        | free              |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `open_meteo.geo.search` | Find latitude and longitude of a city or place by name (use before weather forecast). | free |
+| `open_meteo.weather.forecast` | Current weather and daily forecast (temperature, precipitation, wind) for given coordinates. | free |
+| `open_meteo.weather.historical` | Daily historical weather (temperature, precipitation) for coordinates between two past dates. | free |
+| `open_meteo.air.quality` | Current air quality (PM10, PM2.5, European AQI) for given coordinates. | free |
 
 ## Status prawny
 

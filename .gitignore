@@ -29,3 +29,4 @@ models/*.onnx
 src/generated/
 !deploy/.env.production.example
 deploy/backups/
+connectors-smoke-report.json
