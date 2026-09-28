@@ -1,4 +1,4 @@
-# ADR-0011: format odpowiedzi dla agenta — TOON z tabularyzacją i fallbackiem do JSON
+# ADR-0012: format odpowiedzi dla agenta — TOON z tabularyzacją i fallbackiem do JSON
 
 - Status: zaakceptowana (2026-09-28) — zadanie OMCP-1006, zmienia kontrakt w [docs/meta-tools.md](../meta-tools.md)
 

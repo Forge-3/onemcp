@@ -1,5 +1,5 @@
 /**
- * OMCP-1006 / ADR 0011: size of real meta-tool results in candidate output formats.
+ * OMCP-1006 / ADR 0012: size of real meta-tool results in candidate output formats.
  * Fixtures are real gateway results (recorded with `x-onemcp-format: json`) in test/fixtures/agent-format.
  *
  * - Always: offline token counts (o200k_base via gpt-tokenizer — a proxy, not Claude's tokenizer) and a

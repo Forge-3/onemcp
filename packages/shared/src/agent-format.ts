@@ -1,7 +1,7 @@
 import { decode as decodeToon, encode as encodeToon } from '@toon-format/toon';
 
 /**
- * Text format of meta-tool results sent to the agent (docs/meta-tools.md, ADR 0011).
+ * Text format of meta-tool results sent to the agent (docs/meta-tools.md, ADR 0012).
  * `toon` (default) writes uniform arrays as one header plus CSV-like rows, so key names are paid once,
  * and falls back to minified JSON for a response where TOON would not be smaller (e.g. arrays of tuples);
  * `json` is always minified JSON, for clients that parse results programmatically.
@@ -26,7 +26,7 @@ export function parseAgentFormat(value: unknown): AgentFormat {
 /**
  * TOON must be at least this much shorter (in characters) than JSON to be used. Characters are only a proxy for
  * tokens: TOON's unquoted text tokenizes a little worse per character, so a marginal win in characters can
- * be a loss in tokens (measured in ADR 0011).
+ * be a loss in tokens (measured in ADR 0012).
  */
 const TOON_MAX_RATIO = 0.9;
 

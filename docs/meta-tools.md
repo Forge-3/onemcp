@@ -100,7 +100,7 @@ Wywołuje capability.
 
 ## Format odpowiedzi
 
-Przykłady w tym dokumencie pokazują **strukturę** wyników w notacji JSON. Na drucie tekst wyniku (`content[0].text`) ma format wybrany przez klienta ([ADR-0011](adr/0011-agent-output-format.md)):
+Przykłady w tym dokumencie pokazują **strukturę** wyników w notacji JSON. Na drucie tekst wyniku (`content[0].text`) ma format wybrany przez klienta ([ADR-0012](adr/0012-agent-output-format.md)):
 
 | Format            | Jak wybrać                                                        | Co dostaje klient                                                                                                                                                                                                                  |
 | ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
