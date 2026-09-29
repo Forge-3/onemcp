@@ -310,6 +310,8 @@ model SearchEvent {
   queryNorm   String?
   queryHash   String?
   resultCount Int
+  // Capability ids returned, in order; position = index + 1 (impressions of the search console, OMCP-1306).
+  results     String[] @default([])
   topId       String?
   topBm25     Float
   topCosine   Float
@@ -322,6 +324,21 @@ model SearchEvent {
 
   @@index([createdAt])
   @@index([queryHash, createdAt])
+  @@index([orgId, createdAt])
+}
+
+/// A call that followed a search returning that capability (a "click"), attributed by the api worker: same
+/// org and key, latest search within 10 minutes. `id` = the UsageEvent id, so attribution is idempotent.
+model SearchClick {
+  id            String   @id
+  searchEventId String
+  orgId         String
+  capabilityId  String
+  position      Int
+  createdAt     DateTime
+
+  @@index([capabilityId, createdAt])
+  @@index([searchEventId])
   @@index([orgId, createdAt])
 }
 

@@ -23,6 +23,8 @@ export interface SearchEventInput {
   /** Org setting `searchTextAnalytics`. Off = no text, no hash. */
   textAnalytics: boolean;
   resultCount: number;
+  /** Capability ids returned, in order. */
+  results: string[];
   topId: string | null;
   diag: SearchDiagnostics;
   /** Agent filters or org policy narrowed the search: an empty result is not a catalog gap. */
@@ -52,6 +54,8 @@ export function buildSearchEvent(i: SearchEventInput): SearchEventMessage {
     queryNorm,
     queryHash: queryNorm === null ? null : queryHashOf(queryNorm),
     resultCount: i.resultCount,
+    // Bounded: the search limit is 50 at most.
+    results: i.results.slice(0, 50),
     topId: i.topId,
     topBm25: i.diag.topBm25,
     topCosine: i.diag.topCosine,

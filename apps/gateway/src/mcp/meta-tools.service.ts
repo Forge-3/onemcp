@@ -139,6 +139,7 @@ export class MetaToolsService {
       query: input.query,
       textAnalytics: org.searchTextAnalytics,
       resultCount: results.length,
+      results: results.map((r) => r.id),
       topId: hits[0]?.doc.id ?? null,
       diag,
       // Narrowed by the agent or by org policy: an empty or weak result says nothing about the catalog.

@@ -122,6 +122,12 @@ export type UsageEvent = Prisma.UsageEventModel
  */
 export type SearchEvent = Prisma.SearchEventModel
 /**
+ * Model SearchClick
+ * A call that followed a search returning that capability (a "click"), attributed by the api worker: same
+ * org and key, latest search within 10 minutes. `id` = the UsageEvent id, so attribution is idempotent.
+ */
+export type SearchClick = Prisma.SearchClickModel
+/**
  * Model CatalogGap
  * Operator triage of a catalog gap (OMCP-1303). `id` = `<kind>:<value>` (query hash or term).
  */

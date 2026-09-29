@@ -66,6 +66,8 @@ export interface SearchEventMessage {
   queryNorm: string | null;
   queryHash: string | null;
   resultCount: number;
+  /** Capability ids returned, in order (position = index + 1): the "impressions" of the search console. */
+  results: string[];
   topId: string | null;
   topBm25: number;
   topCosine: number;
