@@ -18,11 +18,15 @@
 | `stripe_clearing` | nie      | pieniądze w drodze od Stripe             |
 | `revenue_markup`  | nie      | nasza marża                              |
 | `upstream_cost`   | nie      | koszty u dostawców                       |
+| `promo_credit`    | nie      | środki przyznane przez operatora         |
 
 ## Przepływy
 
 **Doładowanie prepaid** (webhook `checkout.session.completed`):
 `stripe_clearing -X` / `wallet(org) +X`
+
+**Środki przyznane przez operatora** (OMCP-1107, `POST /v1/admin/orgs/:id/credits`, tylko administrator platformy): pilotaż, gest dobrej woli albo faktura opłacona poza Stripe.
+`promo_credit -X` / `wallet(org) +X` (postpaid: `receivable(org) +X`). Idempotencja po `(org, idempotencyKey)`, zdarzenie audytu `billing.credit_granted` z powodem w organizacji docelowej. Kwota od 0,01 do 100 000 USD. Korekta to osobna transakcja kompensująca, nie edycja.
 
 **Wywołanie płatnej capability (prepaid)**
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import ErrorNote from '../components/ErrorNote.vue';
 import PageHeader from '../components/PageHeader.vue';
 import { get, post } from '../lib/api';
 import { pretty } from '../lib/format';
@@ -35,6 +36,40 @@ onMounted(async () => {
 
 async function run(path: string) {
   job.value = path.endsWith('verify') ? await get(path) : await post(path);
+}
+
+/** Operator credit grant (OMCP-1107). One idempotency key per opened form: double clicks never credit twice. */
+const grantOrg = ref<Org | null>(null);
+const grantAmount = ref('');
+const grantReason = ref('');
+const grantKey = ref('');
+const grantError = ref<string | null>(null);
+const grantBusy = ref(false);
+
+function openGrant(o: Org) {
+  grantOrg.value = o;
+  grantAmount.value = '';
+  grantReason.value = '';
+  grantError.value = null;
+  grantKey.value = `ui-${crypto.randomUUID()}`;
+}
+
+async function submitGrant() {
+  if (!grantOrg.value) return;
+  grantBusy.value = true;
+  grantError.value = null;
+  try {
+    job.value = await post(`/v1/admin/orgs/${grantOrg.value.id}/credits`, {
+      amountUsd: grantAmount.value.trim(),
+      reason: grantReason.value.trim(),
+      idempotencyKey: grantKey.value,
+    });
+    grantOrg.value = null;
+  } catch (e) {
+    grantError.value = (e as Error).message;
+  } finally {
+    grantBusy.value = false;
+  }
 }
 </script>
 
@@ -90,6 +125,7 @@ async function run(path: string) {
           <th>Status</th>
           <th>Członkowie</th>
           <th>Klucze</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -100,8 +136,33 @@ async function run(path: string) {
           <td>{{ o.status }}</td>
           <td>{{ o.members }}</td>
           <td>{{ o.keys }}</td>
+          <td class="text-right">
+            <button class="btn-ghost" @click="openGrant(o)">Przyznaj środki</button>
+          </td>
         </tr>
       </tbody>
     </table>
+    <form v-if="grantOrg" class="mt-4 grid gap-3 md:grid-cols-4" @submit.prevent="submitGrant">
+      <div class="md:col-span-4 font-semibold">Przyznaj środki: {{ grantOrg.name }}</div>
+      <input
+        v-model="grantAmount"
+        class="input"
+        placeholder="Kwota USD, np. 50"
+        inputmode="decimal"
+        required
+      />
+      <input
+        v-model="grantReason"
+        class="input md:col-span-2"
+        placeholder="Powód (widoczny w audycie), np. Pilotaż Q4"
+        required
+        minlength="3"
+      />
+      <div class="flex gap-2">
+        <button class="btn" :disabled="grantBusy">Przyznaj</button>
+        <button type="button" class="btn-ghost" @click="grantOrg = null">Anuluj</button>
+      </div>
+      <ErrorNote class="md:col-span-4" :error="grantError" />
+    </form>
   </div>
 </template>

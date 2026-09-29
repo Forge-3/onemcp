@@ -163,7 +163,7 @@
 
 - [x] OMCP-807 Agent demo w dashboardzie
   - DoD: Claude (`AGENT_MODEL`, domyślnie `claude-opus-5`, fallback serwerowy) z wyłącznie 4 meta-narzędziami, wywołania przez gateway tokenem użytkownika, ślad narzędzi w UI, test z fałszywym API modelu.
-- [ ] OMCP-808 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF (zamiast `localStorage`, ADR-0009)
+- [x] OMCP-808 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF (zamiast `localStorage`, ADR-0009) — zob. F11
 - [ ] OMCP-809 Zaproszenia członków e-mailem (dziś: jednorazowe hasło tymczasowe w odpowiedzi API)
 
 ## F9 — Hardening i enterprise
@@ -184,7 +184,27 @@
 
 - [ ] OMCP-1001 Weryfikacja konektorów na żywo (kształty odpowiedzi, limity, `select`) i test kontraktowy konektorów w CI (nagrane odpowiedzi)
   - DoD: dla każdej capability przykład + nagrana odpowiedź; nocny job sprawdza zmiany formatu.
+  - Stan: przykłady dla wszystkich 43 capabilities i smoke na żywo (OMCP-1106: 36/36 bez klucza OK). Brakuje: przebiegu z kluczami Etherscan/CoinGecko Pro, nagranych odpowiedzi i nocnego joba.
 - [ ] OMCP-1002 Publikacja paczek `@onemcp/cli` i `@onemcp/dsh-plugin` na npm (provenance)
 - [ ] OMCP-1003 Konektor `deepwiki` (mcp-upstream) wygenerowany `import-mcp` i zatwierdzony w Studio
 - [ ] OMCP-1004 Redis HA (replika + AOF) i test utraty Redis vs outbox (ADR-0007)
 - [ ] OMCP-1005 Dashboard: edycja limitów kluczy, zakres dat w zużyciu, eksport CSV
+
+## F11 — Produkcja MVP (pilotaż u klientów, ADR-0011)
+
+- [x] OMCP-1101 Stack produkcyjny: `deploy/compose.prod.yml`, Caddy (TLS, trzy subdomeny), `.env.production.example`, runbook `docs/deploy.md`
+  - DoD: czysta VM z Dockerem → `docker compose -f deploy/compose.prod.yml up -d` daje działające `app.`, `api.`, `mcp.` po HTTPS; migracje i publikacja konektorów jako job; brak seeda demo.
+  - Stan: sprawdzone lokalnie z `ONEMCP_DOMAIN=localhost` (certyfikaty lokalnego CA Caddy): wszystkie usługi healthy w `NODE_ENV=production`, bootstrap, logowanie ciasteczkiem `__Host-`, odmowy CSRF, klucz API, MCP `initialize`/`tools/list`/`onemcp_search` przez https, wylogowanie, hasło roli `onemcp_app` z `.env`, `/metrics` zablokowane, backup i odtworzenie do osobnej bazy.
+- [x] OMCP-1102 🔒 Twarda konfiguracja produkcyjna api i gateway
+  - DoD: `NODE_ENV=production` odrzuca znane sekrety deweloperskie, za krótki klucz KMS, `http://` w publicznych URL-ach i `BILLING_DEMO_TOPUP`; testy negatywne.
+- [x] OMCP-808 (z F8) 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF — realizowane w F11
+  - Stan: ciasteczko `__Host-omcp_session` (https) / `omcp_session` (dev), `SameSite=Lax`; zapisy z ciasteczkiem wymagają nagłówka `x-onemcp-csrf` i Origin z listy; wylogowanie i zmiana organizacji unieważniają `jti` w Redis; klienci API dalej dostają token (Bearer).
+- [x] OMCP-1103 Konfiguracja dashboardu w runtime (`/config.js` z ENV kontenera), jeden obraz `web` dla wszystkich środowisk
+- [x] OMCP-1104 🔒 Bootstrap produkcji bez seeda: CLI tworzące administratora platformy i pierwszą organizację
+  - DoD: `node packages/db/dist/bootstrap.js --email … --org …` jest idempotentne, hasło nie trafia do logów; test.
+- [x] OMCP-1105 Backupy Postgresa (codzienny `pg_dump`, retencja, opcjonalna kopia S3) i procedura odtworzenia sprawdzona w runbooku
+- [x] OMCP-1107 💰 Środki przyznawane przez operatora (pilotaż bez Stripe): `POST /v1/admin/orgs/:id/credits`, konto `promo_credit`, audyt, formularz w „Raportach operatora”
+  - DoD: tylko administrator platformy; idempotencja po kluczu, także przy równoległych żądaniach; walidacja kwoty; testy negatywne.
+- [x] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
+  - Stan: każda z 43 capabilities ma przykład w manifeście (zgodny ze schematem wejścia); `onemcp-connector smoke` wywołuje je przez `SafeHttpClient` i raportuje tylko metadane (status, czas, rozmiar, kształt).
+  - Wynik na żywo (2026-09-28): **36/36 capabilities bez klucza OK** (HTTP 200, odpowiedź parsuje się, `select` zwraca dane) — CoinGecko, DefiLlama, Ethereum RPC, Frankfurter, GLEIF, KRS, NBP, Open-Meteo, Wikipedia. 7 pominiętych czeka na klucze: Etherscan (5) i CoinGecko Pro (2); uruchomić z `CREDENTIAL_ETHERSCAN` / `CREDENTIAL_COINGECKO_PRO`.

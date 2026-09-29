@@ -7,6 +7,7 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import type { Logger } from 'pino';
 import { AppModule } from './app.module.js';
 import { CONFIG, type ApiConfig } from './config/config.js';
+import { allowedOrigins, CLIENT_HEADER, CSRF_HEADER } from './identity/session-cookie.js';
 import { PinoNestLogger } from './infra/logger.js';
 import { LOGGER } from './infra/tokens.js';
 
@@ -36,19 +37,21 @@ export async function createApiApp(): Promise<NestFastifyApplication> {
     contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: 'same-site' },
   });
-  // CORS fail-closed: only the dashboard origin (+ explicit extras).
-  const origins = new Set([
-    new URL(cfg.WEB_PUBLIC_URL).origin,
-    ...cfg.CORS_ORIGINS.split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
-  ]);
+  // CORS fail-closed: only the dashboard origin (+ explicit extras). Credentials carry the
+  // httpOnly session cookie; the CSRF header forces a preflight that other origins fail.
+  const origins = allowedOrigins(cfg);
   await app.register(cors as never, {
     origin: (origin: string | undefined, cb: (e: Error | null, ok: boolean) => void) =>
       cb(null, !origin || origins.has(origin)),
-    credentials: false,
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['authorization', 'content-type', 'x-correlation-id'],
+    allowedHeaders: [
+      'authorization',
+      'content-type',
+      'x-correlation-id',
+      CSRF_HEADER,
+      CLIENT_HEADER,
+    ],
     exposedHeaders: ['x-correlation-id'],
     maxAge: 600,
   });

@@ -11,13 +11,13 @@ Ethereum (and EVM chains) explorer API, V2 multichain.
 
 ## Capabilities
 
-| Capability                  | Opis                                                                                      | Koszt / wywołanie |
-| --------------------------- | ----------------------------------------------------------------------------------------- | ----------------- |
-| `etherscan.gas.oracle`      | Current safe, propose and fast gas price (gwei) on Ethereum mainnet or another EVM chain. | BYOK + $0.0001    |
-| `etherscan.account.balance` | Native coin balance (in wei) of an address on Ethereum or another EVM chain.              | BYOK + $0.0001    |
-| `etherscan.account.txlist`  | Normal transactions of an address, newest first (paginated).                              | BYOK + $0.0001    |
-| `etherscan.account.tokentx` | ERC-20 token transfer events of an address, newest first (paginated).                     | BYOK + $0.0001    |
-| `etherscan.stats.ethprice`  | Latest ETH price in USD and BTC as reported by Etherscan.                                 | BYOK + $0.0001    |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `etherscan.gas.oracle` | Current safe, propose and fast gas price (gwei) on Ethereum mainnet or another EVM chain. | BYOK + $0.0001 |
+| `etherscan.account.balance` | Native coin balance (in wei) of an address on Ethereum or another EVM chain. | BYOK + $0.0001 |
+| `etherscan.account.txlist` | Normal transactions of an address, newest first (paginated). | BYOK + $0.0001 |
+| `etherscan.account.tokentx` | ERC-20 token transfer events of an address, newest first (paginated). | BYOK + $0.0001 |
+| `etherscan.stats.ethprice` | Latest ETH price in USD and BTC as reported by Etherscan. | BYOK + $0.0001 |
 
 ## Status prawny
 

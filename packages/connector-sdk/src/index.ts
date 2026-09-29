@@ -13,3 +13,4 @@ export * from './egress/safe-http.js';
 export * from './egress/ip.js';
 export * from './egress/safe-fetch.js';
 export * from './mcp/upstream.js';
+export * from './cli/smoke.js';

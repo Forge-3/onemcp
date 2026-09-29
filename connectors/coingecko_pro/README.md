@@ -11,10 +11,10 @@ CoinGecko paid API (higher limits, on-chain DEX data).
 
 ## Capabilities
 
-| Capability                          | Opis                                                                                                    | Koszt / wywołanie |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------- |
-| `coingecko_pro.price.simple`        | Current price of coins in given currencies via CoinGecko Pro (BYOK, higher rate limits).                | BYOK + $0.00005   |
-| `coingecko_pro.onchain.token_price` | On-chain DEX price of tokens by contract address on a given network (e.g. eth), via GeckoTerminal data. | BYOK + $0.00005   |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `coingecko_pro.price.simple` | Current price of coins in given currencies via CoinGecko Pro (BYOK, higher rate limits). | BYOK + $0.00005 |
+| `coingecko_pro.onchain.token_price` | On-chain DEX price of tokens by contract address on a given network (e.g. eth), via GeckoTerminal data. | BYOK + $0.00005 |
 
 ## Status prawny
 
