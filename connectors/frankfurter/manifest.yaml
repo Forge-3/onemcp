@@ -41,6 +41,8 @@ capabilities:
     response:
       select: '$'
       output_hint: '{ amount, base, date, rates: { <code>: number } }'
+    examples:
+      - { from: EUR, to: PLN }
 
   - id: frankfurter.fx.historical
     title: FX rates on a date (ECB)
@@ -60,6 +62,8 @@ capabilities:
     response:
       select: '$'
       output_hint: '{ base, date, rates: { <code>: number } }'
+    examples:
+      - { date: '2024-01-02', to: PLN }
 
   - id: frankfurter.fx.timeseries
     title: FX time series (ECB)
@@ -80,6 +84,8 @@ capabilities:
     response:
       select: '$.rates'
       output_hint: '{ <date>: { <code>: number } }'
+    examples:
+      - { start_date: '2024-01-02', end_date: '2024-01-10', to: PLN }
 
   - id: frankfurter.fx.currencies
     title: Supported currencies (ECB)
@@ -91,3 +97,5 @@ capabilities:
       select: '$'
       output_hint: '{ <code>: <name> }'
     cache_ttl_s: 86400
+    examples:
+      - {}

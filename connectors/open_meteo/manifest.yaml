@@ -50,6 +50,8 @@ capabilities:
       select: '$.results'
       output_hint: '[{ name, latitude, longitude, country, admin1, population, timezone }]'
     cache_ttl_s: 86400
+    examples:
+      - { name: Warsaw, count: 1 }
 
   - id: open_meteo.weather.forecast
     title: Weather forecast
@@ -75,6 +77,8 @@ capabilities:
     response:
       select: '$'
       output_hint: '{ current: { temperature_2m, precipitation, wind_speed_10m, weather_code }, daily: { time[], temperature_2m_max[], … } }'
+    examples:
+      - { latitude: 52.23, longitude: 21.01, days: 2 }
 
   - id: open_meteo.weather.historical
     title: Historical weather
@@ -103,6 +107,8 @@ capabilities:
       select: '$.daily'
       output_hint: '{ time[], temperature_2m_max[], temperature_2m_min[], precipitation_sum[] }'
     cache_ttl_s: 86400
+    examples:
+      - { latitude: 52.23, longitude: 21.01, start_date: '2024-01-01', end_date: '2024-01-07' }
 
   - id: open_meteo.air.quality
     title: Air quality
@@ -125,3 +131,5 @@ capabilities:
     response:
       select: '$.current'
       output_hint: '{ time, pm10, pm2_5, european_aqi }'
+    examples:
+      - { latitude: 52.23, longitude: 21.01 }

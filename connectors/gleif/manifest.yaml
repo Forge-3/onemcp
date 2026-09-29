@@ -42,6 +42,8 @@ capabilities:
     response:
       select: '$.data[*].attributes'
       output_hint: '[{ lei, entity: { legalName: {name}, legalAddress, jurisdiction, status }, registration: {status} }]'
+    examples:
+      - { name: Orlen, limit: 3 }
 
   - id: gleif.lei.get
     title: Legal entity by LEI
@@ -59,6 +61,8 @@ capabilities:
     response:
       select: '$.data.attributes'
       output_hint: '{ lei, entity: { legalName, legalAddress, headquartersAddress, jurisdiction, legalForm, status }, registration }'
+    examples:
+      - { lei: HWUPKR0MPOU8FGXBT394 }
 
   - id: gleif.lei.direct_parent
     title: Direct parent entity (LEI)
@@ -76,3 +80,5 @@ capabilities:
     response:
       select: '$.data.attributes'
       output_hint: '{ lei, entity: { legalName, jurisdiction } }'
+    examples:
+      - { lei: '7ZW8QJWVPR4P1J1KQY45' }

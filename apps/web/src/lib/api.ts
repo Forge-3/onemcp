@@ -1,10 +1,26 @@
-/** Control-plane API client (dashboard session in localStorage — MVP; move to httpOnly cookie in F8+). */
+/**
+ * Control-plane API client. The session lives in an httpOnly cookie on the API host (OMCP-808): the
+ * SPA never sees the token, only the user/org info returned by /v1/me.
+ */
 import { reactive } from 'vue';
 
+/** Runtime config written by the web container at start (`/config.js`, OMCP-1103). */
+interface RuntimeConfig {
+  apiUrl?: string;
+  gatewayUrl?: string;
+  demo?: boolean;
+}
+const runtime: RuntimeConfig =
+  (globalThis as { __ONEMCP_CONFIG__?: RuntimeConfig }).__ONEMCP_CONFIG__ ?? {};
+
 export const API_URL =
-  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:4100';
+  runtime.apiUrl || (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:4100';
 export const GATEWAY_URL =
-  (import.meta.env.VITE_GATEWAY_URL as string | undefined) ?? 'http://localhost:4000';
+  runtime.gatewayUrl ||
+  (import.meta.env.VITE_GATEWAY_URL as string | undefined) ||
+  'http://localhost:4000';
+/** Demo build: prefilled demo credentials on the login page. */
+export const DEMO_MODE = runtime.demo ?? import.meta.env.DEV;
 
 export interface OrgRef {
   id: string;
@@ -13,35 +29,47 @@ export interface OrgRef {
   slug?: string;
 }
 
-export const session = reactive<{
-  token: string | null;
+export interface SessionInfo {
   user: { id: string; email: string; isPlatformAdmin: boolean } | null;
   org: OrgRef | null;
   orgs: OrgRef[];
-}>({ token: null, user: null, org: null, orgs: [] });
-
-const KEY = 'onemcp.session';
-try {
-  const raw = localStorage.getItem(KEY);
-  if (raw) Object.assign(session, JSON.parse(raw));
-} catch {
-  /* ignore */
 }
 
-export function setSession(s: {
-  token: string;
-  user: typeof session.user;
-  org: OrgRef;
-  orgs: OrgRef[];
-}): void {
-  Object.assign(session, s);
-  localStorage.setItem(KEY, JSON.stringify(s));
+export const session = reactive<SessionInfo & { loaded: boolean }>({
+  user: null,
+  org: null,
+  orgs: [],
+  loaded: false,
+});
+
+export function setSession(s: SessionInfo): void {
+  Object.assign(session, { user: s.user, org: s.org, orgs: s.orgs, loaded: true });
 }
 
-export function logout(): void {
-  Object.assign(session, { token: null, user: null, org: null, orgs: [] });
-  localStorage.removeItem(KEY);
+function clearSession(): void {
+  Object.assign(session, { user: null, org: null, orgs: [], loaded: true });
 }
+
+/** Load the session from the cookie once per page load. */
+export async function restoreSession(): Promise<void> {
+  if (session.loaded) return;
+  try {
+    setSession(await api<SessionInfo>('GET', '/v1/me'));
+  } catch {
+    clearSession();
+  }
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await api('POST', '/v1/auth/logout');
+  } finally {
+    clearSession();
+  }
+}
+
+/** Headers for every dashboard request: CSRF marker + "keep the token out of the body". */
+export const SESSION_HEADERS = { 'x-onemcp-csrf': '1', 'x-onemcp-client': 'web' } as const;
 
 export class ApiError extends Error {
   constructor(
@@ -56,9 +84,10 @@ export class ApiError extends Error {
 export async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     method,
+    credentials: 'include',
     headers: {
+      ...SESSION_HEADERS,
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
-      ...(session.token ? { authorization: `Bearer ${session.token}` } : {}),
     },
     body: body === undefined ? null : JSON.stringify(body),
   });
@@ -66,7 +95,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   const data = text ? (JSON.parse(text) as unknown) : null;
   if (!res.ok) {
     const err = (data as { error?: { code?: string; message?: string } } | null)?.error;
-    if (res.status === 401 && session.token) logout();
+    if (res.status === 401 && session.user) clearSession();
     throw new ApiError(res.status, err?.code ?? 'ERROR', err?.message ?? res.statusText);
   }
   return data as T;

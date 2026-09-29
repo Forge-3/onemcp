@@ -48,6 +48,8 @@ capabilities:
     response:
       select: '$.odpis.dane.dzial1'
       output_hint: '{ danePodmiotu: { formaPrawna, identyfikatory: { nip, regon }, nazwa }, siedzibaIAdres }'
+    examples:
+      - { krs: '0000028860' }
 
   - id: krs.company.extract
     title: KRS full current extract
@@ -66,3 +68,5 @@ capabilities:
     response:
       select: '$.odpis'
       output_hint: '{ naglowekA: {...}, dane: { dzial1, dzial2 (board), dzial3 (activity), … } }'
+    examples:
+      - { krs: '0000028860' }

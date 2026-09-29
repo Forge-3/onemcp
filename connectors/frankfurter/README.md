@@ -11,12 +11,12 @@ Foreign exchange reference rates published by the European Central Bank.
 
 ## Capabilities
 
-| Capability                  | Opis                                                                                       | Koszt / wywołanie |
-| --------------------------- | ------------------------------------------------------------------------------------------ | ----------------- |
-| `frankfurter.fx.latest`     | Latest ECB reference exchange rates from a base currency, optionally converting an amount. | free              |
-| `frankfurter.fx.historical` | ECB reference exchange rates on a specific past date (YYYY-MM-DD) for a base currency.     | free              |
-| `frankfurter.fx.timeseries` | Daily ECB exchange rate time series between two dates for a currency pair.                 | free              |
-| `frankfurter.fx.currencies` | List of currency codes and names supported by the ECB reference rates.                     | free              |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `frankfurter.fx.latest` | Latest ECB reference exchange rates from a base currency, optionally converting an amount. | free |
+| `frankfurter.fx.historical` | ECB reference exchange rates on a specific past date (YYYY-MM-DD) for a base currency. | free |
+| `frankfurter.fx.timeseries` | Daily ECB exchange rate time series between two dates for a currency pair. | free |
+| `frankfurter.fx.currencies` | List of currency codes and names supported by the ECB reference rates. | free |
 
 ## Status prawny
 

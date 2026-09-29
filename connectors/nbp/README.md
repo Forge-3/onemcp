@@ -11,13 +11,13 @@ Official PLN exchange rates and gold prices published by the National Bank of Po
 
 ## Capabilities
 
-| Capability          | Opis                                                                                                 | Koszt / wywołanie |
-| ------------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
-| `nbp.rates.current` | Official current NBP exchange rate of a currency against the Polish zloty (PLN), e.g. USD, EUR, CHF. | free              |
-| `nbp.rates.last_n`  | Last N official NBP exchange rates of a currency against PLN (history up to 255 quotes).             | free              |
-| `nbp.rates.on_date` | Official NBP exchange rate of a currency against PLN on a given date (YYYY-MM-DD, business days).    | free              |
-| `nbp.rates.table`   | Full current NBP table of exchange rates for all currencies against PLN (table A, B or C).           | free              |
-| `nbp.gold.price`    | Current price of gold (PLN per 1 gram, 1000 fineness) published by the National Bank of Poland.      | free              |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `nbp.rates.current` | Official current NBP exchange rate of a currency against the Polish zloty (PLN), e.g. USD, EUR, CHF. | free |
+| `nbp.rates.last_n` | Last N official NBP exchange rates of a currency against PLN (history up to 255 quotes). | free |
+| `nbp.rates.on_date` | Official NBP exchange rate of a currency against PLN on a given date (YYYY-MM-DD, business days). | free |
+| `nbp.rates.table` | Full current NBP table of exchange rates for all currencies against PLN (table A, B or C). | free |
+| `nbp.gold.price` | Current price of gold (PLN per 1 gram, 1000 fineness) published by the National Bank of Poland. | free |
 
 ## Status prawny
 

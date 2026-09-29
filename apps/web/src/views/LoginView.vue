@@ -2,12 +2,12 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ErrorNote from '../components/ErrorNote.vue';
-import { post, setSession, type OrgRef, session } from '../lib/api';
+import { DEMO_MODE, post, setSession, type SessionInfo } from '../lib/api';
 
 const route = useRoute();
 const router = useRouter();
 const mode = ref<'login' | 'signup'>('login');
-const email = ref('demo@onemcp.dev');
+const email = ref(DEMO_MODE ? 'demo@onemcp.dev' : '');
 const password = ref('');
 const orgName = ref('');
 const error = ref<string | null>(null);
@@ -17,7 +17,7 @@ async function submit() {
   error.value = null;
   busy.value = true;
   try {
-    const r = await post<{ token: string; user: typeof session.user; org: OrgRef; orgs: OrgRef[] }>(
+    const r = await post<SessionInfo>(
       mode.value === 'login' ? '/v1/auth/login' : '/v1/auth/signup',
       mode.value === 'login'
         ? { email: email.value, password: password.value }
@@ -91,7 +91,7 @@ async function submit() {
         <button class="btn w-full justify-center" :disabled="busy">
           {{ mode === 'login' ? 'Zaloguj' : 'Utwórz konto' }}
         </button>
-        <p v-if="mode === 'login'" class="text-center text-xs text-muted">
+        <p v-if="mode === 'login' && DEMO_MODE" class="text-center text-xs text-muted">
           Demo: demo@onemcp.dev / demo1234 · operator: admin@onemcp.dev
         </p>
       </form>

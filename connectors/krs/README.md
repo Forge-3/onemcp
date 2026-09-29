@@ -11,10 +11,10 @@ Polish National Court Register — current extract of a company by KRS number.
 
 ## Capabilities
 
-| Capability            | Opis                                                                                                       | Koszt / wywołanie |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------- |
-| `krs.company.summary` | Basic data of a Polish company from the KRS register (name, legal form, NIP/REGON, address) by KRS number. | free              |
-| `krs.company.extract` | Full current KRS extract of a Polish company (capital, board, shareholders, business activity).            | free              |
+| Capability | Opis | Koszt / wywołanie |
+| --- | --- | --- |
+| `krs.company.summary` | Basic data of a Polish company from the KRS register (name, legal form, NIP/REGON, address) by KRS number. | free |
+| `krs.company.extract` | Full current KRS extract of a Polish company (capital, board, shareholders, business activity). | free |
 
 ## Status prawny
 

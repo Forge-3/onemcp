@@ -133,9 +133,10 @@ services:
     build:
       context: .
       target: web
-      args:
-        VITE_API_URL: http://localhost:${ONEMCP_API_PORT:-4100}
-        VITE_GATEWAY_URL: http://localhost:${ONEMCP_GATEWAY_PORT:-4000}
+    environment:
+      ONEMCP_API_URL: http://localhost:${ONEMCP_API_PORT:-4100}
+      ONEMCP_GATEWAY_URL: http://localhost:${ONEMCP_GATEWAY_PORT:-4000}
+      ONEMCP_DEMO: 'true'
     ports: ['127.0.0.1:${ONEMCP_WEB_PORT:-3000}:80']
     depends_on:
       gateway: { condition: service_started }

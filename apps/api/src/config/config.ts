@@ -1,3 +1,4 @@
+import { productionConfigIssues } from '@onemcp/shared';
 import { z } from 'zod';
 
 const bool = z
@@ -63,8 +64,19 @@ export const ApiEnvSchema = z
         message: 'forbidden in production',
       });
     }
-    if (e.NODE_ENV === 'production' && e.AUTH_JWT_SECRET === 'change-me') {
-      ctx.addIssue({ code: 'custom', path: ['AUTH_JWT_SECRET'], message: 'set a random secret' });
+    if (e.NODE_ENV === 'production') {
+      const issues = productionConfigIssues({
+        secrets: { AUTH_JWT_SECRET: e.AUTH_JWT_SECRET, API_KEY_PEPPER: e.API_KEY_PEPPER },
+        publicUrls: {
+          API_PUBLIC_URL: e.API_PUBLIC_URL,
+          WEB_PUBLIC_URL: e.WEB_PUBLIC_URL,
+          GATEWAY_PUBLIC_URL: e.GATEWAY_PUBLIC_URL,
+          AUTH_ISSUER: e.AUTH_ISSUER,
+        },
+        kmsProvider: e.KMS_PROVIDER,
+        kmsLocalMasterKey: e.KMS_LOCAL_MASTER_KEY,
+      });
+      for (const i of issues) ctx.addIssue({ code: 'custom', path: [i.path], message: i.message });
     }
   });
 

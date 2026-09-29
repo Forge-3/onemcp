@@ -49,6 +49,8 @@ export class LedgerService {
       kind: string;
       amount: bigint;
       account: 'wallet' | 'receivable';
+      /** Where the money comes from: Stripe (default) or an operator grant (OMCP-1107). */
+      source?: 'stripe_clearing' | 'promo_credit';
       metadata?: Record<string, unknown>;
     },
   ): Promise<boolean> {
@@ -58,7 +60,7 @@ export class LedgerService {
       orgId: p.orgId,
       ...(p.metadata ? { metadata: p.metadata } : {}),
       lines: [
-        { orgId: null, type: 'stripe_clearing', amount: -p.amount },
+        { orgId: null, type: p.source ?? 'stripe_clearing', amount: -p.amount },
         { orgId: p.orgId, type: p.account, amount: p.amount },
       ],
     });

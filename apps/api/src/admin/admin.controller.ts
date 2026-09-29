@@ -1,8 +1,12 @@
-import { Controller, Get, Inject, Post, Query, Res } from '@nestjs/common';
-import { verifyAuditChain, withOrg, withSystem, type Db } from '@onemcp/db';
+import { Body, Controller, Get, Inject, Param, Post, Query, Res } from '@nestjs/common';
+import { appendAudit, verifyAuditChain, withOrg, withSystem, type Db } from '@onemcp/db';
 import { Money } from '@onemcp/shared';
 import type { FastifyReply } from 'fastify';
+import { z } from 'zod';
+import { LedgerService } from '../billing/ledger.service.js';
 import { PlatformAdmin, Roles, Session } from '../common/auth.guard.js';
+import { ApiError } from '../common/http-error.js';
+import { parseBody } from '../common/zod.js';
 import type { SessionClaims } from '../identity/jwt.service.js';
 import { DB } from '../infra/tokens.js';
 import { InvoicingService } from '../workers/invoicing.service.js';
@@ -10,13 +14,70 @@ import { WorkersService } from '../workers/workers.service.js';
 
 const usd = (v: bigint) => Money.toUsdString(v, { minDecimals: 2 });
 
+const CreditGrant = z.object({
+  amountUsd: z
+    .string()
+    .regex(/^\d+(\.\d{1,2})?$/, 'amount in USD, e.g. "50" or "12.50"')
+    .transform((v) => Money.fromUsd(v))
+    .refine((m) => m > 0n && m <= Money.fromUsd('100000'), 'between $0.01 and $100,000'),
+  reason: z.string().trim().min(3).max(200),
+  /** Operator-chosen key: repeating a request with the same key never credits twice. */
+  idempotencyKey: z.string().regex(/^[A-Za-z0-9._:-]{8,100}$/, '8–100 chars [A-Za-z0-9._:-]'),
+});
+
 @Controller('v1')
 export class AdminController {
   constructor(
     @Inject(DB) private readonly db: Db,
     @Inject(WorkersService) private readonly workers: WorkersService,
     @Inject(InvoicingService) private readonly invoicing: InvoicingService,
+    @Inject(LedgerService) private readonly ledger: LedgerService,
   ) {}
+
+  /**
+   * Operator credit grant (OMCP-1107): pilots, goodwill, invoices paid outside Stripe.
+   * Ledger: `promo_credit −X` / `wallet|receivable(org) +X`, idempotent per (org, idempotencyKey).
+   */
+  @PlatformAdmin()
+  @Post('admin/orgs/:orgId/credits')
+  async grantCredit(
+    @Session() s: SessionClaims,
+    @Param('orgId') orgId: string,
+    @Body() body: unknown,
+  ) {
+    const b = parseBody(CreditGrant, body);
+    const txKey = `grant:${orgId}:${b.idempotencyKey}`;
+    const result = await withSystem(this.db, 'admin credit grant', async (tx) => {
+      const org = await tx.org.findUnique({ where: { id: orgId } });
+      if (!org) throw new ApiError('NOT_FOUND', 'Organization not found.');
+      const created = await this.ledger.moveFunds(tx, {
+        orgId,
+        txKey,
+        kind: 'credit_grant',
+        amount: b.amountUsd,
+        account: org.billingMode === 'postpaid' ? 'receivable' : 'wallet',
+        source: 'promo_credit',
+        metadata: { reason: b.reason, grantedBy: s.userId },
+      });
+      if (created) {
+        await appendAudit(tx, {
+          orgId,
+          actor: `user:${s.userId}`,
+          action: 'billing.credit_granted',
+          target: txKey,
+          payload: { amountMicros: b.amountUsd.toString(), reason: b.reason },
+        });
+      }
+      return { created };
+    });
+    if (result.created) await this.ledger.mirror(orgId, txKey, b.amountUsd);
+    const balance = await this.ledger.balance(orgId);
+    return {
+      credited: result.created ? usd(b.amountUsd) : usd(0n),
+      duplicate: !result.created,
+      balance: usd(balance.ledgerMicros),
+    };
+  }
 
   /** Margin report per provider from capture transactions (OMCP-506). */
   @PlatformAdmin()
