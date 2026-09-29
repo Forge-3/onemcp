@@ -106,7 +106,7 @@ async function submitGrant() {
           <td class="text-right">{{ m.billed }}</td>
           <td class="text-right">{{ m.upstreamCost }}</td>
           <td class="text-right">{{ m.margin }}</td>
-          <td class="text-right">{{ m.marginPct ?? '—' }}</td>
+          <td class="text-right">{{ m.marginPct ?? '-' }}</td>
         </tr>
         <tr v-if="!margin.length">
           <td colspan="6" class="text-muted">Brak płatnych wywołań.</td>

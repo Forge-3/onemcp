@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
-/** Load the repo-root .env (walks up from cwd) — dev convenience for CLI commands. */
+/** Load the repo-root .env (walks up from cwd), dev convenience for CLI commands. */
 export function loadRootEnv(): void {
   let dir = process.cwd();
   for (let i = 0; i < 6; i++) {

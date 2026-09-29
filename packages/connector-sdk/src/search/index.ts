@@ -68,7 +68,7 @@ export function queryEmbeddingText(q: string): string {
 
 /**
  * In-memory hybrid index: BM25 over weighted fields + cosine over embeddings, fused with RRF.
- * Immutable after `build` — reload by building a new index and swapping the reference.
+ * Immutable after `build`, reload by building a new index and swapping the reference.
  */
 export class SearchIndex<T extends SearchDoc> {
   private docs: T[] = [];
@@ -196,7 +196,7 @@ export class SearchIndex<T extends SearchDoc> {
     lexical.forEach(([doc], rank) =>
       fused.set(doc, (fused.get(doc) ?? 0) + 1 / (RRF_K + rank + 1)),
     );
-    // Semantic hits below a similarity floor are noise — do not let them in on their own.
+    // Semantic hits below a similarity floor are noise, do not let them in on their own.
     semantic.forEach(([doc, sim], rank) => {
       if (sim < 0.05 && !fused.has(doc)) return;
       fused.set(doc, (fused.get(doc) ?? 0) + 1 / (RRF_K + rank + 1));

@@ -5,7 +5,7 @@ provider:
   name: VIES VAT validation (EU)
   homepage: https://ec.europa.eu/taxation_customs/vies/
   trust_tier: verified
-  description: Validate EU VAT numbers with the European Commission VIES service — validity, company name and address.
+  description: Validate EU VAT numbers with the European Commission VIES service, validity, company name and address.
 
 adapter: http-manifest
 

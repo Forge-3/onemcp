@@ -14,8 +14,8 @@ function scrubNumbers(s: string): string {
  * Reduce an agent's search text to something safe to keep for demand analytics (OMCP-1302).
  *
  * Agents put whatever the user said into the query, so it may carry personal data or secrets. This removes
- * the identifiers that matter — e-mails, URLs, wallet addresses and hashes, IBANs, tokens/keys, UUIDs,
- * long numbers — and keeps the words that describe the *need* ("price of <addr> on polygon").
+ * the identifiers that matter, e-mails, URLs, wallet addresses and hashes, IBANs, tokens/keys, UUIDs,
+ * long numbers, and keeps the words that describe the *need* ("price of <addr> on polygon").
  * It runs in the gateway BEFORE the text is put on the event stream, so raw text never leaves the process.
  * Best effort by design: free text can still hold a name, hence the short limit, retention and access rules
  * documented in docs/analytics.md.

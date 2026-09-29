@@ -80,8 +80,8 @@ const chart = computed(() => {
           <td>{{ c.provider }}</td>
           <td class="text-right tabular-nums">{{ c.calls }}</td>
           <td class="text-right tabular-nums">{{ c.errors }}</td>
-          <td class="text-right tabular-nums">{{ c.p50Ms ?? '—' }} ms</td>
-          <td class="text-right tabular-nums">{{ c.p95Ms ?? '—' }} ms</td>
+          <td class="text-right tabular-nums">{{ c.p50Ms ?? '-' }} ms</td>
+          <td class="text-right tabular-nums">{{ c.p95Ms ?? '-' }} ms</td>
           <td class="text-right tabular-nums">{{ c.cost }}</td>
         </tr>
       </tbody>

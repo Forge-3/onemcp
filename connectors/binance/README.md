@@ -2,7 +2,7 @@
 
 # Binance (market data)
 
-Binance spot exchange public market data — prices, 24h stats, candles, order book. Read-only.
+Binance spot exchange public market data, prices, 24h stats, candles, order book. Read-only.
 
 - Provider: `binance` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `data-api.binance.vision`

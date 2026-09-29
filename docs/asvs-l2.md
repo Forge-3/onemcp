@@ -1,4 +1,4 @@
-# OWASP ASVS 4.0 L2 — samoocena MVP (OMCP-903, wersja robocza)
+# OWASP ASVS 4.0 L2, samoocena MVP (OMCP-903, wersja robocza)
 
 Legenda: ✔ spełnione w kodzie i pokryte testem · ◐ częściowo · ✘ brak (zadanie).
 

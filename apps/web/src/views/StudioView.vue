@@ -123,7 +123,7 @@ const placeholder = computed(() =>
     : kind.value === 'har'
       ? 'Wklej nagranie HAR z DevTools (Network → Save all as HAR)…'
       : kind.value === 'mcp'
-        ? 'URL serwera MCP (Streamable HTTP), np. https://mcp.deepwiki.com/mcp — definicje narzędzi zostaną przypięte (hash)'
+        ? 'URL serwera MCP (Streamable HTTP), np. https://mcp.deepwiki.com/mcp, definicje narzędzi zostaną przypięte (hash)'
         : 'Wklej manifest.yaml…',
 );
 </script>

@@ -1,4 +1,4 @@
-# apps/api — control plane
+# apps/api, control plane
 
 NestJS + Fastify. Zasoby tenantowe tylko przez `withOrg`; operacje międzytenantowe przez jawne `withSystem(reason)`.
 

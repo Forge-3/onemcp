@@ -2,7 +2,7 @@
 
 # VIES VAT validation (EU)
 
-Validate EU VAT numbers with the European Commission VIES service — validity, company name and address.
+Validate EU VAT numbers with the European Commission VIES service, validity, company name and address.
 
 - Provider: `vies` (verified), adapter `http-manifest`
 - Hosty (egress allowlist): `ec.europa.eu`

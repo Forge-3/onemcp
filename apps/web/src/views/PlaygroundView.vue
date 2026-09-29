@@ -216,7 +216,7 @@ const errBody = computed(() =>
           </div>
           <div class="mt-1 text-sm text-slate-300">{{ c.summary }}</div>
           <div class="mt-1 text-xs text-muted">
-            args: {{ c.args || '—' }}<span v-if="c.latency"> · {{ c.latency }}</span
+            args: {{ c.args || '-' }}<span v-if="c.latency"> · {{ c.latency }}</span
             ><span v-if="c.status" class="text-amber-300"> · {{ c.status }}</span>
           </div>
         </button>
@@ -247,7 +247,7 @@ const errBody = computed(() =>
                 <span class="mono text-slate-300"
                   >{{ k }}{{ selected.input_schema.required?.includes(String(k)) ? '' : '?' }}</span
                 >
-                — {{ p.description ?? p.type }}
+                - {{ p.description ?? p.type }}
               </div>
             </div>
           </div>
@@ -285,7 +285,8 @@ const errBody = computed(() =>
             v-if="errBody"
             class="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm"
           >
-            <b class="mono">{{ errBody.code }}</b> — {{ errBody.message }}
+            <b class="mono">{{ errBody.code }}</b
+            >: {{ errBody.message }}
           </div>
           <div v-if="meta" class="mb-2 flex flex-wrap gap-2 text-xs">
             <span class="badge">koszt {{ meta.cost }}</span>

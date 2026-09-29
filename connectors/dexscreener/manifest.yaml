@@ -5,7 +5,7 @@ provider:
   name: DEX Screener
   homepage: https://dexscreener.com
   trust_tier: community
-  description: DEX trading pairs across chains — price, liquidity, volume and price changes.
+  description: DEX trading pairs across chains, price, liquidity, volume and price changes.
 
 adapter: http-manifest
 

@@ -5,7 +5,7 @@ provider:
   name: mempool.space (Bitcoin)
   homepage: https://mempool.space
   trust_tier: community
-  description: Bitcoin on-chain data — recommended fees, address balances and transactions, block height.
+  description: Bitcoin on-chain data, recommended fees, address balances and transactions, block height.
 
 adapter: http-manifest
 

@@ -333,7 +333,7 @@ program
       for (const r of results) {
         const meta = r.httpStatus ? ` ${r.httpStatus} ${r.ms}ms ${r.bytes}B` : '';
         console.log(
-          `${icon[r.status]} ${r.capability}${meta}${r.shape ? ` ${r.shape}` : ''}${r.reason ? ` — ${r.reason}` : ''}`,
+          `${icon[r.status]} ${r.capability}${meta}${r.shape ? ` ${r.shape}` : ''}${r.reason ? `: ${r.reason}` : ''}`,
         );
       }
       const count = (s: string) => results.filter((r) => r.status === s).length;

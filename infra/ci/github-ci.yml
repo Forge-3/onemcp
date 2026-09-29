@@ -1,4 +1,4 @@
-# Docelowy workflow CI (OMCP-002), wersja na runner self-hosted. Skopiuj do .github/workflows/ci.yml — sesja agenta nie ma uprawnienia `workflow` do push.
+# Docelowy workflow CI (OMCP-002), wersja na runner self-hosted. Skopiuj do .github/workflows/ci.yml, sesja agenta nie ma uprawnienia `workflow` do push.
 name: CI
 
 on:

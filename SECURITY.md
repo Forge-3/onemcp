@@ -1,4 +1,4 @@
-# SECURITY — onemcp
+# SECURITY, onemcp
 
 ## Zgłaszanie podatności
 

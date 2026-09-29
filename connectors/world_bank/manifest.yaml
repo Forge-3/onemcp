@@ -5,7 +5,7 @@ provider:
   name: World Bank Open Data
   homepage: https://data.worldbank.org
   trust_tier: verified
-  description: Macroeconomic indicators by country — GDP, inflation, population, unemployment and more.
+  description: Macroeconomic indicators by country, GDP, inflation, population, unemployment and more.
 
 adapter: http-manifest
 
@@ -74,7 +74,7 @@ capabilities:
 
   - id: world_bank.country.info
     title: Country profile
-    summary: World Bank profile of a country — region, income level, capital city.
+    summary: World Bank profile of a country, region, income level, capital city.
     tags: [country, region, income, profile, worldbank]
     request:
       method: GET

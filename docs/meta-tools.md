@@ -42,7 +42,7 @@ Znajduje capabilities pasujące do potrzeby agenta.
 }
 ```
 
-Pole `cost` karty: `free`, kwota (np. `$0.0014` = upstream + marża + opłata platformowa), `byok` (używa klucza org), `byok+$0.0001` (klucz org + opłata platformowa) albo `byok (add your key)` (źródło wymaga klucza, którego org jeszcze nie dodała — takie karty mają niższy ranking). Pole `latency` pojawia się, gdy gateway zna medianę czasu źródła. `status: "degraded"` oznacza otwarty circuit breaker (ranking × 0,5). Wyniki są filtrowane politykami org; narzędzia MCP z niezgodnym hashem definicji są ukryte.
+Pole `cost` karty: `free`, kwota (np. `$0.0014` = upstream + marża + opłata platformowa), `byok` (używa klucza org), `byok+$0.0001` (klucz org + opłata platformowa) albo `byok (add your key)` (źródło wymaga klucza, którego org jeszcze nie dodała, takie karty mają niższy ranking). Pole `latency` pojawia się, gdy gateway zna medianę czasu źródła. `status: "degraded"` oznacza otwarty circuit breaker (ranking × 0,5). Wyniki są filtrowane politykami org; narzędzia MCP z niezgodnym hashem definicji są ukryte.
 
 ## `onemcp_describe`
 
@@ -91,7 +91,7 @@ Wywołuje capability.
 - `next_cursor` łączy paginację upstream (`pagination` w manifeście) i lokalną; kursor jest nieprzezroczysty.
 - `cached: true` → płacisz tylko opłatę platformową.
 - `idempotency_key`: ponowienie z tym samym kluczem (w obrębie capability, 24 h) zwraca zapisany wynik bez ponownego naliczenia; równoległe wywołanie w toku → `RATE_LIMITED` z `retry_after_s: 1`.
-- `mode: "handoff"` (MVP): tylko dla narzędzi `mcp-upstream` z `handoff: allowed`, bez credentiali i darmowych. Zwraca `{ "handoff": { "url", "tool", "token": "", "expires_in_s": 0 }, "untrusted": true }`. Handoff z krótkotrwałym tokenem dla BYOK — poza MVP.
+- `mode: "handoff"` (MVP): tylko dla narzędzi `mcp-upstream` z `handoff: allowed`, bez credentiali i darmowych. Zwraca `{ "handoff": { "url", "tool", "token": "", "expires_in_s": 0 }, "untrusted": true }`. Handoff z krótkotrwałym tokenem dla BYOK, poza MVP.
 
 ## `onemcp_balance`
 

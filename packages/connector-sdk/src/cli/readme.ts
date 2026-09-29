@@ -11,7 +11,7 @@ function cost(m: ConnectorManifest, c: ConnectorManifest['capabilities'][number]
   return Money.toUsdString(total, { minDecimals: 0 });
 }
 
-/** README for a connector directory — generated from the manifest (single source of truth). */
+/** README for a connector directory, generated from the manifest (single source of truth). */
 export function renderReadme(m: ConnectorManifest): string {
   const rows = m.capabilities.map(
     (c) => `| \`${c.id}\` | ${c.summary.replace(/\|/g, '\\|')} | ${cost(m, c)} |`,

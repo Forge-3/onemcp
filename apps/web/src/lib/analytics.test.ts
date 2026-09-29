@@ -6,8 +6,8 @@ describe('fmtTrend', () => {
     expect(fmtTrend(12.5)).toBe('+12,5 %');
     expect(fmtTrend(-8)).toBe('−8 %');
     expect(fmtTrend(null)).toBe('nowe');
-    expect(fmtTrend(0)).toBe('—');
-    expect(fmtTrend(undefined)).toBe('—');
+    expect(fmtTrend(0)).toBe('-');
+    expect(fmtTrend(undefined)).toBe('-');
   });
 });
 

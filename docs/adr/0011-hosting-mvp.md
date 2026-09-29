@@ -1,4 +1,4 @@
-# ADR-0011: hosting produkcyjnego MVP — kontenery na jednej maszynie w UE, Cloudflare przed nimi
+# ADR-0011: hosting produkcyjnego MVP, kontenery na jednej maszynie w UE, Cloudflare przed nimi
 
 - Status: zaakceptowana (2026-09-28)
 

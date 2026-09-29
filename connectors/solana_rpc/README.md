@@ -2,7 +2,7 @@
 
 # Solana JSON-RPC (public node)
 
-Keyless Solana mainnet JSON-RPC via the public endpoint — slot, SOL balance. Read-only.
+Keyless Solana mainnet JSON-RPC via the public endpoint, slot, SOL balance. Read-only.
 
 - Provider: `solana_rpc` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `api.mainnet-beta.solana.com`

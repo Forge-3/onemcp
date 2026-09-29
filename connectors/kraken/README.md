@@ -2,7 +2,7 @@
 
 # Kraken (market data)
 
-Kraken exchange public market data — ticker and OHLC candles. Read-only, no private endpoints.
+Kraken exchange public market data, ticker and OHLC candles. Read-only, no private endpoints.
 
 - Provider: `kraken` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `api.kraken.com`

@@ -93,7 +93,7 @@ export class MetaToolsService {
     const maxCost = f?.max_cost_usd !== undefined ? Money.fromUsd(f.max_cost_usd.toFixed(6)) : null;
     const providers = f?.providers?.length ? new Set(f.providers) : null;
     const byokNames = await this.credentials.byokNames(ctx.orgId);
-    // Sources this org cannot use right now (BYOK required, no key) rank lower — but stay discoverable.
+    // Sources this org cannot use right now (BYOK required, no key) rank lower, but stay discoverable.
     const usable = (c: RuntimeCapability) =>
       c.byok !== 'required' || byokNames.has(c.manifest.auth.credential ?? '');
     const index = this.catalog.searchIndex();

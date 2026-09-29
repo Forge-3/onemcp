@@ -58,7 +58,7 @@ async function remove(c: Cred) {
 <template>
   <PageHeader
     title="Własne klucze (BYOK)"
-    subtitle="Masz własną umowę z dostawcą? Podepnij klucz — nie naliczamy kosztu upstream. Szyfrowanie kopertowe (DEK per sekret, KEK w KMS), sekret nigdy nie wraca do przeglądarki."
+    subtitle="Masz własną umowę z dostawcą? Podepnij klucz, nie naliczamy kosztu upstream. Szyfrowanie kopertowe (DEK per sekret, KEK w KMS), sekret nigdy nie wraca do przeglądarki."
   />
   <div class="grid gap-5 lg:grid-cols-2">
     <div class="card">

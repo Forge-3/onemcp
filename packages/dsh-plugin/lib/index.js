@@ -1,5 +1,5 @@
 /**
- * @onemcp/dsh-plugin — Cordis plugin that registers the `onemcp` skill on `ctx.skills`.
+ * @onemcp/dsh-plugin, Cordis plugin that registers the `onemcp` skill on `ctx.skills`.
  * The gateway connection itself is declared in cordis.patch.yml (dsh's own MCP client), so this file has
  * no network code and no business logic (ADR-0006).
  */

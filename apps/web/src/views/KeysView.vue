@@ -98,7 +98,7 @@ async function revoke(k: Key) {
     <ErrorNote :error="error" class="mt-3" />
     <div v-if="created" class="mt-4 space-y-2">
       <div class="text-sm text-emerald-300">
-        Nowy klucz — skopiuj teraz, nie pokażemy go ponownie:
+        Nowy klucz: skopiuj teraz, nie pokażemy go ponownie:
       </div>
       <CopyBlock title="klucz API" :code="created" />
     </div>
@@ -121,7 +121,7 @@ async function revoke(k: Key) {
           <td>{{ k.name }} <span v-if="k.revokedAt" class="badge">unieważniony</span></td>
           <td class="mono">{{ k.prefix }}</td>
           <td class="mono">{{ k.scopes.join(' ') }}</td>
-          <td>{{ k.dailyLimit ?? '—' }}</td>
+          <td>{{ k.dailyLimit ?? '-' }}</td>
           <td class="text-muted">{{ relTime(k.lastUsedAt) }}</td>
           <td class="text-muted">{{ fmtDate(k.createdAt) }}</td>
           <td class="text-right whitespace-nowrap">
