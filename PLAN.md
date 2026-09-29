@@ -1,4 +1,4 @@
-# PLAN — roadmapa onemcp
+# PLAN, roadmapa onemcp
 
 > Stan na **2026-09-26 (wieczór)**: wersja **MVP/demo**. F0–F6 zrealizowane (z wyjątkami w TASKS.md oznaczonymi `[~]`), F7 i F8 w zakresie potrzebnym do demo, F9 częściowo (audyt, Docker, szkice zgodności). Scenariusz demo: [docs/DEMO.md](docs/DEMO.md).
 > Szczegółowe zadania z Definition of Done są w [TASKS.md](TASKS.md). Ten plik opisuje _fazy i ich cele_.
@@ -12,7 +12,7 @@
 
 ---
 
-## F0 — Inicjalizacja `[zrobione; CI do przeniesienia do .github]`
+## F0, Inicjalizacja `[zrobione; CI do przeniesienia do .github]`
 
 **Cel:** gotowe monorepo, CI i zweryfikowana integracja z DeepSeek Harness.
 
@@ -23,7 +23,7 @@
 
 **Akceptacja:** `pnpm i && pnpm -r typecheck && pnpm -r test` przechodzi lokalnie i w CI. Hello-plugin jest widoczny w `dsh web`.
 
-## F1 — Katalog i konektory `[zrobione]`
+## F1, Katalog i konektory `[zrobione]`
 
 **Cel:** umiemy opisać źródło danych i zamienić je w wyszukiwalne capabilities.
 
@@ -35,7 +35,7 @@
 
 **Akceptacja:** `pnpm connector:import connectors/coingecko` tworzy opublikowane capabilities z embeddingami. Walidator odrzuca błędny manifest.
 
-## F2 — Gateway MVP `[zrobione]`
+## F2, Gateway MVP `[zrobione]`
 
 **Cel:** agent przez MCP wyszukuje i wywołuje źródła.
 
@@ -48,7 +48,7 @@
 
 **Akceptacja:** w MCP Inspector i w Claude Code agent odpowiada „jaka jest cena ETH w USD i ostatni blok Ethereum?” wyłącznie przez onemcp. recall@5 na zestawie eval ≥ 0,9. Narzut p95 < 15 ms w teście lokalnym.
 
-## F3 — Czat na DeepSeek Harness `[zrobione bez panelu UI dsh]`
+## F3, Czat na DeepSeek Harness `[zrobione bez panelu UI dsh]`
 
 **Cel:** gotowy czat dla użytkowników końcowych i demo produktu.
 
@@ -59,7 +59,7 @@
 
 **Akceptacja:** `dsh web --profile onemcp`, rozmowa o danych on-chain, odpowiedź zbudowana z danych onemcp, koszt widoczny w panelu.
 
-## F4 — Tożsamość i multi-tenancy `[zrobione]`
+## F4, Tożsamość i multi-tenancy `[zrobione]`
 
 **Cel:** prawdziwi użytkownicy i organizacje, bez przecieków między nimi.
 
@@ -71,7 +71,7 @@
 
 **Akceptacja:** testy e2e pokazują, że klucz org A nie widzi zasobów ani kosztów org B (także przy próbach bezpośrednio w SQL). Klient MCP loguje się przez OAuth.
 
-## F5 — Billing i płatne źródła `[zrobione; Stripe do weryfikacji na koncie testowym]`
+## F5, Billing i płatne źródła `[zrobione; Stripe do weryfikacji na koncie testowym]`
 
 **Cel:** unifikacja płatności działa end-to-end.
 
@@ -85,7 +85,7 @@
 
 **Akceptacja:** scenariusz „doładuj $10 → 100 płatnych wywołań Etherscan/CoinGecko Pro → saldo, ledger i UsageEvents się zgadzają co do micro-unit”. Test chaosu (kill gateway w trakcie wywołania) nie gubi ani nie dubluje naliczeń.
 
-## F6 — Agregacja zewnętrznych serwerów MCP i handoff `[zrobione; handoff BYOK otwarty]`
+## F6, Agregacja zewnętrznych serwerów MCP i handoff `[zrobione; handoff BYOK otwarty]`
 
 - adapter `mcp-upstream` (Streamable HTTP; stdio tylko w izolowanym sandboxie/kontenerze)
 - import narzędzi upstream → capabilities, **pinning hashy definicji** (zmiana oznacza status `review`)
@@ -94,7 +94,7 @@
 
 **Akceptacja:** zewnętrzny serwer MCP (np. publiczny serwer dokumentacji) dostępny przez `onemcp_search`. Symulowana zmiana opisu narzędzia blokuje je do review.
 
-## F7 — Connector Studio `[częściowo: importery + review; bez LLM i adaptera browser]`
+## F7, Connector Studio `[częściowo: importery + review; bez LLM i adaptera browser]`
 
 **Cel:** dodanie źródła bez dokumentacji albo bez API w minutach.
 
@@ -106,14 +106,14 @@
 
 **Akceptacja:** z nagrania HAR nieudokumentowanego API powstaje opublikowany konektor bez pisania kodu, zatwierdzony przez człowieka.
 
-## F8 — Dashboard (apps/web) `[zrobione w wersji SPA]`
+## F8, Dashboard (apps/web) `[zrobione w wersji SPA]`
 
 - Nuxt 3: logowanie, organizacja, klucze API, doładowania, faktury, zużycie (wykresy), katalog (przeglądarka capabilities), Studio (UI dla F7), ustawienia polityk
 - onboarding: „skopiuj konfigurację MCP dla Claude, Cursor i dsh”
 
 **Akceptacja:** nowy użytkownik bez pomocy przechodzi rejestrację, doładowanie, utworzenie klucza i pierwsze wywołanie z czatu.
 
-## F9 — Hardening i enterprise `[częściowo]`
+## F9, Hardening i enterprise `[częściowo]`
 
 - audit log z łańcuchem hashy i weryfikatorem, eksport do SIEM
 - k6 w CI pod SLO, profilowanie, tuning
@@ -140,8 +140,8 @@
 
 ## Otwarte decyzje (do rozstrzygnięcia przed fazą)
 
-- ~~F2: reranker~~ — rozstrzygnięte: RRF wystarcza (ADR-0010).
+- ~~F2: reranker~~, rozstrzygnięte: RRF wystarcza (ADR-0010).
 - F5: opłata platformowa dla BYOK (tak/nie, ile).
 - F5: waluta rozliczeń (USD vs PLN/EUR) i VAT (Stripe Tax).
-- ~~F6: upstream MCP stdio~~ — rozstrzygnięte: tylko Streamable HTTP, stdio po izolowanym runnerze (ADR-0008).
+- ~~F6: upstream MCP stdio~~, rozstrzygnięte: tylko Streamable HTTP, stdio po izolowanym runnerze (ADR-0008).
 - F9: region hostingu SaaS (UE: Frankfurt/Warszawa) i dostawca KMS.

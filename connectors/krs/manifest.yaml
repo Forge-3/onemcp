@@ -5,7 +5,7 @@ provider:
   name: KRS (Krajowy Rejestr Sądowy)
   homepage: https://prs.ms.gov.pl/krs/openApi
   trust_tier: verified
-  description: Polish National Court Register — current extract of a company by KRS number.
+  description: Polish National Court Register, current extract of a company by KRS number.
 
 adapter: http-manifest
 
@@ -21,7 +21,7 @@ defaults:
 legal:
   resale_approved: false
   tos_url: https://prs.ms.gov.pl/krs/openApi
-  notes: 'Otwarte API Ministerstwa Sprawiedliwości. Bezpłatnie; dane osobowe członków zarządu — minimalizacja (RODO).'
+  notes: 'Otwarte API Ministerstwa Sprawiedliwości. Bezpłatnie; dane osobowe członków zarządu, minimalizacja (RODO).'
 
 capabilities:
   - id: krs.company.summary

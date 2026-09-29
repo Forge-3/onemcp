@@ -1,6 +1,6 @@
 # ADR-0008: upstream MCP tylko przez Streamable HTTP; stdio poza MVP
 
-- Status: zaakceptowana (2026-09-26) — rozstrzyga otwartą decyzję F6 z PLAN.md (OMCP-605)
+- Status: zaakceptowana (2026-09-26), rozstrzyga otwartą decyzję F6 z PLAN.md (OMCP-605)
 
 ## Kontekst
 

@@ -5,7 +5,7 @@ provider:
   name: CoinPaprika
   homepage: https://coinpaprika.com
   trust_tier: community
-  description: Cryptocurrency market data — coin tickers, rankings, global market overview.
+  description: Cryptocurrency market data, coin tickers, rankings, global market overview.
 
 adapter: http-manifest
 
@@ -52,7 +52,7 @@ capabilities:
 
   - id: coinpaprika.market.global
     title: Global crypto market
-    summary: Global cryptocurrency market overview — total market cap, 24h volume, Bitcoin dominance.
+    summary: Global cryptocurrency market overview, total market cap, 24h volume, Bitcoin dominance.
     tags: [crypto, market, global, dominance, marketcap, overview]
     request: { method: GET, path: /v1/global }
     input_schema: { type: object, properties: {} }

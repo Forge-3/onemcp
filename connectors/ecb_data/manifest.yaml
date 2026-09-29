@@ -5,7 +5,7 @@ provider:
   name: ECB Data Portal
   homepage: https://data.ecb.europa.eu
   trust_tier: verified
-  description: European Central Bank statistical data — exchange rates, interest rates and more, by series key.
+  description: European Central Bank statistical data, exchange rates, interest rates and more, by series key.
 
 adapter: http-manifest
 

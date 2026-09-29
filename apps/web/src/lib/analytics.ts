@@ -9,10 +9,10 @@ export const GAP_STATUS_LABEL: Record<GapStatus, string> = {
   ignored: 'Ignorowana',
 };
 
-/** "+12,5 %" / "−8 %" / "nowe" (no baseline) / "—" (nothing to compare). */
+/** "+12,5 %" / "−8 %" / "nowe" (no baseline) / "-" (nothing to compare). */
 export function fmtTrend(pct: number | null | undefined): string {
   if (pct === null) return 'nowe';
-  if (pct === undefined || pct === 0) return '—';
+  if (pct === undefined || pct === 0) return '-';
   const n = Math.abs(pct).toLocaleString('pl-PL', { maximumFractionDigits: 1 });
   return `${pct > 0 ? '+' : '−'}${n} %`;
 }

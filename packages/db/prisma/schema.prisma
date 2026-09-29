@@ -1,4 +1,4 @@
-// onemcp — Prisma schema v1 (OMCP-101). Tenant tables are protected by Postgres RLS (see migration SQL).
+// onemcp, Prisma schema v1 (OMCP-101). Tenant tables are protected by Postgres RLS (see migration SQL).
 // Money columns are BigInt micro-units (1 USD = 1_000_000). Never float.
 
 generator client {

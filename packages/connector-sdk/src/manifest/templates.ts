@@ -1,5 +1,5 @@
 /**
- * `{{args.name}}` substitution — no expressions, no logic (docs/connector-manifest.md).
+ * `{{args.name}}` substitution, no expressions, no logic (docs/connector-manifest.md).
  */
 export const TEMPLATE_RE = /\{\{\s*args\.([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 const ANY_BRACES = /\{\{|\}\}/;

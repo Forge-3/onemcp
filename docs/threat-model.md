@@ -1,4 +1,4 @@
-# Model zagrożeń (STRIDE) — v1
+# Model zagrożeń (STRIDE), v1
 
 Wersja na start projektu. Aktualizacja jest obowiązkowa przy F4, F6, F7 i F9.
 

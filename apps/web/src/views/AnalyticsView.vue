@@ -215,7 +215,7 @@ async function saveGap(g: Gap) {
     </div>
     <div class="card">
       <div class="text-xs text-muted">Latencja p95</div>
-      <div class="text-xl font-bold">{{ overview.usage.p95Ms ?? '—' }} ms</div>
+      <div class="text-xl font-bold">{{ overview.usage.p95Ms ?? '-' }} ms</div>
     </div>
     <div class="card">
       <div class="text-xs text-muted">Koszt</div>
@@ -290,7 +290,7 @@ async function saveGap(g: Gap) {
             <td class="text-right">{{ r.activeOrgs }}</td>
             <td class="text-right">{{ r.errorRatePct }} %</td>
             <td class="text-right">{{ r.cachedPct }} %</td>
-            <td class="text-right">{{ r.p50Ms ?? '—' }} / {{ r.p95Ms ?? '—' }} ms</td>
+            <td class="text-right">{{ r.p50Ms ?? '-' }} / {{ r.p95Ms ?? '-' }} ms</td>
             <td class="text-right">{{ r.cost }}</td>
             <td class="text-right" :class="trendTone(r.trendPct)">{{ fmtTrend(r.trendPct) }}</td>
           </tr>
@@ -330,9 +330,9 @@ async function saveGap(g: Gap) {
             <td>{{ s.query }}</td>
             <td class="text-right">{{ s.searches }}</td>
             <td class="text-right">{{ s.activeOrgs }}</td>
-            <td class="text-right">{{ s.avgResults ?? '—' }}</td>
+            <td class="text-right">{{ s.avgResults ?? '-' }}</td>
             <td class="text-right">{{ s.missedPct }} %</td>
-            <td class="mono">{{ s.topResult ?? '—' }}</td>
+            <td class="mono">{{ s.topResult ?? '-' }}</td>
             <td>{{ relTime(s.lastSeen) }}</td>
           </tr>
           <tr v-if="!searches.length">

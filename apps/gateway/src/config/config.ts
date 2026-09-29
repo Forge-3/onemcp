@@ -6,7 +6,7 @@ const bool = z
   .optional()
   .transform((v) => v === 'true' || v === '1');
 
-/** Gateway ENV (validated at startup — fail fast). */
+/** Gateway ENV (validated at startup, fail fast). */
 export const GatewayEnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),

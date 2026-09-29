@@ -288,7 +288,7 @@ export class ExecutorService {
   }
 
   /**
-   * OMCP-603 (MVP scope): direct connection details for capabilities that allow handoff — only
+   * OMCP-603 (MVP scope): direct connection details for capabilities that allow handoff, only
    * `mcp-upstream` tools of servers without credentials (free). onemcp neither sees nor bills the data.
    * BYOK/short-lived-token handoff needs upstream token exchange and stays out of the MVP.
    */

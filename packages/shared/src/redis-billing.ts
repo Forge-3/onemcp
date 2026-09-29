@@ -68,7 +68,7 @@ return {'OK'}`;
 /**
  * KEYS: bal, resv, expiryIndex, spendDay, spendMonth, keySpendDay, keySpendMonth, stream
  * ARGV: actual, member, spendTtlS, captureEventJson
- * Returns {'OK'} | {'LATE'} (reservation already swept — still charged, still posted).
+ * Returns {'OK'} | {'LATE'} (reservation already swept, still charged, still posted).
  */
 export const LUA_CAPTURE = `
 local exists = redis.call('EXISTS', KEYS[2])

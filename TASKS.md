@@ -1,4 +1,4 @@
-# TASKS — onemcp
+# TASKS, onemcp
 
 > Format: `- [ ] OMCP-### tytuł`, a pod spodem **DoD** (Definition of Done). Zadanie odhaczamy (`[x]`) dopiero, gdy DoD jest spełniony, a `pnpm -r typecheck && pnpm -r test` przechodzi.
 > Fazy i ich cele: [PLAN.md](PLAN.md). Zadania dopisujemy na końcu fazy i nie zmieniamy ID istniejących.
@@ -7,13 +7,13 @@
 
 ---
 
-## F0 — Inicjalizacja
+## F0, Inicjalizacja
 
 - [x] OMCP-001 Dokumentacja startowa i szkielet repo
   - DoD: PROJECT_CONTEXT, ARCHITECTURE, PLAN, TASKS, AGENTS, CLAUDE, SECURITY, README, docs/*, root configs, docker-compose.
 - [~] OMCP-002 Git i CI
   - DoD: repo na GitLab/GitHub, `.github/workflows/ci.yml` uruchamia `pnpm i --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`. Branch protection na `main`.
-  - Stan: `.github/workflows/ci.yml` działa na runnerze self-hosted `[self-hosted, Linux, X64]`; testy same stawiają Postgres i Redis w Dockerze, gdy ich brak. Pełniejszy wariant (build, bramka wyszukiwania, walidacja manifestów) w infra/ci/github-ci.yml — do przeniesienia ręcznie (sesja agenta bez uprawnienia `workflow`); branch protection do ustawienia ręcznie.
+  - Stan: `.github/workflows/ci.yml` działa na runnerze self-hosted `[self-hosted, Linux, X64]`; testy same stawiają Postgres i Redis w Dockerze, gdy ich brak. Pełniejszy wariant (build, bramka wyszukiwania, walidacja manifestów) w infra/ci/github-ci.yml, do przeniesienia ręcznie (sesja agenta bez uprawnienia `workflow`); branch protection do ustawienia ręcznie.
 - [x] OMCP-003 `packages/shared`
   - DoD: pakiet ESM z buildem (`tsc`), eksportuje `Money` (BigInt micro-units, `fromUsd`, `toUsdString`, bez float), `OnemcpError` (kody z docs/meta-tools.md), typy `RequestContext`. Testy Vitest dla `Money`.
 - [x] OMCP-004 Scaffold `apps/gateway`
@@ -26,7 +26,7 @@
 - [x] OMCP-007 Lokalna infrastruktura
   - DoD: `docker compose up -d` daje healthy Postgres (z `vector`, `pgcrypto`, `pg_trgm`) i Redis na portach 127.0.0.1:55432 i :56379 (konfigurowalne). `pnpm infra:up` działa. README opisuje reset wolumenów.
 
-## F1 — Katalog i konektory
+## F1, Katalog i konektory
 
 - [x] OMCP-101 `packages/db`: schemat Prisma v1
   - DoD: modele Org, Provider, Connector, ConnectorVersion, Capability (z `embedding vector(384)` przez `Unsupported`), Credential. Migracja startowa. Seed z jedną org dev.
@@ -50,7 +50,7 @@
   - DoD: `packages/connector-sdk/eval/search-eval.jsonl` z ≥ 50 zapytaniami (PL i EN), skrypt liczący recall@1 i recall@5.
   - Stan: 65 zapytań PL/EN; hash embedder: recall@1 ≈ 0,88, recall@5 = 1,00; bramka `pnpm search:eval`.
 
-## F2 — Gateway MVP
+## F2, Gateway MVP
 
 - [x] OMCP-201 Endpoint MCP
   - DoD: `POST/GET /mcp` (Streamable HTTP, `@modelcontextprotocol/sdk`), 4 meta-narzędzia zgodne z docs/meta-tools.md (w `balance` stub), test z MCP Inspector opisany w README gatewaya.
@@ -74,7 +74,7 @@
   - DoD: skrypt e2e: agent-symulator (lub Claude Code z `.mcp.json`) odpowiada na pytanie o cenę ETH i ostatni blok. Pomiar narzutu p95 < 15 ms.
   - Stan: `pnpm demo:agent` (skryptowany agent), `pnpm bench`: płatne call p95 ≈ 6,8 ms, cache hit p95 ≈ 5,5 ms, search p95 ≈ 3,4 ms (lokalnie, mock upstream).
 
-## F3 — Czat na DeepSeek Harness
+## F3, Czat na DeepSeek Harness
 
 - [x] OMCP-301 `@onemcp/dsh-plugin`: konfiguracja i połączenie
   - DoD: schemat konfiguracji (endpoint, apiKey z ENV), rejestracja gateway jako serwera MCP lub narzędzi, obsługa błędów połączenia.
@@ -88,7 +88,7 @@
 - [x] OMCP-305 `packages/cli`
   - DoD: `npx @onemcp/cli` działa jako most stdio → Streamable HTTP, instrukcja dla Claude Desktop i Cursor.
 
-## F4 — Tożsamość i multi-tenancy
+## F4, Tożsamość i multi-tenancy
 
 - [x] OMCP-401 Users, Orgs, Membership, role (api)
 - [x] OMCP-402 🔒 Klucze API
@@ -104,7 +104,7 @@
 - [x] OMCP-406 🔒 Test izolacji tenantów
   - DoD: suite e2e: org A nie widzi kluczy, credentiali, usage ani ledgera org B przez API, gateway i surowy SQL z RLS.
 
-## F5 — Billing i płatne źródła
+## F5, Billing i płatne źródła
 
 - [x] OMCP-501 💰 Ledger
   - DoD: `LedgerAccount`, `LedgerEntry` (append-only, trigger blokujący UPDATE i DELETE), `post(tx)` wymusza sumę 0, idempotencja po `idempotencyKey`. Testy property-based (fast-check).
@@ -124,34 +124,34 @@
   - DoD: `pricing` w manifeście (`upstream_per_call_micros`, `per_unit`, `markup_bps`), `estimate` przed wywołaniem, `actual` po nim, raport marży per provider.
 - [~] OMCP-507 Limity wydatków i alerty
   - DoD: limity dzienne i miesięczne per org i klucz, błąd `BUDGET_EXCEEDED`, e-mail przy niskim saldzie.
-  - Stan: limity dzienne/miesięczne org i klucza + `BUDGET_EXCEEDED`; alert niskiego salda przez log i webhook — e-mail poza MVP.
+  - Stan: limity dzienne/miesięczne org i klucza + `BUDGET_EXCEEDED`; alert niskiego salda przez log i webhook, e-mail poza MVP.
 - [x] OMCP-508 `onemcp_balance`
   - DoD: saldo, zużycie dziś i w tym miesiącu, limity; odpowiedź < 60 tokenów.
 
-## F6 — Upstream MCP i handoff
+## F6, Upstream MCP i handoff
 
 - [x] OMCP-601 Adapter `mcp-upstream` (Streamable HTTP)
   - Stan: tylko Streamable HTTP przez SafeHttpClient (`safeFetch`).
 - [x] OMCP-602 🔒 Pinning hashy definicji narzędzi i automatyczne `review` przy zmianie
 - [~] OMCP-603 🔒 Tryb `handoff` z krótkotrwałymi tokenami
-  - Stan: handoff tylko dla darmowych narzędzi mcp-upstream bez credentiali; krótkotrwałe tokeny dla BYOK — otwarte.
+  - Stan: handoff tylko dla darmowych narzędzi mcp-upstream bez credentiali; krótkotrwałe tokeny dla BYOK, otwarte.
 - [x] OMCP-604 Health checki upstream i degradacja w rankingu
   - Stan: health check tools/list co 60 s → breaker; HTTP-konektory degradowane przez breaker.
 - [x] OMCP-605 Decyzja i ADR: upstream stdio (sandbox)
   - Stan: ADR-0008.
 
-## F7 — Connector Studio
+## F7, Connector Studio
 
 - [x] OMCP-701 Model danych i workflow draft → review → published
 - [~] OMCP-702 Generator manifestu (dsh headless `--profile studio`) z HAR, OpenAPI i dokumentacji
-  - Stan: deterministyczne importery OpenAPI/HAR/MCP w Studio; generator przez dsh headless (LLM) — otwarte.
+  - Stan: deterministyczne importery OpenAPI/HAR/MCP w Studio; generator przez dsh headless (LLM), otwarte.
 - [~] OMCP-703 🔒 Sandbox testowy z izolowanym egress
-  - Stan: test w sandboxie przez SafeHttpClient (allowlista, 5 s, 256 KB); izolowany egress sieciowy (osobny worker/sieć) — otwarte.
+  - Stan: test w sandboxie przez SafeHttpClient (allowlista, 5 s, 256 KB); izolowany egress sieciowy (osobny worker/sieć), otwarte.
 - [ ] OMCP-704 🔒 Adapter `browser` (Playwright worker, limity, izolacja)
   - Stan: nie rozpoczęte (Playwright worker).
 - [x] OMCP-705 Checklista prawna w UI review
 
-## F8 — Dashboard
+## F8, Dashboard
 
 - [x] OMCP-801 Scaffold Nuxt 3 + auth
   - Stan: Vue 3 SPA zamiast Nuxt (ADR-0009).
@@ -163,24 +163,24 @@
 
 - [x] OMCP-807 Agent demo w dashboardzie
   - DoD: Claude (`AGENT_MODEL`, domyślnie `claude-opus-5`, fallback serwerowy) z wyłącznie 4 meta-narzędziami, wywołania przez gateway tokenem użytkownika, ślad narzędzi w UI, test z fałszywym API modelu.
-- [x] OMCP-808 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF (zamiast `localStorage`, ADR-0009) — zob. F11
+- [x] OMCP-808 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF (zamiast `localStorage`, ADR-0009), zob. F11
 - [ ] OMCP-809 Zaproszenia członków e-mailem (dziś: jednorazowe hasło tymczasowe w odpowiedzi API)
 
-## F9 — Hardening i enterprise
+## F9, Hardening i enterprise
 
 - [x] OMCP-901 🔒 Audit log z łańcuchem hashy, weryfikator, eksport SIEM
 - [~] OMCP-902 k6 w CI pod SLO
-  - Stan: skrypt k6 (infra/k6/gateway.js) z progami SLO; uruchamianie w CI — otwarte.
+  - Stan: skrypt k6 (infra/k6/gateway.js) z progami SLO; uruchamianie w CI, otwarte.
 - [~] OMCP-903 🔒 Pentest zewnętrzny i ASVS L2 checklist
-  - Stan: samoocena ASVS L2 (docs/asvs-l2.md); pentest zewnętrzny — otwarte.
+  - Stan: samoocena ASVS L2 (docs/asvs-l2.md); pentest zewnętrzny, otwarte.
 - [ ] OMCP-904 SSO (SAML/OIDC), SCIM
   - Stan: nie rozpoczęte.
 - [~] OMCP-905 Helm chart, obrazy distroless, tryb air-gapped
-  - Stan: Dockerfile (runtime + web/nginx), compose z profilem `app`; distroless, Helm, air-gapped — otwarte (embeddingi działają offline).
+  - Stan: Dockerfile (runtime + web/nginx), compose z profilem `app`; distroless, Helm, air-gapped, otwarte (embeddingi działają offline).
 - [~] OMCP-906 Dokumentacja zgodności: DORA, NIS2, KNF, RODO
-  - Stan: szkic docs/compliance.md; przegląd prawny — otwarte.
+  - Stan: szkic docs/compliance.md; przegląd prawny, otwarte.
 
-## F10 — Po demo (propozycje)
+## F10, Po demo (propozycje)
 
 - [ ] OMCP-1001 Weryfikacja konektorów na żywo (kształty odpowiedzi, limity, `select`) i test kontraktowy konektorów w CI (nagrane odpowiedzi)
   - DoD: dla każdej capability przykład + nagrana odpowiedź; nocny job sprawdza zmiany formatu.
@@ -190,14 +190,14 @@
 - [ ] OMCP-1004 Redis HA (replika + AOF) i test utraty Redis vs outbox (ADR-0007)
 - [ ] OMCP-1005 Dashboard: edycja limitów kluczy, zakres dat w zużyciu, eksport CSV
 
-## F11 — Produkcja MVP (pilotaż u klientów, ADR-0011)
+## F11, Produkcja MVP (pilotaż u klientów, ADR-0011)
 
 - [x] OMCP-1101 Stack produkcyjny: `deploy/compose.prod.yml`, Caddy (TLS, trzy subdomeny), `.env.production.example`, runbook `docs/deploy.md`
   - DoD: czysta VM z Dockerem → `docker compose -f deploy/compose.prod.yml up -d` daje działające `app.`, `api.`, `mcp.` po HTTPS; migracje i publikacja konektorów jako job; brak seeda demo.
   - Stan: sprawdzone lokalnie z `ONEMCP_DOMAIN=localhost` (certyfikaty lokalnego CA Caddy): wszystkie usługi healthy w `NODE_ENV=production`, bootstrap, logowanie ciasteczkiem `__Host-`, odmowy CSRF, klucz API, MCP `initialize`/`tools/list`/`onemcp_search` przez https, wylogowanie, hasło roli `onemcp_app` z `.env`, `/metrics` zablokowane, backup i odtworzenie do osobnej bazy.
 - [x] OMCP-1102 🔒 Twarda konfiguracja produkcyjna api i gateway
   - DoD: `NODE_ENV=production` odrzuca znane sekrety deweloperskie, za krótki klucz KMS, `http://` w publicznych URL-ach i `BILLING_DEMO_TOPUP`; testy negatywne.
-- [x] OMCP-808 (z F8) 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF — realizowane w F11
+- [x] OMCP-808 (z F8) 🔒 Sesja dashboardu w ciasteczku `httpOnly` + CSRF, realizowane w F11
   - Stan: ciasteczko `__Host-omcp_session` (https) / `omcp_session` (dev), `SameSite=Lax`; zapisy z ciasteczkiem wymagają nagłówka `x-onemcp-csrf` i Origin z listy; wylogowanie i zmiana organizacji unieważniają `jti` w Redis; klienci API dalej dostają token (Bearer).
 - [x] OMCP-1103 Konfiguracja dashboardu w runtime (`/config.js` z ENV kontenera), jeden obraz `web` dla wszystkich środowisk
 - [x] OMCP-1104 🔒 Bootstrap produkcji bez seeda: CLI tworzące administratora platformy i pierwszą organizację
@@ -207,9 +207,9 @@
   - DoD: tylko administrator platformy; idempotencja po kluczu, także przy równoległych żądaniach; walidacja kwoty; testy negatywne.
 - [x] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
   - Stan: każda z 43 capabilities ma przykład w manifeście (zgodny ze schematem wejścia); `onemcp-connector smoke` wywołuje je przez `SafeHttpClient` i raportuje tylko metadane (status, czas, rozmiar, kształt).
-  - Wynik na żywo (2026-09-28): **36/36 capabilities bez klucza OK** (HTTP 200, odpowiedź parsuje się, `select` zwraca dane) — CoinGecko, DefiLlama, Ethereum RPC, Frankfurter, GLEIF, KRS, NBP, Open-Meteo, Wikipedia. 7 pominiętych czeka na klucze: Etherscan (5) i CoinGecko Pro (2); uruchomić z `CREDENTIAL_ETHERSCAN` / `CREDENTIAL_COINGECKO_PRO`.
+  - Wynik na żywo (2026-09-28): **36/36 capabilities bez klucza OK** (HTTP 200, odpowiedź parsuje się, `select` zwraca dane), CoinGecko, DefiLlama, Ethereum RPC, Frankfurter, GLEIF, KRS, NBP, Open-Meteo, Wikipedia. 7 pominiętych czeka na klucze: Etherscan (5) i CoinGecko Pro (2); uruchomić z `CREDENTIAL_ETHERSCAN` / `CREDENTIAL_COINGECKO_PRO`.
 
-## F12 — Więcej źródeł i marketplace deweloperów
+## F12, Więcej źródeł i marketplace deweloperów
 
 > Kolejność i uzasadnienie: plan z 2026-09-29 (revenue share od ceny, wypłaty Stripe Connect, moderacja: test automatyczny + ręczny review). Sesja dashboardu w ciasteczku (OMCP-808) jest już na `main`.
 
@@ -228,7 +228,7 @@
 - [ ] OMCP-1205 💰🔒 Wypłaty dla deweloperów przez Stripe Connect
   - DoD: onboarding (KYC po stronie Stripe), webhooki z weryfikacją podpisu i idempotencją, cykliczna wypłata po okresie zatrzymania i progu, wypłata nigdy nie przekracza salda z ledgera, testy idempotencji i restartu joba. Wymaga ADR o walucie i VAT oraz zgody prawnej.
 
-## F13 — Analityka dla administratorów: użycie API, popyt i luki w katalogu
+## F13, Analityka dla administratorów: użycie API, popyt i luki w katalogu
 
 > Plan z 2026-09-29. Decyzja: tekst zapytań wyszukiwania przechowujemy **oczyszczony (bez e-maili, adresów, tokenów, długich liczb), 90 dni**, tylko administratorzy platformy, z opt-outem per org. Kontrakt: `docs/analytics.md` (OMCP-1305).
 
@@ -260,3 +260,69 @@
 - [ ] OMCP-1308 Widok konsoli (admin i deweloper)
   - DoD: zapytania, capabilities, trendy z porównaniem okresów; ten sam komponent dla obu zakresów.
 - [ ] OMCP-1309 Dokumentacja konsoli (definicje metryk, prywatność właściciela, próg anonimowości)
+
+## F14, Pozycjonowanie B2B: kontrolowany dostęp agentów do narzędzi firmy
+
+> Plan z 2026-09-29 (ocena „validate-idea” i porównanie z OpenRouter). **Ta sekcja jest samowystarczalna: przeczytaj ją całą, zanim ruszysz jakiekolwiek zadanie F14.**
+>
+> **Teza.** Model „jak OpenRouter” (marża od przepływu przez katalog źródeł) nie działa dla onemcp: towar jest niezamienny (każde API inne, każde wymaga umowy resale, `legal.resale_approved` jest wszędzie `false`), większość konektorów to darmowe API bez marży, dystrybucja zależy od małego ekosystemu dsh, a „MCP gateway” oferują już Cloudflare, Kong, Docker i Microsoft. Mocna strona onemcp to bezpieczeństwo i kontrola: pinning hashy definicji narzędzi (F6), koperta `untrusted`, RLS, ledger podwójnego zapisu, audit log z łańcuchem hashy, SSRF guard, prywatne konektory tenanta (`Connector.ownerOrgId`, `visibility`). Nowe pozycjonowanie: **bramka, przez którą firma wpuszcza agentów AI do swoich (prywatnych) narzędzi, z jednym miejscem na uprawnienia, audyt, budżety i ochronę przed złośliwymi definicjami narzędzi.** Publiczny katalog i płatne źródła zostają jako darmowy lejek i społeczność, a przychód ma pochodzić z licencji B2B (plan Team / Enterprise), nie z marży od przepływu.
+>
+> **Segment wejściowy (wedge):** fintechy i firmy regulowane w UE (DORA, NIS2, RODO, AI Act), 200–5000 osób, mające agentów w pilotażach i brak kontroli nad tym, kto do czego ma dostęp. Kupujący: Head of Platform/AI, CISO, finanse (chargeback kosztów agentów).
+>
+> **Kolejność i bramki (nie przeskakuj):**
+>
+> 1. **B0 (OMCP-1401, 1402, 1403):** walidacja z ludźmi i domknięcie fundamentu izolacji. **Bramka B0:** ≥ 4 firmy z potwierdzonym bólem i budżetem, ≥ 2 zgadzają się na pilot. Jeśli bramka nie przejdzie, **zatrzymaj F14 i wróć do człowieka z wynikami**, nie pisz dalej kodu „na zapas”.
+> 2. **B1 (OMCP-1404–1407, 1411):** produkt dla design partnerów. **Bramka B1:** ≥ 1 płacący pilot albo podpisany LOI ≥ 1 000 USD/mies.
+> 3. **B2 (OMCP-1408–1410, 1412 plus istniejące OMCP-904 SSO/SCIM i OMCP-905 Helm/air-gapped, które są tu na ścieżce krytycznej):** gotowość enterprise. **Bramka B2:** 3 płacących klientów i jedno przejście pełnego security review klienta.
+>
+> **Poza zakresem (nie rób, dopóki bramka tego nie uzasadni):** dalsze konektory publiczne (pogoda, Wikipedia itp.), resale płatnych API bez pisemnej umowy, Connector Studio z LLM (F7), SOC 2 przed pierwszym płacącym klientem, wypłaty dla deweloperów (OMCP-1203/1205).
+>
+> **Zasady pracy w tym repo (ważne przy pracy równoległej):** inne sesje agentów edytują to samo drzewo robocze. Stage'uj wyłącznie jawne ścieżki (`git add ścieżka1 ścieżka2`), nigdy `git add -A` ani `git commit -a`. Nie cofaj cudzych niezacommitowanych zmian. Przed commitem `git status --short` i sprawdź, że każdy plik jest Twój. Zadania 🔒/💰 wymagają testów negatywnych (nadużycie, idempotencja, wyścig) i zmian ścieżki krytycznej gateway mierz `pnpm bench` (wynik w opisie PR). Zgodnie z AGENTS.md: ADR dla decyzji architektonicznych (kolejny wolny numer to **0014**, bo 0012 jest zarezerwowany przez landing), dokumentacja projektowa po polsku, kod i commity po angielsku, ID zadania w treści commita (`Refs: OMCP-####`).
+>
+> **Stan repo w chwili pisania planu (2026-09-29):** gałąź `omcp-1301-analytics`, niezacommitowana praca nad konsolą wyszukiwania (OMCP-1308/1309 otwarte). Prywatne konektory mają model danych i RLS (OMCP-1201 `[~]`), ale **gateway ich nie ładuje** (`apps/gateway/src/catalog/catalog.service.ts` czyta katalog bez `withSystem`, więc widzi tylko publiczne) i brakuje testów izolacji A vs B na bazie. To jest fundament całej tezy B2B.
+
+### B0, walidacja i fundament
+
+- [ ] OMCP-1401 Walidacja B2B z ludźmi (zadanie bez kodu, wykonuje człowiek z pomocą agenta)
+  - Kontekst: cała F14 stoi na założeniu, że firmy mają realny ból „agenci mają dostęp do narzędzi, a nikt tego nie kontroluje”. Repo tego nie dowodzi. Zadanie agenta: przygotować materiały i po rozmowach zsyntetyzować wyniki, **nie zmyślać wyników rozmów**.
+  - DoD: (a) `docs/b2b-validation.md` ze skryptem rozmowy (ile narzędzi/MCP mają podpięte do agentów, kto to dziś kontroluje, co ich zabolało, budżet, jak rozwiązują to dziś i czym by nas zastąpili: własny proxy, Cloudflare, Kong), (b) jednostronicowa oferta pilota 30 dni z LOI na cenę po pilocie (bez dat i cen, które nie zostały ustalone z founderem: zostaw pola do uzupełnienia), (c) tabela wyników z rozmów (firma, rola, ból 0–3, budżet tak/nie, gotowość do pilota, cytat), (d) wniosek względem bramki B0 wprost: przechodzi / nie przechodzi.
+  - Opcjonalny eksperyment równoległy (resale): mail do 10 płatnych dostawców danych o umowie partnerskiej. Sukces: ≥ 2 pisemne zgody z rabatem hurtowym dającym marżę ≥ 15%. Jeśli nikt się nie zgodzi, model marży od płatnych źródeł jest martwy, odnotuj to w wynikach.
+  - Sukces: liczby z bramki B0 (≥ 4 firmy z bólem i budżetem, ≥ 2 na pilot). Czas: 2 tygodnie, koszt < 200 USD.
+- [ ] OMCP-1402 ADR-0014 „Pozycjonowanie B2B (kontrolowany dostęp agentów) i model licencji” plus przepisanie dokumentów
+  - Zależy od: wyniku OMCP-1401 (do tego czasu ADR ma status `proposed`).
+  - DoD: `docs/adr/0014-pozycjonowanie-b2b.md` (kontekst: powody z tezy powyżej, decyzja, konsekwencje, odrzucone alternatywy: OpenRouter-clone, marketplace danych z marżą), zaktualizowane `PROJECT_CONTEXT.md` (jednozdaniowe pozycjonowanie, persony, model biznesowy: Free / Team / Enterprise, marża jako dodatek), `PLAN.md` (dopisz F14 z bramkami), `ARCHITECTURE.md` tylko jeśli zmienia się przepływ. Ceny w ADR oznaczone jako hipotezy do weryfikacji w rozmowach (propozycja startowa: Team ok. 500–1 500 USD/mies., Enterprise ok. 3–10 tys. USD/mies. lub roczna licencja).
+- [ ] OMCP-1403 🔒 Domknięcie izolacji prywatnych konektorów (dokończenie OMCP-1201)
+  - Kontekst: prywatny konektor org A ma być widoczny w `onemcp_search`/`describe`/`call` wyłącznie dla org A, nigdy dla B. `CatalogIndex` w gateway jest współdzielony w pamięci, a ścieżka krytyczna nie może dostać synchronicznego zapytania do Postgresa (AGENTS.md §4).
+  - DoD: (a) gateway ładuje konektory prywatne (odczyt w kontekście systemowym, `withSystem`) i filtruje wyniki wyszukiwania oraz `describe`/`call` po `ownerOrgId` sesji, bez nowych zapytań do Postgresa na ścieżce auth → call (zbiór widocznych org trzymany w pamięci i odświeżany przez pub/sub, jak `CatalogIndex`); (b) testy na prawdziwej bazie: prywatny konektor A niewidoczny dla B w search, describe, call, także przy próbie podania cudzego `capability_id` i przy bezpośrednim SQL na roli `onemcp_app`; (c) test wyścigu publikacji tego samego sluga przez dwie org (jedna wygrywa, druga dostaje jednoznaczny błąd, brak przejęcia); (d) test mutacyjny: poszerzenie filtra wywala testy; (e) `pnpm bench` przed i po (A/B, wynik w opisie PR, p95 narzutu bez regresji); (f) ADR lub uzupełnienie ADR-0004 o model widoczności, aktualizacja `docs/threat-model.md`; (g) odhaczenie OMCP-1201 i uzupełnienie jego „Stan”.
+  - Pliki startowe: `apps/gateway/src/catalog/catalog.service.ts`, `packages/db/prisma/schema.prisma` (`Connector.visibility`), migracja RLS `catalog_visibility`, `apps/gateway/src/mcp/meta-tools.service.ts`.
+
+### B1, produkt dla design partnerów
+
+- [ ] OMCP-1404 🔒 Własne narzędzia tenanta: wpinanie prywatnego API i serwera MCP przez organizację
+  - Zależy od: OMCP-1403 (izolacja), OMCP-1202 (import OpenAPI z URL, jeśli już zrobiony: użyj tej samej ścieżki, nie duplikuj).
+  - DoD: `POST v1/org/connectors/import` (OpenAPI z URL/treści oraz `mcp-upstream` z URL serwera MCP) przez `SafeHttpClient`, wynik zawsze `visibility=private` i `ownerOrgId` z sesji (nigdy z body), limity parsera (aliasy YAML, ekspansja `$ref`, rozmiar), pinning hashy definicji, workflow draft → review → published z akceptacją przez admina org, credentiale BYOK per org (OMCP-505, envelope encryption), zakaz adresów prywatnych/link-local także po DNS i redirectach z **wyjątkiem** jawnej allowlisty hostów wewnętrznych ustawianej przez admina platformy dla wdrożeń on-prem/VPC (domyślnie wyłączona, audytowana), testy negatywne (SSRF, squatting sluga, przejęcie cudzego konektora, izolacja tenantów, sekret w logach).
+- [ ] OMCP-1405 🔒 Polityki dostępu per agent i zespół
+  - Kontekst: dziś są scopes per capability/grupa (F4) i rate limiting. Firma potrzebuje polityk czytelnych dla CISO: „agent X może wywoływać tylko te capabilities”, „akcje zapisujące wymagają zatwierdzenia”.
+  - DoD: model `Policy` (RLS, per org) z regułami allow/deny po capability, grupie, tagu i typie skutku (`read` / `write`), przypisanie do klucza API lub agenta, tryb `approval` dla capabilities `write` (wywołanie wstrzymane do zatwierdzenia przez człowieka, timeout, audyt), egzekwowanie w gateway z polityką w pamięci (odświeżaną pub/sub, bez zapytań do Postgresa na ścieżce krytycznej), deny domyślnie dla capabilities `write` bez jawnej reguły, kody błędów zgodne z `docs/meta-tools.md`, testy negatywne (obejście przez inne id, przez alias, przez handoff, wyścig zmiany polityki), `pnpm bench`.
+- [ ] OMCP-1406 💰 Budżety i chargeback kosztów agentów
+  - DoD: tag kosztu (`agent`, `project`, `team`) na kluczu API zapisywany w usage i ledgerze, budżety per tag (miękki: alert, twardy: odmowa kodem `BUDGET_EXCEEDED` z docs/meta-tools.md), alerty (e-mail/webhook) przy 80% i 100%, raport kosztów per agent/projekt/okres z eksportem CSV, testy idempotencji (redelivery zdarzeń), wyścigu rezerwacji przy budżecie i zgodności sum z ledgerem (suma raportu = suma wpisów). Pieniądze wyłącznie `Money`/bigint.
+- [ ] OMCP-1407 🔒 Ochrona przed rug-pull i prompt injection: alerty, przegląd i publiczny benchmark
+  - Kontekst: pinning hashy i status `review` istnieją (F6), ale klient musi o zmianie się dowiedzieć, a przewaga musi być **udowodniona**.
+  - DoD: (a) alert i wpis audytu przy zmianie definicji narzędzia upstream (kto, kiedy, diff opisu/schematu), capability przechodzi w `review` i nie jest wywoływalna do zatwierdzenia przez admina org; (b) korpus ataków `packages/connector-sdk/test/attacks/` (zmiana opisu po zatwierdzeniu, instrukcje w opisie narzędzia, instrukcje w odpowiedzi upstream, ukryte znaki Unicode, nadmiarowe uprawnienia w schemacie) i komenda `pnpm security:bench` z raportem zaliczone/niezaliczone; (c) `docs/security-benchmark.md` z metodologią, którą można powtórzyć na cudzej bramce (materiał do publikacji i dystrybucji); (d) testy negatywne dla każdego ataku z korpusu.
+- [ ] OMCP-1411 Konsola administratora organizacji (widok B2B)
+  - Zależy od: OMCP-1403–1407.
+  - DoD: widok w `apps/web` dla ról owner/admin: lista agentów/kluczy z tagami, wpięte narzędzia i ich status (`published`/`review`), polityki, koszty i budżety, alerty zmian definicji, kolejka zatwierdzeń akcji `write`; API tylko przez `withOrg`; sprawdzone w prawdziwej przeglądarce (jak OMCP-1304), także poniżej 900 px szerokości.
+
+### B2, gotowość enterprise
+
+> Na ścieżce krytycznej są też istniejące zadania: **OMCP-904** (SSO SAML/OIDC, SCIM: bez tego IT firmy odrzuci zakup), **OMCP-905** (Helm, distroless, air-gapped), **OMCP-903** (pentest zewnętrzny), **OMCP-906** (przegląd prawny zgodności). Nie duplikuj ich, tylko podnieś priorytet po bramce B1.
+
+- [ ] OMCP-1408 Audyt „gotowy dla audytora”
+  - DoD: eksport `AuditEvent` per org (JSON/CSV) z zakresem dat, weryfikacja łańcucha hashy dostępna z UI i API (wynik: zgodny / naruszony od wpisu N), raport okresowy „co robiły agenty” (wywołania, koszty, odmowy polityk, zmiany definicji), mapowanie kontroli na DORA/NIS2/ISO 27001 w `docs/compliance.md` z odnośnikami do funkcji, testy: eksport tylko własnej org, brak sekretów i payloadów upstream w eksporcie, wykrycie zmodyfikowanego wpisu.
+- [ ] OMCP-1409 Pakiet do security review klienta
+  - DoD: `docs/security-review-pack.md` (opis architektury dla CISO, odpowiedzi na typowy kwestionariusz dostawcy, threat model, lokalizacja i retencja danych, lista podprocesorów, wyniki testów), aktualizacja `docs/asvs-l2.md`, zakres i brief pod pentest zewnętrzny (OMCP-903). Bez zmyślania certyfikatów: wszystko, czego nie mamy, oznacz jawnie jako „brak / planowane”.
+- [ ] OMCP-1410 Kalkulator ROI oszczędności kontekstu i kosztów
+  - DoD: powtarzalny skrypt `pnpm bench:context` mierzący tokeny narzędzi w kontekście modelu dla N podpiętych serwerów MCP wprost vs przez 4 meta-narzędzia onemcp (realne schematy z `connectors/`, tokenizer wskazany w wyniku), wynik w `docs/roi.md` z metodą i ograniczeniami, prosty kalkulator (liczba serwerów, agentów, wywołań dziennie, cena tokenów → oszczędność miesięczna) jako strona w `apps/web` lub arkusz. Liczby tylko zmierzone, bez „typowych” z powietrza.
+- [ ] OMCP-1412 💰 Plany i bramkowanie funkcji (Free / Team / Enterprise)
+  - Zależy od: wyniku OMCP-1401 i decyzji cenowej z ADR-0014 (nie implementuj cen, które nie zostały potwierdzone z founderem).
+  - DoD: model planu per org, flagi funkcji (prywatne konektory, polityki, budżety, SSO, eksport audytu, on-prem) egzekwowane po stronie api/gateway z odpowiednim kodem błędu, faktura miesięczna dla Team/Enterprise przez istniejące faktury postpaid (OMCP-504), testy: brak dostępu do funkcji spoza planu, idempotencja zmiany planu, downgrade nie kasuje danych.

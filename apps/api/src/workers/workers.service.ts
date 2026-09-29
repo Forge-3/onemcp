@@ -361,7 +361,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         released++;
         this.log.warn(
           { orgId, reservationId: id },
-          'ALERT reservation expired without capture/release — released',
+          'ALERT reservation expired without capture/release, released',
         );
       }
     }

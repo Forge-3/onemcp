@@ -12,7 +12,7 @@ npx @deepseek-ai/dsh@0.1.5-rc.3 web --profile onemcp
 
 Zawartość:
 
-- `cordis.patch.yml` — bundle patch: wiersz `@deepseek-ai/dsh-mcp-client` (Streamable HTTP do gatewaya, klucz z ENV) i wiersz pluginu ze skillem,
-- `lib/index.js` — plugin Cordis rejestrujący skill `onemcp` (`ctx.skills.register`),
-- `skill/onemcp.md` — instrukcja dla modelu (search → describe → call, `fields`/`max_tokens`, `untrusted`, koszty),
-- `profile/` — profil `onemcp`: sandbox read-only, bez shella i narzędzi plików.
+- `cordis.patch.yml`, bundle patch: wiersz `@deepseek-ai/dsh-mcp-client` (Streamable HTTP do gatewaya, klucz z ENV) i wiersz pluginu ze skillem,
+- `lib/index.js`, plugin Cordis rejestrujący skill `onemcp` (`ctx.skills.register`),
+- `skill/onemcp.md`, instrukcja dla modelu (search → describe → call, `fields`/`max_tokens`, `untrusted`, koszty),
+- `profile/`, profil `onemcp`: sandbox read-only, bez shella i narzędzi plików.

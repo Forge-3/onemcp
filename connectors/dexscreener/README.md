@@ -2,7 +2,7 @@
 
 # DEX Screener
 
-DEX trading pairs across chains — price, liquidity, volume and price changes.
+DEX trading pairs across chains, price, liquidity, volume and price changes.
 
 - Provider: `dexscreener` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `api.dexscreener.com`

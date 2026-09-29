@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
--- Rola aplikacyjna (NIE właściciel tabel, NIE superuser) — dzięki temu działa RLS.
+-- Rola aplikacyjna (NIE właściciel tabel, NIE superuser), dzięki temu działa RLS.
 -- Hasło tylko dla dev. W prod rolę tworzy się poza repo (patrz infra/README.md).
 DO $$
 BEGIN

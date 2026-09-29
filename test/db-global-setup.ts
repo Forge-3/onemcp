@@ -149,7 +149,7 @@ async function ensureInfra(): Promise<typeof TEST_ENV> {
   if (!useDocker) {
     const missing = [!pgUp && 'Postgres', !redisUp && 'Redis'].filter(Boolean).join(' and ');
     throw new Error(
-      `test infra: ${missing} not reachable and Docker is unavailable — run \`pnpm infra:up\` or set TEST_DATABASE_ADMIN_URL / TEST_REDIS_URL`,
+      `test infra: ${missing} not reachable and Docker is unavailable, run \`pnpm infra:up\` or set TEST_DATABASE_ADMIN_URL / TEST_REDIS_URL`,
     );
   }
   if (!pgUp) {

@@ -58,5 +58,5 @@ export async function listTools(): Promise<
   return r.tools;
 }
 
-/** ~4 chars per token — same heuristic the gateway uses. */
+/** ~4 chars per token, same heuristic the gateway uses. */
 export const tokens = (s: string | number) => Math.ceil((typeof s === 'number' ? s : s.length) / 4);

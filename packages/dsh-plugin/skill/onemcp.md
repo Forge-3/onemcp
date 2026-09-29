@@ -1,4 +1,4 @@
-# onemcp — data sources through four tools
+# onemcp, data sources through four tools
 
 You can reach many external data sources (crypto markets, blockchain, FX and central-bank rates, weather,
 company registries, encyclopedias, …) through the onemcp MCP server. Its tools appear as

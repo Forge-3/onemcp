@@ -114,7 +114,7 @@ export class McpUpstreamService implements OnModuleInit, OnModuleDestroy {
       this.blocked.set(cap.id, reason);
       this.log.warn(
         { capability: cap.id, reason },
-        'ALERT upstream MCP tool definition does not match pinned hash — blocked',
+        'ALERT upstream MCP tool definition does not match pinned hash, blocked',
       );
       const at = new Date().toISOString();
       this.events.emit({

@@ -59,7 +59,7 @@
 
 - Lustro salda w Redis: `omcp:bal:{org}` (`wallet`, `held`, `limit`, `mode`), inicjalizowane raz z ledgera (prepaid: konto `wallet`, postpaid: `receivable`; dostępne = wallet + limit − held).
 - Skrypty Lua (`packages/shared/src/redis-billing.ts`): `reserve` (sprawdza środki i limity dzienne/miesięczne org i klucza), `capture`, `release`, `credit` (idempotentny po `txKey`), `rate_limit` (token bucket).
-- Outbox: te same skrypty robią `XADD omcp:stream:billing` — worker api księguje do ledgera (idempotentnie) i utrzymuje tabelę `Reservation` (ADR-0007).
+- Outbox: te same skrypty robią `XADD omcp:stream:billing`, worker api księguje do ledgera (idempotentnie) i utrzymuje tabelę `Reservation` (ADR-0007).
 - Capture: `wallet|receivable(org) −total`, `upstream_cost +u`, `revenue_markup +(markup + opłata platformowa)`.
 - Sweep co 10 s zwalnia rezerwacje po TTL (alert), rekoncyliacja co minutę porównuje Redis z ledgerem, gdy outbox jest opróżniony (alert przy rozbieżności), alert niskiego salda raz dziennie (log + webhook `ALERT_WEBHOOK_URL`; e-mail poza MVP).
 - Doładowania: Stripe Checkout (`STRIPE_SECRET_KEY`) albo tryb demo `BILLING_DEMO_TOPUP=true` (zakazany w production). Webhook: `checkout.session.completed`, `charge.refunded` (także częściowe), `charge.dispute.created` (org → `restricted`: tylko darmowe/BYOK), `invoice.paid`.

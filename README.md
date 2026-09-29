@@ -30,8 +30,8 @@ pnpm infra:up          # Postgres 17 + pgvector, Redis 7 (docker compose)
 pnpm demo              # build → .env z losowymi sekretami → migracje → seed → konektory → start
 ```
 
-- Dashboard: http://localhost:3000 — `demo@onemcp.dev` / `demo1234` (operator: `admin@onemcp.dev` / `demo1234`)
-- MCP: http://localhost:4000/mcp — klucz demo w `.data/demo-api-key` (org „Demo Bank S.A.”, $25 prepaid)
+- Dashboard: http://localhost:3000, `demo@onemcp.dev` / `demo1234` (operator: `admin@onemcp.dev` / `demo1234`)
+- MCP: http://localhost:4000/mcp, klucz demo w `.data/demo-api-key` (org „Demo Bank S.A.”, $25 prepaid)
 - API: http://localhost:4100
 
 Kolejne uruchomienia: `pnpm demo:start`. Reset danych: `docker compose down -v && pnpm demo:setup`.
@@ -92,13 +92,13 @@ CI: [.github/workflows/ci.yml](.github/workflows/ci.yml) na organizacyjnym runne
 ## Struktura
 
 ```
-apps/gateway            data plane — endpoint MCP, wyszukiwanie, wywołania, rezerwacje (NestJS + Fastify)
-apps/api                control plane — konta, klucze, BYOK, billing, OAuth, katalog/Studio, workery
+apps/gateway            data plane, endpoint MCP, wyszukiwanie, wywołania, rezerwacje (NestJS + Fastify)
+apps/api                control plane, konta, klucze, BYOK, billing, OAuth, katalog/Studio, workery
 apps/web                dashboard (Vue 3 + Vite + Tailwind)
 packages/shared         Money, OnemcpError, kontrakty meta-narzędzi, krypto, skrypty Lua
 packages/db             Prisma + RLS, ledger, audyt, seed
 packages/connector-sdk  schemat manifestu, importery (OpenAPI/HAR/MCP), wyszukiwarka, SafeHttpClient, CLI
-packages/cli            @onemcp/cli — most stdio ↔ HTTP, skryptowany agent demo
+packages/cli            @onemcp/cli, most stdio ↔ HTTP, skryptowany agent demo
 packages/dsh-plugin     plugin DeepSeek Harness (MCP + skill + profil)
 connectors/             manifesty konektorów
 infra/                  postgres init, nginx, k6, CI

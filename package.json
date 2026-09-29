@@ -2,7 +2,7 @@
   "name": "onemcp",
   "private": true,
   "type": "module",
-  "description": "onemcp — search engine and unified billing layer for AI tools (MCP, APIs, websites)",
+  "description": "onemcp, search engine and unified billing layer for AI tools (MCP, APIs, websites)",
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",

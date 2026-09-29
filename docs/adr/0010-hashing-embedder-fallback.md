@@ -1,6 +1,6 @@
 # ADR-0010: embedder haszujący jako fallback i słownik PL→EN w wyszukiwarce
 
-- Status: zaakceptowana (2026-09-26) — uzupełnia ADR-0005 i otwartą decyzję F2 (reranker)
+- Status: zaakceptowana (2026-09-26), uzupełnia ADR-0005 i otwartą decyzję F2 (reranker)
 
 ## Kontekst
 
@@ -16,4 +16,4 @@ ADR-0005 zakłada lokalny model ONNX `bge-small-en-v1.5`. Model trzeba pobrać (
 ## Konsekwencje
 
 - (+) działa offline i w CI, polskie zapytania trafiają w angielski katalog bez LLM
-- (−) słownik trzeba utrzymywać razem z katalogiem; ryzyko dopasowania eval do słownika — przy rozbudowie katalogu eval dopisują osoby spoza zespołu wyszukiwania
+- (−) słownik trzeba utrzymywać razem z katalogiem; ryzyko dopasowania eval do słownika, przy rozbudowie katalogu eval dopisują osoby spoza zespołu wyszukiwania

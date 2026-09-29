@@ -5,7 +5,7 @@ provider:
   name: Kraken (market data)
   homepage: https://www.kraken.com
   trust_tier: community
-  description: Kraken exchange public market data — ticker and OHLC candles. Read-only, no private endpoints.
+  description: Kraken exchange public market data, ticker and OHLC candles. Read-only, no private endpoints.
 
 adapter: http-manifest
 

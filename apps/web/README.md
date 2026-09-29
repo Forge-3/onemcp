@@ -1,4 +1,4 @@
-# apps/web — dashboard (Vue 3 + Vite + Tailwind)
+# apps/web, dashboard (Vue 3 + Vite + Tailwind)
 
 `pnpm --filter @onemcp/web dev` (port 3000). Konfiguracja: lokalnie `VITE_API_URL` / `VITE_GATEWAY_URL` (domyślnie localhost); w kontenerze `web` w runtime przez `ONEMCP_API_URL`, `ONEMCP_GATEWAY_URL`, `ONEMCP_DEMO` (plik `/config.js`, OMCP-1103). Sesja w ciasteczku `httpOnly` na hoście API (OMCP-808). Decyzja o SPA zamiast Nuxt: [ADR-0009](../../docs/adr/0009-dashboard-vue-spa.md).
 

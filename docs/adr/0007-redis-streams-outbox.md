@@ -17,4 +17,4 @@ ARCHITECTURE.md zakładał BullMQ dla usage/audytu i „outbox do Postgresa” d
 
 - (+) jedna zależność mniej (BullMQ), atomowość salda i outboxa, at-least-once + idempotencja = exactly-once w ledgerze (test chaosu w `apps/api/test/acceptance.e2e.test.ts`)
 - (−) utrata danych Redis (bez AOF) gubi niezaksięgowane capture. Mitygacja: AOF, rekoncyliacja co minutę (alert), w prod Redis z replikacją
-- (−) Redis Cluster wymaga, by klucze skryptu były w jednym slocie — klucze org mają hash tag `{orgId}`, ale globalny indeks wygasania i strumienie nie; w MVP pojedynczy Redis
+- (−) Redis Cluster wymaga, by klucze skryptu były w jednym slocie, klucze org mają hash tag `{orgId}`, ale globalny indeks wygasania i strumienie nie; w MVP pojedynczy Redis

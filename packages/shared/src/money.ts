@@ -1,5 +1,5 @@
 /**
- * Money in micro-units (1 USD = 1_000_000 micros). Always bigint — never float (AGENTS.md §3).
+ * Money in micro-units (1 USD = 1_000_000 micros). Always bigint, never float (AGENTS.md §3).
  */
 export type Micros = bigint;
 
