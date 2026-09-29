@@ -35,6 +35,8 @@ model Org {
   region            String      @default("eu")
   status            OrgStatus   @default(active)
   stripeCustomerId  String?     @unique
+  // false = keep only counters and relevance signals of searches, never the (scrubbed) query text.
+  searchTextAnalytics Boolean   @default(true)
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
@@ -298,6 +300,42 @@ model UsageEvent {
 
   @@index([orgId, createdAt])
   @@index([orgId, capabilityId])
+}
+
+/// One onemcp_search of an agent (OMCP-1302). Text is scrubbed in the gateway; kept 90 days.
+model SearchEvent {
+  id          String   @id
+  orgId       String
+  keyId       String?
+  queryNorm   String?
+  queryHash   String?
+  resultCount Int
+  topId       String?
+  topBm25     Float
+  topCosine   Float
+  lexicalHits Int
+  filtered    Boolean
+  weak        Boolean
+  latencyMs   Int
+  model       String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([queryHash, createdAt])
+  @@index([orgId, createdAt])
+}
+
+/// Operator triage of a catalog gap (OMCP-1303). `id` = `<kind>:<value>` (query hash or term).
+model CatalogGap {
+  id        String   @id
+  kind      String // query | term
+  label     String
+  status    String   @default("open") // open | planned | covered | ignored
+  taskRef   String?
+  note      String?
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
 }
 
 model TopUp {

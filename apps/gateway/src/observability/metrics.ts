@@ -29,6 +29,12 @@ export class MetricsService {
     labelNames: ['tool', 'code'] as const,
     registers: [this.registry],
   });
+  readonly searches = new Counter({
+    name: 'onemcp_search_total',
+    help: 'onemcp_search calls by outcome (hit, weak = probably not covered, empty)',
+    labelNames: ['outcome'] as const,
+    registers: [this.registry],
+  });
   readonly upstream = new Histogram({
     name: 'onemcp_gateway_upstream_duration_seconds',
     help: 'Upstream latency per provider',

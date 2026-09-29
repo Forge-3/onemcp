@@ -11,11 +11,13 @@ import {
   CONSUMER_GROUPS,
   LUA_RELEASE,
   Money,
+  SEARCH_RETENTION_DAYS,
   STREAMS,
   type AuditEventMessage,
   type CaptureEvent,
   type ReleaseEvent,
   type ReserveEvent,
+  type SearchEventMessage,
   type UsageEventMessage,
 } from '@onemcp/shared';
 import { Redis } from 'ioredis';
@@ -82,6 +84,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     every(10_000, 'sweep', () => this.sweepExpired());
     every(60_000, 'reconcile', () => this.reconcile());
     every(3_600_000, 'invoicing', () => this.invoicing.runMonthly());
+    every(86_400_000, 'search-retention', () => this.purgeSearchEvents());
     this.log.info('workers started');
   }
 
@@ -173,6 +176,34 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         }),
       );
     }
+    const searches = batch
+      .filter((m) => m.event.type === 'search')
+      .map((m) => m.event as unknown as SearchEventMessage);
+    if (searches.length) {
+      // Idempotent by event id: a redelivered batch never double counts demand.
+      await withSystem(this.db, 'events: search insert', (tx) =>
+        tx.searchEvent.createMany({
+          skipDuplicates: true,
+          data: searches.map((e) => ({
+            id: e.id,
+            orgId: e.orgId,
+            keyId: e.keyId,
+            queryNorm: e.queryNorm,
+            queryHash: e.queryHash,
+            resultCount: e.resultCount,
+            topId: e.topId,
+            topBm25: e.topBm25,
+            topCosine: e.topCosine,
+            lexicalHits: e.lexicalHits,
+            filtered: e.filtered,
+            weak: e.weak,
+            latencyMs: e.latencyMs,
+            model: e.model,
+            createdAt: new Date(e.at),
+          })),
+        }),
+      );
+    }
     for (const m of batch) {
       if (m.event.type === 'audit') {
         const a = m.event as unknown as AuditEventMessage;
@@ -203,6 +234,15 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         );
       }
     }
+  }
+
+  /** Retention of agent search events (OMCP-1302): scrubbed text is kept for `SEARCH_RETENTION_DAYS` only. */
+  async purgeSearchEvents(days = SEARCH_RETENTION_DAYS): Promise<number> {
+    const before = new Date(Date.now() - days * 86_400_000);
+    const r = await withSystem(this.db, 'retention: search events', (tx) =>
+      tx.searchEvent.deleteMany({ where: { createdAt: { lt: before } } }),
+    );
+    return r.count;
   }
 
   /**

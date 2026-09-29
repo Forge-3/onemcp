@@ -93,6 +93,16 @@ export type Reservation = Prisma.ReservationModel
  */
 export type UsageEvent = Prisma.UsageEventModel
 /**
+ * Model SearchEvent
+ * One onemcp_search of an agent (OMCP-1302). Text is scrubbed in the gateway; kept 90 days.
+ */
+export type SearchEvent = Prisma.SearchEventModel
+/**
+ * Model CatalogGap
+ * Operator triage of a catalog gap (OMCP-1303). `id` = `<kind>:<value>` (query hash or term).
+ */
+export type CatalogGap = Prisma.CatalogGapModel
+/**
  * Model TopUp
  * 
  */
