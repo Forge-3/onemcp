@@ -63,3 +63,28 @@
 {"query":"ETH price in USD","expected":["coingecko.price.simple"],"lang":"en"}
 {"query":"bitcoin price in PLN","expected":["coingecko.price.simple"],"lang":"en"}
 {"query":"ile kosztuje ethereum w złotówkach","expected":["coingecko.price.simple"],"lang":"pl"}
+{"query":"BTCUSDT spot price on Binance","expected":["binance.price.ticker"],"lang":"en"}
+{"query":"order book bids and asks for ETHUSDT","expected":["binance.book.depth","coinbase_exchange.book.top"],"lang":"en"}
+{"query":"świece OHLC bitcoina wykres godzinowy","expected":["binance.candles.list","kraken.candles.list"],"lang":"pl"}
+{"query":"best bid and ask on Coinbase for BTC-USD","expected":["coinbase_exchange.price.ticker","coinbase_exchange.book.top"],"lang":"en"}
+{"query":"Kraken XBTUSD ticker","expected":["kraken.price.ticker"],"lang":"en"}
+{"query":"market cap and rank of a cryptocurrency","expected":["coinpaprika.coin.ticker","coingecko.price.simple"],"lang":"en"}
+{"query":"dominacja bitcoina i kapitalizacja całego rynku krypto","expected":["coinpaprika.market.global"],"lang":"pl"}
+{"query":"find liquidity pools for a token on Uniswap","expected":["geckoterminal.pool.search","dexscreener.pairs.search"],"lang":"en"}
+{"query":"cena tokena z adresu kontraktu na DEX","expected":["geckoterminal.token.info","dexscreener.token.pairs","defillama.coins.price","coingecko_pro.onchain.token_price"],"lang":"pl"}
+{"query":"bitcoin transaction fees now sat/vB","expected":["mempool_space.fees.recommended"],"lang":"en"}
+{"query":"saldo adresu bitcoin","expected":["mempool_space.address.info"],"lang":"pl"}
+{"query":"status potwierdzenia transakcji BTC po txid","expected":["mempool_space.tx.info"],"lang":"pl"}
+{"query":"latest Solana slot","expected":["solana_rpc.slot.latest"],"lang":"en"}
+{"query":"SOL balance of a wallet in lamports","expected":["solana_rpc.account.balance"],"lang":"en"}
+{"query":"price of a Solana token by mint address","expected":["jupiter.price.tokens"],"lang":"en"}
+{"query":"crypto fear and greed index","expected":["fear_greed.index.latest"],"lang":"en"}
+{"query":"indeks strachu i chciwości na rynku krypto","expected":["fear_greed.index.latest"],"lang":"pl"}
+{"query":"GDP of Poland","expected":["world_bank.indicator.series"],"lang":"en"}
+{"query":"inflacja w Niemczech w ostatnich latach","expected":["world_bank.indicator.series"],"lang":"pl"}
+{"query":"US national debt total","expected":["us_treasury.debt.latest"],"lang":"en"}
+{"query":"average yield on US Treasury bills","expected":["us_treasury.rates.average"],"lang":"en"}
+{"query":"ECB euro to dollar reference rate series","expected":["ecb_data.series.latest","frankfurter.rates.latest"],"lang":"en"}
+{"query":"sprawdź numer VAT UE kontrahenta","expected":["vies.vat.check"],"lang":"pl"}
+{"query":"is this EU VAT number valid","expected":["vies.vat.check"],"lang":"en"}
+{"query":"find the FIGI or ISIN of a stock ticker","expected":["openfigi.instrument.map"],"lang":"en"}

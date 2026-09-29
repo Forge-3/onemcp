@@ -18,7 +18,7 @@ secrets/
 
 # local data
 .data/
-models/*.onnx
+models/
 
 # editors / OS
 .idea/
