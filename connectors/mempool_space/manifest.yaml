@@ -40,6 +40,8 @@ capabilities:
       select: '$'
       output_hint: '{ fastestFee, halfHourFee, hourFee, economyFee, minimumFee } (sat/vB)'
     cache_ttl_s: 20
+    examples:
+      - {}
 
   - id: mempool_space.address.info
     title: Bitcoin address stats
@@ -57,6 +59,8 @@ capabilities:
       select: '$'
       output_hint: '{ address, chain_stats: { funded_txo_sum, spent_txo_sum, tx_count }, mempool_stats } (balance = funded - spent, sats)'
     cache_ttl_s: 30
+    examples:
+      - { address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh' }
 
   - id: mempool_space.tx.info
     title: Bitcoin transaction
@@ -74,6 +78,8 @@ capabilities:
       select: '$'
       output_hint: '{ txid, fee, size, weight, status: { confirmed, block_height } }'
     cache_ttl_s: 30
+    examples:
+      - { txid: 'f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16' }
 
   - id: mempool_space.block.height
     title: Bitcoin block height
@@ -85,3 +91,5 @@ capabilities:
       select: '$'
       output_hint: number
     cache_ttl_s: 10
+    examples:
+      - {}

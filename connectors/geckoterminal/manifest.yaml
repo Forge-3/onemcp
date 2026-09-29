@@ -69,6 +69,8 @@ capabilities:
       select: '$.data'
       output_hint: '[{ id, attributes: { name, base_token_price_usd, reserve_in_usd, volume_usd: { h24 } } }]'
     cache_ttl_s: 60
+    examples:
+      - { query: 'WETH USDC' }
 
   - id: geckoterminal.network.list
     title: DEX networks
@@ -80,3 +82,5 @@ capabilities:
       select: '$.data'
       output_hint: '[{ id, attributes: { name } }]'
     cache_ttl_s: 3600
+    examples:
+      - {}

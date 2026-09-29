@@ -60,6 +60,8 @@ capabilities:
       select: '$'
       output_hint: '{ market_cap_usd, volume_24h_usd, bitcoin_dominance_percentage, cryptocurrencies_number }'
     cache_ttl_s: 120
+    examples:
+      - {}
 
   - id: coinpaprika.coin.search
     title: Search coins (CoinPaprika)
@@ -82,3 +84,5 @@ capabilities:
       select: '$.currencies'
       output_hint: '[{ id, name, symbol, rank, is_active }]'
     cache_ttl_s: 3600
+    examples:
+      - { query: 'solana', limit: 2 }

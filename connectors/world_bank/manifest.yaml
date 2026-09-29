@@ -90,3 +90,5 @@ capabilities:
       select: '$[1]'
       output_hint: '[{ id, name, region, incomeLevel, capitalCity }]'
     cache_ttl_s: 86400
+    examples:
+      - { country: 'PL' }
