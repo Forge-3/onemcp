@@ -2409,6 +2409,9 @@ export const ConnectorScalarFieldEnum = {
   slug: 'slug',
   adapter: 'adapter',
   currentVersionId: 'currentVersionId',
+  ownerOrgId: 'ownerOrgId',
+  visibility: 'visibility',
+  revenueShareBps: 'revenueShareBps',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2854,6 +2857,20 @@ export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'Role[]'
  */
 export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ConnectorVisibility'
+ */
+export type EnumConnectorVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConnectorVisibility'>
+    
+
+
+/**
+ * Reference to a field of type 'ConnectorVisibility[]'
+ */
+export type ListEnumConnectorVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConnectorVisibility[]'>
     
 
 

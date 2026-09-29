@@ -37,6 +37,16 @@ const PricingSchema = z
       .min(0)
       .default(0)
       .describe('Our fee per call (charged also for BYOK and free upstreams)'),
+    // Optional without a default on purpose: existing manifests keep their manifestHash.
+    seller_per_call_micros: z
+      .number()
+      .int()
+      .min(0)
+      .optional()
+      .describe(
+        'Developer price per call, paid out to the connector owner minus the platform share. ' +
+          'Accepted only for developer-owned connectors; mutually exclusive with upstream_per_call_micros',
+      ),
   })
   .strict();
 export type Pricing = z.infer<typeof PricingSchema>;
@@ -102,8 +112,25 @@ export const ConnectorManifestSchema = z
         homepage: z.url().optional(),
         trust_tier: z.enum(['verified', 'community', 'experimental']).default('community'),
         description: z.string().max(500).optional(),
+        contact: z
+          .string()
+          .max(200)
+          .optional()
+          .describe('Where to reach the API owner: an e-mail address or a URL (informational)'),
+        support_url: z.url().optional(),
       })
       .strict(),
+    version: z
+      .string()
+      .regex(/^\d+\.\d+\.\d+$/, 'version: semver, e.g. 1.2.0')
+      .optional()
+      .describe('Owner-declared version of the API description (informational)'),
+    source_url: z
+      .url()
+      .optional()
+      .describe(
+        'Where the manifest was generated from, e.g. the OpenAPI document URL (provenance)',
+      ),
     adapter: z.enum(['openapi', 'http-manifest', 'mcp-upstream', 'browser']),
     base_url: z.url().refine((u) => /^https?:\/\//.test(u), 'base_url must be http(s)'),
     egress: z.object({ allow_hosts: z.array(z.string().regex(HOST)).min(1).max(20) }).strict(),
@@ -186,6 +213,19 @@ export const ConnectorManifestSchema = z
       );
     }
 
+    // A seller price and our own upstream cost are two different business models; never both.
+    const seller = (p: { seller_per_call_micros?: number | undefined } | undefined) =>
+      (p?.seller_per_call_micros ?? 0) > 0;
+    if (
+      (seller(m.pricing) || m.capabilities.some((c) => seller(c.pricing))) &&
+      (paid(m.pricing) || m.capabilities.some((c) => paid(c.pricing)))
+    ) {
+      issue(
+        ['pricing', 'seller_per_call_micros'],
+        'seller_per_call_micros cannot be combined with upstream_per_call_micros',
+      );
+    }
+
     const seen = new Set<string>();
     m.capabilities.forEach((c, i) => {
       const parts = c.id.split('.');
@@ -250,5 +290,10 @@ export function effectivePricing(m: ConnectorManifest, c: CapabilityManifest): P
 }
 
 export function isFreeCapability(p: Pricing): boolean {
-  return p.upstream_per_call_micros === 0 && p.platform_fee_micros === 0 && !p.per_unit;
+  return (
+    p.upstream_per_call_micros === 0 &&
+    p.platform_fee_micros === 0 &&
+    (p.seller_per_call_micros ?? 0) === 0 &&
+    !p.per_unit
+  );
 }

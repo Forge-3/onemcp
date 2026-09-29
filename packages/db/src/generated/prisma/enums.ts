@@ -45,3 +45,11 @@ export const ConnectorStatus = {
 } as const
 
 export type ConnectorStatus = (typeof ConnectorStatus)[keyof typeof ConnectorStatus]
+
+
+export const ConnectorVisibility = {
+  private: 'private',
+  public: 'public'
+} as const
+
+export type ConnectorVisibility = (typeof ConnectorVisibility)[keyof typeof ConnectorVisibility]
