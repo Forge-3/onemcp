@@ -260,7 +260,8 @@
 - [x] OMCP-1308 Widok konsoli (admin i deweloper)
   - DoD: zapytania, capabilities, trendy z porównaniem okresów; ten sam komponent dla obu zakresów.
   - Stan: jeden komponent `ConsoleView.vue` dla obu zakresów (trasy `/admin/console` i `/developer/console`, nawigacja „Konsola agentów” dla admina i „Konsola API” dla owner/admin org). Karty (wyświetlenia, kliknięcia, CTR, średnia pozycja z trendami), wykresy dzienne, zakładki Capabilities (z przejściem do zapytań capability) i Zapytania (filtr trendujące, odznaki „nowe” i „trendujące”, nota o progu anonimowości dla właściciela). Sprawdzone w Chromium na jednorazowej bazie: właściciel widzi tylko swoją capability, nie widzi zapytania jednej organizacji ani zapytań konkurenta, `/admin/console` przekierowuje go na `/`; admin widzi wszystko i może wejść w capability dowolnego właściciela.
-- [ ] OMCP-1309 Dokumentacja konsoli (definicje metryk, prywatność właściciela, próg anonimowości)
+- [x] OMCP-1309 Dokumentacja konsoli (definicje metryk, prywatność właściciela, próg anonimowości)
+  - Stan: sekcja „Konsola wyszukiwania” w `docs/analytics.md` (definicje metryk, zakresy, zasady izolacji, uczciwe granice ochrony) oraz dwa wiersze w `docs/threat-model.md`.
 
 ## F14, Pozycjonowanie B2B: kontrolowany dostęp agentów do narzędzi firmy
 
