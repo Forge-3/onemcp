@@ -191,6 +191,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
             queryNorm: e.queryNorm,
             queryHash: e.queryHash,
             resultCount: e.resultCount,
+            results: e.results ?? [],
             topId: e.topId,
             topBm25: e.topBm25,
             topCosine: e.topCosine,
@@ -204,6 +205,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         }),
       );
     }
+    if (usage.length) await this.attributeClicks(usage.map((u) => u.id));
     for (const m of batch) {
       if (m.event.type === 'audit') {
         const a = m.event as unknown as AuditEventMessage;
@@ -234,6 +236,36 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         );
       }
     }
+  }
+
+  /**
+   * Search console "clicks" (OMCP-1306): a call counts as a click on the latest search of the same org and
+   * key, within 10 minutes, that returned that capability; `position` is its rank in that result list.
+   * Runs in the worker (set-based, idempotent by usage id), so the call path pays nothing.
+   */
+  async attributeClicks(usageIds: string[]): Promise<number> {
+    if (!usageIds.length) return 0;
+    return withSystem(
+      this.db,
+      'events: attribute search clicks',
+      (tx) =>
+        tx.$executeRaw`
+        INSERT INTO "SearchClick" ("id", "searchEventId", "orgId", "capabilityId", "position", "createdAt")
+        SELECT u."id", s."id", u."orgId", u."capabilityId",
+               array_position(s."results", u."capabilityId"), u."createdAt"
+        FROM "UsageEvent" u
+        JOIN LATERAL (
+          SELECT se."id", se."results" FROM "SearchEvent" se
+          WHERE se."orgId" = u."orgId"
+            AND se."keyId" IS NOT DISTINCT FROM u."keyId"
+            AND se."createdAt" <= u."createdAt"
+            AND se."createdAt" > u."createdAt" - interval '10 minutes'
+            AND u."capabilityId" = ANY (se."results")
+          ORDER BY se."createdAt" DESC LIMIT 1
+        ) s ON true
+        WHERE u."id" = ANY (${usageIds})
+        ON CONFLICT ("id") DO NOTHING`,
+    );
   }
 
   /** Retention of agent search events (OMCP-1302): scrubbed text is kept for `SEARCH_RETENTION_DAYS` only. */

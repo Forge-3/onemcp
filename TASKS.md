@@ -246,3 +246,15 @@
 - [x] OMCP-1305 Dokumentacja i zgodność analityki
   - DoD: `docs/analytics.md`, ADR, wiersz w `docs/compliance.md` (SearchEvent) i `docs/threat-model.md`.
   - Stan: `docs/analytics.md` (kontrakt zdarzeń, oczyszczanie, słabe trafienie, luki i wzór priorytetu, API, ograniczenia), ADR-0013 (numer 0013, bo landing rezerwuje 0011/0012), wiersz i punkt RODO w `docs/compliance.md`, dwa wiersze w `docs/threat-model.md`. Przed użyciem u klientów regulowanych: przegląd prawny DPA.
+
+### Konsola wyszukiwania (Search Console dla agentów)
+
+> Plan z 2026-09-30. Jedna konsola, dwa zakresy: **administrator platformy widzi wszystko**, **właściciel API (deweloper) tylko swoje capabilities** i zapytania, które do nich prowadzą. Wyświetlenia = capabilities zwrócone przez wyszukiwanie (z pozycją), kliknięcia = wywołanie po wyszukiwaniu, które je zwróciło (okno 10 min, ten sam klucz), CTR, średnia pozycja, trend.
+
+- [x] OMCP-1306 Wyświetlenia i kliknięcia: zapis listy wyników z pozycją i przypisywanie wywołań do wyszukiwań
+  - DoD: `SearchEvent.results` (uporządkowane id), tabela `SearchClick` z RLS, przypisanie w workerze (zbiorczo, idempotentnie po id użycia, bez pracy na ścieżce wywołania), testy: okno 10 min, najnowsze wyszukiwanie, brak przypisania między kluczami i organizacjami, kolejność zdarzeń w paczce, redelivery, pełny przepływ przez MCP.
+- [ ] OMCP-1307 API konsoli z zakresami (admin globalnie, właściciel tylko swoje) i próg anonimowości
+  - DoD: `GET v1/admin/console/*` (globalnie) i `GET v1/developer/console/*` (tylko capabilities konektorów z `ownerOrgId` = org użytkownika, rola owner/admin); wyświetlenia, kliknięcia, CTR, średnia pozycja, trend i zapytania trendujące per capability; właściciel widzi tekst zapytania tylko przy ≥ 3 różnych org (inaczej „inne zapytania”), nigdy identyfikatorów org; testy izolacji (właściciel A nie widzi capabilities ani zapytań B, także przez parametry). Zależy od OMCP-1201.
+- [ ] OMCP-1308 Widok konsoli (admin i deweloper)
+  - DoD: zapytania, capabilities, trendy z porównaniem okresów; ten sam komponent dla obu zakresów.
+- [ ] OMCP-1309 Dokumentacja konsoli (definicje metryk, prywatność właściciela, próg anonimowości)

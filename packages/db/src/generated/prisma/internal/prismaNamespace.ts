@@ -413,6 +413,7 @@ export const ModelName = {
   Reservation: 'Reservation',
   UsageEvent: 'UsageEvent',
   SearchEvent: 'SearchEvent',
+  SearchClick: 'SearchClick',
   CatalogGap: 'CatalogGap',
   TopUp: 'TopUp',
   Invoice: 'Invoice',
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "org" | "user" | "membership" | "apiKey" | "provider" | "connector" | "connectorVersion" | "capability" | "credential" | "policy" | "ledgerAccount" | "ledgerTransaction" | "ledgerEntry" | "reservation" | "usageEvent" | "searchEvent" | "catalogGap" | "topUp" | "invoice" | "processedStripeEvent" | "auditEvent" | "oAuthClient" | "oAuthCode" | "oAuthRefreshToken"
+    modelProps: "org" | "user" | "membership" | "apiKey" | "provider" | "connector" | "connectorVersion" | "capability" | "credential" | "policy" | "ledgerAccount" | "ledgerTransaction" | "ledgerEntry" | "reservation" | "usageEvent" | "searchEvent" | "searchClick" | "catalogGap" | "topUp" | "invoice" | "processedStripeEvent" | "auditEvent" | "oAuthClient" | "oAuthCode" | "oAuthRefreshToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1624,6 +1625,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SearchClick: {
+      payload: Prisma.$SearchClickPayload<ExtArgs>
+      fields: Prisma.SearchClickFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SearchClickFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SearchClickFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        findFirst: {
+          args: Prisma.SearchClickFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SearchClickFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        findMany: {
+          args: Prisma.SearchClickFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>[]
+        }
+        create: {
+          args: Prisma.SearchClickCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        createMany: {
+          args: Prisma.SearchClickCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SearchClickCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>[]
+        }
+        delete: {
+          args: Prisma.SearchClickDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        update: {
+          args: Prisma.SearchClickUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        deleteMany: {
+          args: Prisma.SearchClickDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SearchClickUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SearchClickUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>[]
+        }
+        upsert: {
+          args: Prisma.SearchClickUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        aggregate: {
+          args: Prisma.SearchClickAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSearchClick>
+        }
+        groupBy: {
+          args: Prisma.SearchClickGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchClickGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SearchClickCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchClickCountAggregateOutputType> | number
+        }
+      }
+    }
     CatalogGap: {
       payload: Prisma.$CatalogGapPayload<ExtArgs>
       fields: Prisma.CatalogGapFieldRefs
@@ -2497,6 +2572,7 @@ export const SearchEventScalarFieldEnum = {
   queryNorm: 'queryNorm',
   queryHash: 'queryHash',
   resultCount: 'resultCount',
+  results: 'results',
   topId: 'topId',
   topBm25: 'topBm25',
   topCosine: 'topCosine',
@@ -2509,6 +2585,18 @@ export const SearchEventScalarFieldEnum = {
 } as const
 
 export type SearchEventScalarFieldEnum = (typeof SearchEventScalarFieldEnum)[keyof typeof SearchEventScalarFieldEnum]
+
+
+export const SearchClickScalarFieldEnum = {
+  id: 'id',
+  searchEventId: 'searchEventId',
+  orgId: 'orgId',
+  capabilityId: 'capabilityId',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type SearchClickScalarFieldEnum = (typeof SearchClickScalarFieldEnum)[keyof typeof SearchClickScalarFieldEnum]
 
 
 export const CatalogGapScalarFieldEnum = {
@@ -3005,6 +3093,7 @@ export type GlobalOmitConfig = {
   reservation?: Prisma.ReservationOmit
   usageEvent?: Prisma.UsageEventOmit
   searchEvent?: Prisma.SearchEventOmit
+  searchClick?: Prisma.SearchClickOmit
   catalogGap?: Prisma.CatalogGapOmit
   topUp?: Prisma.TopUpOmit
   invoice?: Prisma.InvoiceOmit

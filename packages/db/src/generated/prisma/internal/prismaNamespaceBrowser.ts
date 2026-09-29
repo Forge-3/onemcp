@@ -67,6 +67,7 @@ export const ModelName = {
   Reservation: 'Reservation',
   UsageEvent: 'UsageEvent',
   SearchEvent: 'SearchEvent',
+  SearchClick: 'SearchClick',
   CatalogGap: 'CatalogGap',
   TopUp: 'TopUp',
   Invoice: 'Invoice',
@@ -335,6 +336,7 @@ export const SearchEventScalarFieldEnum = {
   queryNorm: 'queryNorm',
   queryHash: 'queryHash',
   resultCount: 'resultCount',
+  results: 'results',
   topId: 'topId',
   topBm25: 'topBm25',
   topCosine: 'topCosine',
@@ -347,6 +349,18 @@ export const SearchEventScalarFieldEnum = {
 } as const
 
 export type SearchEventScalarFieldEnum = (typeof SearchEventScalarFieldEnum)[keyof typeof SearchEventScalarFieldEnum]
+
+
+export const SearchClickScalarFieldEnum = {
+  id: 'id',
+  searchEventId: 'searchEventId',
+  orgId: 'orgId',
+  capabilityId: 'capabilityId',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type SearchClickScalarFieldEnum = (typeof SearchClickScalarFieldEnum)[keyof typeof SearchClickScalarFieldEnum]
 
 
 export const CatalogGapScalarFieldEnum = {

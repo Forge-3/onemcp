@@ -43,6 +43,7 @@ function event(over: Partial<SearchEventMessage> = {}): SearchEventMessage {
     queryNorm: 'some need',
     queryHash: 'abcdef0123456789',
     resultCount: 3,
+    results: ['x.y.z'],
     topId: 'x.y.z',
     topBm25: 1,
     topCosine: 0.2,

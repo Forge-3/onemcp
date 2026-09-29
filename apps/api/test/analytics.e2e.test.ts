@@ -64,6 +64,7 @@ function search(
     queryNorm: over.text ?? `${term} stock price`,
     queryHash: hash,
     resultCount: over.results ?? 3,
+    results: [],
     topId: 'some.closest.match',
     topBm25: 1,
     topCosine: 0.2,

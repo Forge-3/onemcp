@@ -17,6 +17,7 @@ function input(over: Partial<SearchEventInput> = {}): SearchEventInput {
     query: 'price of ETH in USD',
     textAnalytics: true,
     resultCount: 5,
+    results: ['a.b.c', 'd.e.f', 'g.h.i', 'j.k.l', 'm.n.o'],
     topId: 'coingecko.price.simple',
     diag: strong,
     filtered: false,
