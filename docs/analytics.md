@@ -86,6 +86,41 @@ Pierwiastek z liczby organizacji ogranicza też wpływ jednego agenta, który za
 
 Okno `days` to 1–90 (domyślnie 30). Widok: `/admin/analytics` w dashboardzie.
 
+## Konsola wyszukiwania (Search Console dla agentów)
+
+Ta sama telemetria, pokazana jak w Google Search Console: **jak agenci znajdują capabilities**. Widok: `/admin/console` (administrator platformy, cały katalog) i `/developer/console` (właściciel API, tylko jego capabilities).
+
+### Metryki
+
+| Metryka              | Definicja                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wyświetlenie         | capability zwrócona w wynikach `onemcp_search` (jedno wyświetlenie na wyszukiwanie i capability)                                                                                |
+| Pozycja              | miejsce w liście wyników, 1 = pierwszy wynik; średnia po wyświetleniach. Dla zapytania: najlepsza pozycja capabilities z zakresu w tym wyszukiwaniu                             |
+| Kliknięcie           | wywołanie (`onemcp_call`) capability, która była w wynikach wyszukiwania **tego samego klucza i organizacji** w ciągu **10 minut**; liczone do najnowszego takiego wyszukiwania |
+| CTR                  | kliknięcia / wyświetlenia                                                                                                                                                       |
+| Trend                | druga połowa okna względem pierwszej; `nowe` = brak bazy w pierwszej połowie                                                                                                    |
+| Zapytanie trendujące | co najmniej 5 wyświetleń i wzrost o 50% lub więcej, albo nowe zapytanie                                                                                                         |
+
+Kliknięcia przypisuje worker API po stronie Postgresa (jedno zapytanie zbiorcze, idempotentne po id użycia), więc ścieżka wywołania nic nie płaci. Wywołanie bez poprzedzającego wyszukiwania (agent zna id capability) nie jest kliknięciem i nie zaniża CTR, bo CTR liczymy tylko z wyświetleń.
+
+### Zakresy i prywatność
+
+|                    | Administrator platformy                           | Właściciel API (owner/admin org)                                                               |
+| ------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Endpointy          | `v1/admin/console/{summary,capabilities,queries}` | `v1/developer/console/{summary,capabilities,queries}`                                          |
+| Które capabilities | wszystkie                                         | tylko konektorów, których `ownerOrgId` to org sesji                                            |
+| Tekst zapytania    | zawsze (oczyszczony)                              | tylko gdy zadały je co najmniej **3 różne organizacje**; reszta zliczona jako „inne zapytania” |
+| Identyfikatory org | nie są potrzebne                                  | nigdy; tylko liczba różnych org                                                                |
+
+Zasady wymuszane w kodzie i testach (`apps/api/test/console.e2e.test.ts`, sprawdzone mutacyjnie):
+
+- Zakres wynika z **sesji**, nie z parametru żądania; `orgId`, `scope` i podobne parametry są ignorowane.
+- Organizacja bez konektorów widzi **pustą** konsolę. Pusty zbiór capabilities nigdy nie oznacza „wszystko”.
+- Capability cudza lub nieistniejąca daje **404** (ta sama odpowiedź), więc nie da się wyliczać identyfikatorów innych właścicieli.
+- Kliknięcia i wyświetlenia właściciela obejmują tylko jego capabilities, także w widoku zapytań (kliknięcie w capability konkurenta nie jest liczone).
+
+**Granice ochrony (uczciwie):** próg 3 organizacji chroni przed rozpoznaniem klienta po jednym zapytaniu, ale nie jest gwarancją anonimowości różnicowej. Właściciel widzi zagregowane liczby (wyświetlenia, kliknięcia, liczba różnych org) i może je łączyć z własną wiedzą o klientach. Dopóki zbiór klientów jest mały, wartości liczbowe pojedynczej capability mogą pośrednio wskazywać aktywność konkretnej organizacji. Przed szerszym udostępnieniem właścicielom rozważ podniesienie progu (`OWNER_MIN_ORGS_FOR_QUERY_TEXT`) i zaokrąglanie małych liczb.
+
 ## Ograniczenia
 
 - Terminy z jednego zapytania pojawiają się jako osobne wiersze o zbliżonych statystykach („stock”, „tesla”). Grupowanie współwystępujących terminów to kolejny krok.
