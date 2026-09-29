@@ -3,6 +3,8 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { AdminController } from './admin/admin.controller.js';
 import { AnalyticsController } from './admin/analytics.controller.js';
 import { AnalyticsService } from './admin/analytics.service.js';
+import { ConsoleController } from './admin/console.controller.js';
+import { ConsoleService } from './admin/console.service.js';
 import { AgentController } from './agent/agent.controller.js';
 import { BillingController } from './billing/billing.controller.js';
 import { LedgerService } from './billing/ledger.service.js';
@@ -41,6 +43,7 @@ import { WorkersService } from './workers/workers.service.js';
     CatalogController,
     AdminController,
     AnalyticsController,
+    ConsoleController,
     OAuthController,
     AgentController,
   ],
@@ -50,6 +53,7 @@ import { WorkersService } from './workers/workers.service.js';
     StripeService,
     CatalogAdminService,
     AnalyticsService,
+    ConsoleService,
     AlertsService,
     InvoicingService,
     WorkersService,
