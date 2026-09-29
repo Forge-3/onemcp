@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: fear_greed
+  name: Crypto Fear & Greed Index
+  homepage: https://alternative.me/crypto/fear-and-greed-index/
+  trust_tier: community
+  description: Daily crypto market sentiment index (0 = extreme fear, 100 = extreme greed).
+
+adapter: http-manifest
+
+base_url: https://api.alternative.me
+egress:
+  allow_hosts: [api.alternative.me]
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 600
+  rate_limit: { rps: 1 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://alternative.me/crypto/fear-and-greed-index/
+  notes: 'Darmowe API, wymaga atrybucji do alternative.me. Sprawdzić warunki użycia komercyjnego.'
+
+capabilities:
+  - id: fear_greed.index.latest
+    title: Fear & Greed Index
+    summary: Crypto Fear and Greed Index value and classification, latest or last N days.
+    tags:
+      [
+        crypto,
+        sentiment,
+        fear,
+        greed,
+        index,
+        market,
+        mood,
+        strach,
+        strachu,
+        chciwość,
+        chciwości,
+        nastroje,
+      ]
+    request:
+      method: GET
+      path: /fng/
+      query:
+        limit: '{{args.days}}'
+    input_schema:
+      type: object
+      properties:
+        days:
+          {
+            type: integer,
+            default: 1,
+            minimum: 1,
+            maximum: 90,
+            description: 'Number of latest days',
+          }
+    response:
+      select: '$.data'
+      output_hint: '[{ value: "0-100", value_classification, timestamp }]'
+    cache_ttl_s: 600

@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: coinbase_exchange
+  name: Coinbase Exchange (market data)
+  homepage: https://exchange.coinbase.com
+  trust_tier: community
+  description: Coinbase Exchange public market data — ticker, 24h stats, order book. Read-only.
+
+adapter: http-manifest
+
+base_url: https://api.exchange.coinbase.com
+egress:
+  allow_hosts: [api.exchange.coinbase.com]
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 5
+  rate_limit: { rps: 5 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://docs.cdp.coinbase.com/exchange/introduction/welcome
+  notes: 'Publiczne dane rynkowe bez klucza. Bez endpointów kont i zleceń. Przed publikacją komercyjną przeczytać warunki Coinbase.'
+
+capabilities:
+  - id: coinbase_exchange.price.ticker
+    title: Coinbase ticker
+    summary: Latest trade price, best bid and ask of a Coinbase Exchange product, e.g. BTC-USD.
+    tags: [crypto, price, exchange, ticker, coinbase, bid, ask]
+    request:
+      method: GET
+      path: /products/{{args.product_id}}/ticker
+    input_schema:
+      type: object
+      required: [product_id]
+      properties:
+        product_id: { type: string, description: "Product id, e.g. 'BTC-USD' or 'ETH-EUR'" }
+    response:
+      select: '$'
+      output_hint: '{ price, bid, ask, volume, time }'
+    cache_ttl_s: 3
+    examples:
+      - { product_id: BTC-USD }
+
+  - id: coinbase_exchange.stats.day
+    title: Coinbase 24h stats
+    summary: 24h open, high, low, last price and volume of a Coinbase Exchange product.
+    tags: [crypto, exchange, 24h, volume, high, low, coinbase]
+    request:
+      method: GET
+      path: /products/{{args.product_id}}/stats
+    input_schema:
+      type: object
+      required: [product_id]
+      properties:
+        product_id: { type: string, description: "Product id, e.g. 'BTC-USD'" }
+    response:
+      select: '$'
+      output_hint: '{ open, high, low, last, volume, volume_30day }'
+    cache_ttl_s: 15
+
+  - id: coinbase_exchange.book.top
+    title: Coinbase order book top
+    summary: Best bid and ask (level 1 order book) of a Coinbase Exchange product.
+    tags: [crypto, orderbook, bid, ask, spread, liquidity, coinbase]
+    request:
+      method: GET
+      path: /products/{{args.product_id}}/book
+      query:
+        level: '1'
+    input_schema:
+      type: object
+      required: [product_id]
+      properties:
+        product_id: { type: string, description: "Product id, e.g. 'ETH-USD'" }
+    response:
+      select: '$'
+      output_hint: '{ bids: [[price, size, orders]], asks: [[price, size, orders]], time }'
+    cache_ttl_s: 2

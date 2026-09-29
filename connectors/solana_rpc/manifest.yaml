@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+# Ręczny http-manifest dla JSON-RPC Solany (POST). Tylko metody odczytu.
+schema: onemcp/connector@1
+provider:
+  slug: solana_rpc
+  name: Solana JSON-RPC (public node)
+  homepage: https://solana.com
+  trust_tier: community
+  description: Keyless Solana mainnet JSON-RPC via the public endpoint — slot, SOL balance. Read-only.
+
+adapter: http-manifest
+
+base_url: https://api.mainnet-beta.solana.com
+egress:
+  allow_hosts: [api.mainnet-beta.solana.com]
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 5
+  rate_limit: { rps: 2 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://solana.com/docs/references/clusters
+  notes: 'Publiczny endpoint ma ostre limity i nie jest przeznaczony do produkcji. W produkcji własny węzeł lub dostawca z SLA (BYOK).'
+
+capabilities:
+  - id: solana_rpc.slot.latest
+    title: Solana latest slot
+    summary: Current slot (block position) of the Solana mainnet, like block height.
+    tags: [solana, sol, slot, block, height, latest]
+    request:
+      method: POST
+      path: /
+      body: { jsonrpc: '2.0', id: 1, method: getSlot, params: [] }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$.result'
+      output_hint: number
+    cache_ttl_s: 2
+
+  - id: solana_rpc.account.balance
+    title: Solana account balance
+    summary: SOL balance of a Solana address in lamports (1 SOL = 1,000,000,000 lamports).
+    tags: [solana, sol, balance, address, wallet, lamports]
+    request:
+      method: POST
+      path: /
+      body: { jsonrpc: '2.0', id: 1, method: getBalance, params: ['{{args.address}}'] }
+    input_schema:
+      type: object
+      required: [address]
+      properties:
+        address: { type: string, description: 'Base58 account address' }
+    response:
+      select: '$.result.value'
+      output_hint: 'number (lamports)'
+    cache_ttl_s: 5

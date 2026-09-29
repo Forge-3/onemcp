@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: coinpaprika
+  name: CoinPaprika
+  homepage: https://coinpaprika.com
+  trust_tier: community
+  description: Cryptocurrency market data — coin tickers, rankings, global market overview.
+
+adapter: http-manifest
+
+base_url: https://api.coinpaprika.com
+egress:
+  allow_hosts: [api.coinpaprika.com]
+
+defaults:
+  timeout_ms: 8000
+  cache_ttl_s: 30
+  rate_limit: { rps: 2 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://api.coinpaprika.com
+  notes: 'Darmowy tier bez klucza z limitem. Sprawdzić warunki użycia komercyjnego i wymóg atrybucji przed publikacją.'
+
+capabilities:
+  - id: coinpaprika.coin.ticker
+    title: Coin ticker (CoinPaprika)
+    summary: Price, market cap, volume, rank and price changes of a coin by CoinPaprika id, e.g. btc-bitcoin.
+    tags: [crypto, coin, price, marketcap, rank, volume, change]
+    request:
+      method: GET
+      path: /v1/tickers/{{args.coin_id}}
+    input_schema:
+      type: object
+      required: [coin_id]
+      properties:
+        coin_id:
+          { type: string, description: "CoinPaprika id '<symbol>-<name>', e.g. 'eth-ethereum'" }
+    response:
+      select: '$'
+      output_hint: '{ id, name, symbol, rank, quotes: { USD: { price, volume_24h, market_cap, percent_change_24h } } }'
+    cache_ttl_s: 30
+    examples:
+      - { coin_id: btc-bitcoin }
+
+  - id: coinpaprika.market.global
+    title: Global crypto market
+    summary: Global cryptocurrency market overview — total market cap, 24h volume, Bitcoin dominance.
+    tags: [crypto, market, global, dominance, marketcap, overview]
+    request: { method: GET, path: /v1/global }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$'
+      output_hint: '{ market_cap_usd, volume_24h_usd, bitcoin_dominance_percentage, cryptocurrencies_number }'
+    cache_ttl_s: 120
+
+  - id: coinpaprika.coin.search
+    title: Search coins (CoinPaprika)
+    summary: Find CoinPaprika coin ids by name or symbol, e.g. to look up a ticker.
+    tags: [crypto, coin, search, id, symbol, lookup]
+    request:
+      method: GET
+      path: /v1/search/
+      query:
+        q: '{{args.query}}'
+        c: currencies
+        limit: '{{args.limit}}'
+    input_schema:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string, description: "Name or symbol, e.g. 'solana'" }
+        limit: { type: integer, default: 5, minimum: 1, maximum: 20 }
+    response:
+      select: '$.currencies'
+      output_hint: '[{ id, name, symbol, rank, is_active }]'
+    cache_ttl_s: 3600

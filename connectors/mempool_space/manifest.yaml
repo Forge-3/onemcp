@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: mempool_space
+  name: mempool.space (Bitcoin)
+  homepage: https://mempool.space
+  trust_tier: community
+  description: Bitcoin on-chain data — recommended fees, address balances and transactions, block height.
+
+adapter: http-manifest
+
+base_url: https://mempool.space
+egress:
+  allow_hosts: [mempool.space]
+
+defaults:
+  timeout_ms: 8000
+  cache_ttl_s: 10
+  rate_limit: { rps: 2 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://mempool.space/docs/api/rest
+  notes: 'Publiczne API bez klucza. Dla dużego ruchu dostawca prosi o własną instancję lub plan Enterprise.'
+
+capabilities:
+  - id: mempool_space.fees.recommended
+    title: Bitcoin recommended fees
+    summary: Recommended Bitcoin transaction fee rates in sat/vB for fastest, 30 minutes, 1 hour and economy.
+    tags: [bitcoin, btc, fee, mempool, transaction, sat]
+    request: { method: GET, path: /api/v1/fees/recommended }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$'
+      output_hint: '{ fastestFee, halfHourFee, hourFee, economyFee, minimumFee } (sat/vB)'
+    cache_ttl_s: 20
+
+  - id: mempool_space.address.info
+    title: Bitcoin address stats
+    summary: Funded and spent totals and transaction count of a Bitcoin address, in satoshis.
+    tags: [bitcoin, btc, address, balance, wallet, utxo]
+    request:
+      method: GET
+      path: /api/address/{{args.address}}
+    input_schema:
+      type: object
+      required: [address]
+      properties:
+        address: { type: string, description: 'Bitcoin address (legacy, P2SH or bech32)' }
+    response:
+      select: '$'
+      output_hint: '{ address, chain_stats: { funded_txo_sum, spent_txo_sum, tx_count }, mempool_stats } (balance = funded - spent, sats)'
+    cache_ttl_s: 30
+
+  - id: mempool_space.tx.info
+    title: Bitcoin transaction
+    summary: Details and confirmation status of a Bitcoin transaction by txid.
+    tags: [bitcoin, btc, transaction, txid, confirmation, fee]
+    request:
+      method: GET
+      path: /api/tx/{{args.txid}}
+    input_schema:
+      type: object
+      required: [txid]
+      properties:
+        txid: { type: string, description: 'Transaction id (64 hex characters)' }
+    response:
+      select: '$'
+      output_hint: '{ txid, fee, size, weight, status: { confirmed, block_height } }'
+    cache_ttl_s: 30
+
+  - id: mempool_space.block.height
+    title: Bitcoin block height
+    summary: Current Bitcoin blockchain height (latest block number).
+    tags: [bitcoin, btc, block, height, latest, tip]
+    request: { method: GET, path: /api/blocks/tip/height }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$'
+      output_hint: number
+    cache_ttl_s: 10

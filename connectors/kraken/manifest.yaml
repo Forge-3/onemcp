@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: kraken
+  name: Kraken (market data)
+  homepage: https://www.kraken.com
+  trust_tier: community
+  description: Kraken exchange public market data — ticker and OHLC candles. Read-only, no private endpoints.
+
+adapter: http-manifest
+
+base_url: https://api.kraken.com
+egress:
+  allow_hosts: [api.kraken.com]
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 5
+  rate_limit: { rps: 1 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://docs.kraken.com/api/
+  notes: 'Tylko publiczne endpointy /0/public (bez podpisu HMAC). Limit dostawcy jest niski, stąd 1 rps. Przed publikacją komercyjną przeczytać warunki Kraken.'
+
+capabilities:
+  - id: kraken.price.ticker
+    title: Kraken ticker
+    summary: Ticker of a Kraken trading pair with last price, bid, ask, 24h volume, high and low.
+    tags: [crypto, price, exchange, ticker, kraken, bid, ask]
+    request:
+      method: GET
+      path: /0/public/Ticker
+      query:
+        pair: '{{args.pair}}'
+    input_schema:
+      type: object
+      required: [pair]
+      properties:
+        pair: { type: string, description: "Pair, e.g. 'XBTUSD', 'ETHUSD' or 'ETHEUR'" }
+    response:
+      select: '$.result'
+      output_hint: '{ <pair>: { a: [ask], b: [bid], c: [last price, lot volume], v: [volume today, 24h], h: [high], l: [low] } }'
+    cache_ttl_s: 5
+    examples:
+      - { pair: XBTUSD }
+
+  - id: kraken.candles.list
+    title: Kraken OHLC candles
+    summary: OHLC candles of a Kraken trading pair for a given interval in minutes.
+    description: Returns up to 720 candles and cannot be limited upstream. Use max_tokens to keep the answer small.
+    tags: [crypto, candles, ohlc, chart, history, kraken]
+    request:
+      method: GET
+      path: /0/public/OHLC
+      query:
+        pair: '{{args.pair}}'
+        interval: '{{args.interval}}'
+    input_schema:
+      type: object
+      required: [pair]
+      properties:
+        pair: { type: string, description: "Pair, e.g. 'XBTUSD'" }
+        interval:
+          { type: integer, default: 60, description: 'Minutes: 1, 5, 15, 30, 60, 240, 1440, 10080' }
+    response:
+      select: '$.result'
+      output_hint: '{ <pair>: [[time, open, high, low, close, vwap, volume, count]], last }'
+    cache_ttl_s: 30

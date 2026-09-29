@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: jupiter
+  name: Jupiter (Solana prices)
+  homepage: https://jup.ag
+  trust_tier: community
+  description: Solana token prices aggregated by the Jupiter DEX aggregator.
+
+adapter: http-manifest
+
+base_url: https://api.jup.ag
+egress:
+  allow_hosts: [api.jup.ag]
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 10
+  rate_limit: { rps: 1 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://dev.jup.ag/docs
+  notes: 'Publiczny tier bez klucza z niskim limitem. Sprawdzić warunki i przejść na klucz BYOK, jeśli ruch wzrośnie.'
+
+capabilities:
+  - id: jupiter.price.tokens
+    title: Solana token prices
+    summary: USD price, liquidity and 24h change of Solana tokens by mint address (comma-separated).
+    tags: [solana, sol, token, price, mint, defi, jupiter]
+    request:
+      method: GET
+      path: /price/v3
+      query:
+        ids: '{{args.mints}}'
+    input_schema:
+      type: object
+      required: [mints]
+      properties:
+        mints:
+          {
+            type: string,
+            description: "Mint addresses, comma-separated, e.g. 'So11111111111111111111111111111111111111112' (SOL)",
+          }
+    response:
+      select: '$'
+      output_hint: '{ <mint>: { usdPrice, liquidity, decimals, priceChange24h } }'
+    cache_ttl_s: 10
+    examples:
+      - { mints: So11111111111111111111111111111111111111112 }
