@@ -18,6 +18,26 @@ export interface SearchHit<T> {
   score: number;
 }
 
+/**
+ * Raw relevance signals of a query. The fused RRF `score` is rank-based (the best document scores ≈ 0.033
+ * whether or not it is relevant), so gap analytics (OMCP-1301) needs these absolute values instead.
+ */
+export interface SearchDiagnostics {
+  /** Documents with a lexical (BM25) match, after filters. */
+  lexicalHits: number;
+  /** Best raw BM25 score among allowed documents (0 when nothing matched). */
+  topBm25: number;
+  /** Best raw cosine similarity among allowed documents (0 without embeddings). */
+  topCosine: number;
+  /** The query was exactly a capability id. */
+  exactId: boolean;
+}
+
+export interface DetailedSearchResult<T> {
+  hits: SearchHit<T>[];
+  diag: SearchDiagnostics;
+}
+
 export interface QueryOptions<T> {
   limit?: number;
   filter?: (doc: T) => boolean;
@@ -137,6 +157,11 @@ export class SearchIndex<T extends SearchDoc> {
   }
 
   async query(q: string, opts: QueryOptions<T> = {}): Promise<SearchHit<T>[]> {
+    return (await this.queryDetailed(q, opts)).hits;
+  }
+
+  /** Same ranking as `query`, plus the raw relevance signals (no extra work: they are computed anyway). */
+  async queryDetailed(q: string, opts: QueryOptions<T> = {}): Promise<DetailedSearchResult<T>> {
     const limit = Math.min(Math.max(opts.limit ?? 5, 1), 50);
     const filter = opts.filter;
     const allowedCache = new Map<number, boolean>();
@@ -184,6 +209,38 @@ export class SearchIndex<T extends SearchDoc> {
       hits.push({ doc: d, score: score * (opts.boost ? opts.boost(d) : 1) });
     }
     hits.sort((a, b) => b.score - a.score || a.doc.id.localeCompare(b.doc.id));
-    return hits.slice(0, limit);
+    return {
+      hits: hits.slice(0, limit),
+      diag: {
+        lexicalHits: lexical.length,
+        topBm25: lexical[0]?.[1] ?? 0,
+        topCosine: semantic[0]?.[1] ?? 0,
+        exactId: exact !== undefined && allowed(exact),
+      },
+    };
   }
+}
+
+/** Absolute relevance floors below which a query counts as (probably) not covered by the catalog. */
+export interface WeakThresholds {
+  cosine: number;
+  bm25: number;
+}
+
+/**
+ * Thresholds per embedding model (`SearchIndex.model`). Measured with `pnpm search:calibrate` (OMCP-1301);
+ * raw signals are stored with every search event, so these can be retuned without re-collecting data.
+ */
+export const WEAK_THRESHOLDS: Record<string, WeakThresholds> = {
+  // In-sample on 70 answered and 21 uncovered queries (2026-09-29): every uncovered query flagged, ~4–5% of
+  // answered ones flagged. BM25 does most of the separating; the bge cosine range is narrow (0.54–0.87).
+  // Small sample: treat as approximate and re-run `pnpm search:calibrate` after catalog changes.
+  'onemcp/hash-384-v1': { cosine: 0.702, bm25: 9.89 },
+  'Xenova/bge-small-en-v1.5': { cosine: 0.713, bm25: 9.89 },
+};
+
+/** A search is weak when neither signal shows real relevance. An exact capability id is never weak. */
+export function isWeakMatch(d: SearchDiagnostics, t: WeakThresholds): boolean {
+  if (d.exactId) return false;
+  return d.topCosine < t.cosine && d.topBm25 < t.bm25;
 }

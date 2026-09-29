@@ -25,7 +25,8 @@
     "demo:start": "node scripts/start.mjs",
     "demo:agent": "node packages/cli/dist/demo-agent.js",
     "bench": "pnpm --filter @onemcp/gateway bench",
-    "connectors:smoke": "pnpm --filter @onemcp/connector-sdk cli smoke --all ../../connectors --report ../../connectors-smoke-report.json"
+    "connectors:smoke": "pnpm --filter @onemcp/connector-sdk cli smoke --all ../../connectors --report ../../connectors-smoke-report.json",
+    "search:calibrate": "pnpm --filter @onemcp/connector-sdk calibrate"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
