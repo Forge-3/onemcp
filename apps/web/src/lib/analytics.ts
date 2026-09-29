@@ -57,3 +57,20 @@ export function parseTaskRef(input: string): { ok: true; value: string | null } 
   if (v === '') return { ok: true, value: null };
   return /^OMCP-\d{3,5}$/.test(v) ? { ok: true, value: v } : { ok: false };
 }
+
+/** Average position in search results, one decimal ("1,3"); "-" when there is none. */
+export function fmtPosition(p: number | null | undefined): string {
+  if (p === null || p === undefined) return '-';
+  return p.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+/** Search console API base for a view scope: platform admin (everything) or API owner (own capabilities). */
+export function consoleBase(scope: 'admin' | 'developer'): string {
+  return `/v1/${scope}/console`;
+}
+
+/** Percentage with at most one decimal and a Polish decimal comma ("22,5 %"). */
+export function fmtPct(v: number | null | undefined): string {
+  if (v === null || v === undefined) return '-';
+  return `${v.toLocaleString('pl-PL', { maximumFractionDigits: 1 })} %`;
+}

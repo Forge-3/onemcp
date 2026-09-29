@@ -27,6 +27,17 @@ export const router = createRouter({
       meta: { admin: true },
     },
     {
+      path: '/admin/console',
+      component: () => import('./views/ConsoleView.vue'),
+      props: { scope: 'admin' },
+      meta: { admin: true },
+    },
+    {
+      path: '/developer/console',
+      component: () => import('./views/ConsoleView.vue'),
+      props: { scope: 'developer' },
+    },
+    {
       path: '/admin/reports',
       component: () => import('./views/ReportsView.vue'),
       meta: { admin: true },

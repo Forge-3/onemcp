@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { fillDays, fmtTrend, parseTaskRef, priorityLevel, trendTone } from './analytics';
+import {
+  consoleBase,
+  fillDays,
+  fmtPct,
+  fmtPosition,
+  fmtTrend,
+  parseTaskRef,
+  priorityLevel,
+  trendTone,
+} from './analytics';
 
 describe('fmtTrend', () => {
   it('formats growth, decline, no baseline and no change', () => {
@@ -47,5 +56,30 @@ describe('parseTaskRef', () => {
     expect(parseTaskRef('')).toEqual({ ok: true, value: null });
     expect(parseTaskRef('TASK-1')).toEqual({ ok: false });
     expect(parseTaskRef('OMCP-12')).toEqual({ ok: false });
+  });
+});
+
+describe('fmtPosition', () => {
+  it('shows one decimal and a dash when there is no position', () => {
+    expect(fmtPosition(1.2857)).toBe('1,3');
+    expect(fmtPosition(2)).toBe('2,0');
+    expect(fmtPosition(null)).toBe('-');
+    expect(fmtPosition(undefined)).toBe('-');
+  });
+});
+
+describe('consoleBase', () => {
+  it('maps the view scope to the api door', () => {
+    expect(consoleBase('admin')).toBe('/v1/admin/console');
+    expect(consoleBase('developer')).toBe('/v1/developer/console');
+  });
+});
+
+describe('fmtPct', () => {
+  it('uses a decimal comma, at most one decimal and a dash for nothing', () => {
+    expect(fmtPct(22.5)).toBe('22,5 %');
+    expect(fmtPct(50)).toBe('50 %');
+    expect(fmtPct(14.29)).toBe('14,3 %');
+    expect(fmtPct(null)).toBe('-');
   });
 });
