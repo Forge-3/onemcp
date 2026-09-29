@@ -55,6 +55,8 @@ capabilities:
       select: '$.data'
       output_hint: '[{ record_date, debt_held_public_amt, intragov_hold_amt, tot_pub_debt_out_amt }] (USD, strings)'
     cache_ttl_s: 21600
+    examples:
+      - { days: 1 }
 
   - id: us_treasury.rates.average
     title: Treasury average interest rates
@@ -81,3 +83,5 @@ capabilities:
       select: '$.data'
       output_hint: '[{ record_date, security_desc, avg_interest_rate_amt }] (percent, strings)'
     cache_ttl_s: 43200
+    examples:
+      - { rows: 2 }

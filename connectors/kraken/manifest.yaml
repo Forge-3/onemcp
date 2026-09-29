@@ -73,3 +73,5 @@ capabilities:
       select: '$.result'
       output_hint: '{ <pair>: [[time, open, high, low, close, vwap, volume, count]], last }'
     cache_ttl_s: 30
+    examples:
+      - { pair: 'XBTUSD', interval: 60 }

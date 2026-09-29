@@ -44,6 +44,8 @@ capabilities:
       select: '$.result'
       output_hint: number
     cache_ttl_s: 2
+    examples:
+      - {}
 
   - id: solana_rpc.account.balance
     title: Solana account balance
@@ -62,3 +64,5 @@ capabilities:
       select: '$.result.value'
       output_hint: 'number (lamports)'
     cache_ttl_s: 5
+    examples:
+      - { address: 'Vote111111111111111111111111111111111111111' }

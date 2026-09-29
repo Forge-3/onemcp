@@ -65,6 +65,8 @@ capabilities:
       select: '$'
       output_hint: '{ open, high, low, last, volume, volume_30day }'
     cache_ttl_s: 15
+    examples:
+      - { product_id: 'BTC-USD' }
 
   - id: coinbase_exchange.book.top
     title: Coinbase order book top
@@ -84,3 +86,5 @@ capabilities:
       select: '$'
       output_hint: '{ bids: [[price, size, orders]], asks: [[price, size, orders]], time }'
     cache_ttl_s: 2
+    examples:
+      - { product_id: 'ETH-USD' }

@@ -69,6 +69,8 @@ capabilities:
       select: '$'
       output_hint: '{ symbol, priceChangePercent, lastPrice, highPrice, lowPrice, volume, quoteVolume }'
     cache_ttl_s: 10
+    examples:
+      - { symbol: 'ETHUSDT' }
 
   - id: binance.candles.list
     title: Binance candlesticks
@@ -93,6 +95,8 @@ capabilities:
       select: '$'
       output_hint: '[[openTime, open, high, low, close, volume, closeTime, quoteVolume, trades, ...]]'
     cache_ttl_s: 30
+    examples:
+      - { symbol: 'BTCUSDT', interval: '1h', limit: 2 }
 
   - id: binance.book.depth
     title: Binance order book
@@ -114,3 +118,5 @@ capabilities:
       select: '$'
       output_hint: '{ lastUpdateId, bids: [[price, qty]], asks: [[price, qty]] }'
     cache_ttl_s: 2
+    examples:
+      - { symbol: 'BTCUSDT', limit: 2 }

@@ -68,3 +68,5 @@ capabilities:
       select: '$.data'
       output_hint: '[{ value: "0-100", value_classification, timestamp }]'
     cache_ttl_s: 600
+    examples:
+      - { days: 2 }
