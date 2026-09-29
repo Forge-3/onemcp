@@ -22,6 +22,7 @@ const nav = [
 ];
 const adminNav = [
   { to: '/admin/studio', label: 'Connector Studio', icon: '✎' },
+  { to: '/admin/analytics', label: 'Analityka', icon: '◔' },
   { to: '/admin/reports', label: 'Raporty operatora', icon: '∑' },
 ];
 
