@@ -11,7 +11,7 @@ import { importHar } from '../har/import.js';
 import { SearchIndex, type SearchDoc } from '../search/index.js';
 import { loadRootEnv } from './env.js';
 import { renderReadme } from './readme.js';
-import { runSearchEval } from './eval.js';
+import { runCalibration, runSearchEval } from './eval.js';
 import { runSmoke } from './smoke.js';
 
 loadRootEnv();
@@ -284,6 +284,30 @@ program
             `  miss: "${m.query}" expected ${m.expected.join('|')} got ${m.got.join(', ')}`,
           );
       process.exitCode = r.recallAt5 < Number(o.minRecall5) ? 1 : 0;
+    },
+  );
+
+program
+  .command('calibrate')
+  .description(
+    'measure relevance signals of answered vs uncovered queries and suggest weak-match thresholds',
+  )
+  .option('--connectors <dir>', 'connectors directory', '../../connectors')
+  .option('--file <file>', 'eval set (queries the catalog answers)', 'eval/search-eval.jsonl')
+  .option('--gaps <file>', 'queries with no coverage', 'eval/search-gaps.jsonl')
+  .option('--embedder <kind>', 'auto | onnx | hash', 'hash')
+  .option('--max-fp <n>', 'max false-positive rate on answered queries', '0.05')
+  .action(
+    async (o: {
+      connectors: string;
+      file: string;
+      gaps: string;
+      embedder: string;
+      maxFp: string;
+    }) => {
+      const embedder = await embedderFromEnv(o.embedder);
+      const r = await runCalibration(o.connectors, o.file, o.gaps, embedder, Number(o.maxFp));
+      console.log(JSON.stringify(r, null, 2));
     },
   );
 

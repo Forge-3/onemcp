@@ -226,3 +226,19 @@
   - DoD: lista własnych konektorów i statusów, zgłoszenie i aktualizacja, wynik testów i weryfikacji domeny, cena, zarobki i historia wypłat; API `v1/developer/*` przez `withOrg`.
 - [ ] OMCP-1205 💰🔒 Wypłaty dla deweloperów przez Stripe Connect
   - DoD: onboarding (KYC po stronie Stripe), webhooki z weryfikacją podpisu i idempotencją, cykliczna wypłata po okresie zatrzymania i progu, wypłata nigdy nie przekracza salda z ledgera, testy idempotencji i restartu joba. Wymaga ADR o walucie i VAT oraz zgody prawnej.
+
+## F13 — Analityka dla administratorów: użycie API, popyt i luki w katalogu
+
+> Plan z 2026-09-29. Decyzja: tekst zapytań wyszukiwania przechowujemy **oczyszczony (bez e-maili, adresów, tokenów, długich liczb), 90 dni**, tylko administratorzy platformy, z opt-outem per org. Kontrakt: `docs/analytics.md` (OMCP-1305).
+
+- [x] OMCP-1301 Diagnostyka wyszukiwania i kalibracja progów „słabego trafienia”
+  - DoD: `SearchIndex.queryDetailed` zwraca surowe sygnały (`lexicalHits`, `topBm25`, `topCosine`, `exactId`) i ten sam ranking co `query`; `isWeakMatch` i progi per model (`WEAK_THRESHOLDS`); `pnpm search:calibrate` porównuje zapytania z odpowiedzią (`search-eval.jsonl`) i bez niej (`search-gaps.jsonl`); test pilnuje separacji.
+  - Stan: progi z próby 70 + 21 zapytań, na wartościach in-sample (wszystkie luki oflagowane, ok. 4–5% fałszywych alarmów). BM25 rozdziela dobrze, cosinus bge jest ściśnięty (0,54–0,87). Po dodaniu konektorów (np. PR z OMCP-1010) przeliczyć: część „luk” może stać się odpowiadalna, wtedy test to wykaże.
+- [ ] OMCP-1302 🔒 Zbieranie zdarzeń wyszukiwania (oczyszczanie, strumień, `SearchEvent`, retencja 90 dni, opt-out per org)
+  - DoD: `scrubQuery` w `packages/shared` (testy), zdarzenie `search` z gateway do `STREAMS.events` bez zapytań do Postgresa na ścieżce krytycznej (pomiar `pnpm bench`), idempotentny zapis, brak tekstu zapytania w logach, RLS na `SearchEvent`, job retencji, testy negatywne (opt-out, redelivery, izolacja org).
+- [ ] OMCP-1303 API analityczne dla administratorów (użycie API, popyt na technologie, zapytania, ranking luk, triage)
+  - DoD: `GET v1/admin/analytics/{overview,apis,searches,gaps}` i `PUT gaps/:key` tylko dla `@PlatformAdmin()`, priorytet luki wg udokumentowanego wzoru, audyt zmian statusu, testy RBAC i agregatów.
+- [ ] OMCP-1304 Widok administratora `/admin/analytics`
+  - DoD: zakładki API, Wyszukiwania, Luki; wybór okna 7/30/90 dni; triage (`open|planned|covered|ignored`, `taskRef`).
+- [ ] OMCP-1305 Dokumentacja i zgodność analityki
+  - DoD: `docs/analytics.md`, ADR, wiersz w `docs/compliance.md` (SearchEvent) i `docs/threat-model.md`.
