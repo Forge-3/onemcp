@@ -144,9 +144,7 @@ export class AnalyticsService {
         SELECT to_char("createdAt", 'YYYY-MM-DD') AS day, count(*)::int AS searches,
                count(*) FILTER (WHERE "weak" AND NOT "filtered")::int AS gaps
         FROM "SearchEvent" WHERE "createdAt" >= ${w.since} GROUP BY 1 ORDER BY 1`;
-      const openGaps = await tx.catalogGap.count({
-        where: { status: { in: ['open', 'planned'] } },
-      });
+      const plannedGaps = await tx.catalogGap.count({ where: { status: 'planned' } });
       return {
         days,
         usage: {
@@ -166,7 +164,7 @@ export class AnalyticsService {
           filtered: s!.filtered,
           withoutText: s!.withoutText,
         },
-        triagedGaps: openGaps,
+        plannedGaps,
         daily: { usage: dailyUsage, searches: dailySearch },
       };
     });
