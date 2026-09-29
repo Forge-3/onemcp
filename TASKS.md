@@ -243,5 +243,6 @@
 - [x] OMCP-1304 Widok administratora `/admin/analytics`
   - DoD: zakładki API, Wyszukiwania, Luki; wybór okna 7/30/90 dni; triage (`open|planned|covered|ignored`, `taskRef`).
   - Stan: `AnalyticsView.vue` z kartami podsumowania i zakładkami API (wykres dzienny, grupowanie dostawca/capability/technologia), Wyszukiwania i Luki (terminy oraz zapytania, priorytet, triage ze statusem i numerem zadania). Sprawdzone w prawdziwej przeglądarce (Chromium) na jednorazowej bazie z danymi wygenerowanymi funkcjami gateway: render, przełączanie zakładek i grupowania, zapis triage z zachowaniem numeru zadania, walidacja OMCP-…, brak surowego e-maila i IBAN-u w tabeli wyszukiwań. Znane: (1) terminy z jednego zapytania pojawiają się jako osobne wiersze o identycznych statystykach („stock”, „tesla”); grupowanie współwystępujących terminów to kolejny krok; (2) dashboard nie jest responsywny poniżej ok. 900 px (dotyczy też `/usage` i `/admin/reports`).
-- [ ] OMCP-1305 Dokumentacja i zgodność analityki
+- [x] OMCP-1305 Dokumentacja i zgodność analityki
   - DoD: `docs/analytics.md`, ADR, wiersz w `docs/compliance.md` (SearchEvent) i `docs/threat-model.md`.
+  - Stan: `docs/analytics.md` (kontrakt zdarzeń, oczyszczanie, słabe trafienie, luki i wzór priorytetu, API, ograniczenia), ADR-0013 (numer 0013, bo landing rezerwuje 0011/0012), wiersz i punkt RODO w `docs/compliance.md`, dwa wiersze w `docs/threat-model.md`. Przed użyciem u klientów regulowanych: przegląd prawny DPA.
