@@ -188,13 +188,12 @@ describe('end to end through the real MCP gateway', () => {
       .key as string;
 
     const client = await mcpClient(`${stack.gatewayUrl}/mcp`, key);
-    const found = await callTool(client, 'onemcp_search', {
-      query: 'zorblax quantum price',
-      limit: 5,
-    });
-    const ids = (found.body.results as { id: string }[]).map((r) => r.id);
+    // Other suites publish mocks with the same description, so search by the exact capability id: it always
+    // ranks first, whatever else is in the shared test catalog.
     const target = `${slug}.price.simple`;
-    expect(ids).toContain(target);
+    const found = await callTool(client, 'onemcp_search', { query: target, limit: 5 });
+    const ids = (found.body.results as { id: string }[]).map((r) => r.id);
+    expect(ids[0]).toBe(target);
     const r = await callTool(client, 'onemcp_call', { id: target, args: { ids: 'a' } });
     expect(r.isError, JSON.stringify(r.body)).toBe(false);
     await client.close();
