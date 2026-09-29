@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: geckoterminal
+  name: GeckoTerminal (DEX data)
+  homepage: https://www.geckoterminal.com
+  trust_tier: community
+  description: On-chain DEX data across many networks — token prices, liquidity pools, trending pools.
+
+adapter: http-manifest
+
+base_url: https://api.geckoterminal.com
+egress:
+  allow_hosts: [api.geckoterminal.com]
+
+defaults:
+  timeout_ms: 8000
+  cache_ttl_s: 30
+  rate_limit: { rps: 0.4 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://www.geckoterminal.com/dex-api
+  notes: 'Publiczne API (ok. 30 zapytań/min). Wymaga atrybucji. Sprawdzić warunki użycia komercyjnego.'
+
+capabilities:
+  - id: geckoterminal.token.info
+    title: DEX token price
+    summary: On-chain price, liquidity and volume of a token by network and contract address.
+    tags: [crypto, dex, token, price, contract, address, liquidity, defi]
+    request:
+      method: GET
+      path: /api/v2/networks/{{args.network}}/tokens/{{args.address}}
+    input_schema:
+      type: object
+      required: [network, address]
+      properties:
+        network: { type: string, description: "Network id, e.g. 'eth', 'bsc', 'solana', 'base'" }
+        address: { type: string, description: 'Token contract address' }
+    response:
+      select: '$.data.attributes'
+      output_hint: '{ name, symbol, decimals, price_usd, fdv_usd, total_reserve_in_usd, volume_usd: { h24 } }'
+    cache_ttl_s: 30
+    examples:
+      - { network: eth, address: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2' }
+
+  - id: geckoterminal.pool.search
+    title: Search DEX pools
+    summary: Search decentralized exchange liquidity pools by token name, symbol or address.
+    tags: [crypto, dex, pool, search, liquidity, uniswap, defi]
+    request:
+      method: GET
+      path: /api/v2/search/pools
+      query:
+        query: '{{args.query}}'
+        page: '1'
+    input_schema:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string, description: "Search text, e.g. 'WETH USDC' or a token address" }
+    response:
+      select: '$.data'
+      output_hint: '[{ id, attributes: { name, base_token_price_usd, reserve_in_usd, volume_usd: { h24 } } }]'
+    cache_ttl_s: 60
+    examples:
+      - { query: 'WETH USDC' }
+
+  - id: geckoterminal.network.list
+    title: DEX networks
+    summary: List of blockchain networks supported by GeckoTerminal with their ids.
+    tags: [crypto, network, chain, blockchain, list, dex]
+    request: { method: GET, path: /api/v2/networks }
+    input_schema: { type: object, properties: {} }
+    response:
+      select: '$.data'
+      output_hint: '[{ id, attributes: { name } }]'
+    cache_ttl_s: 3600
+    examples:
+      - {}

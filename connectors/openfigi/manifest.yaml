@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: openfigi
+  name: OpenFIGI
+  homepage: https://www.openfigi.com
+  trust_tier: verified
+  description: Map tickers, ISINs and other identifiers to FIGI, the open financial instrument identifier.
+
+adapter: http-manifest
+
+base_url: https://api.openfigi.com
+egress:
+  allow_hosts: [api.openfigi.com]
+
+defaults:
+  timeout_ms: 8000
+  cache_ttl_s: 86400
+  rate_limit: { rps: 0.4 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://www.openfigi.com/about/terms-of-service
+  notes: 'Bez klucza limit ok. 25 zapytań/min. Sprawdzić warunki OpenFIGI (licencja identyfikatorów) przed publikacją komercyjną.'
+
+capabilities:
+  - id: openfigi.instrument.map
+    title: Map identifier to FIGI
+    summary: Look up financial instruments by ticker, ISIN, CUSIP or SEDOL and get their FIGI and details.
+    tags: [figi, isin, ticker, cusip, sedol, identifier, instrument, security, equity, finance]
+    request:
+      method: POST
+      path: /v3/mapping
+      body:
+        - { idType: '{{args.id_type}}', idValue: '{{args.id_value}}' }
+    input_schema:
+      type: object
+      required: [id_type, id_value]
+      properties:
+        id_type:
+          {
+            type: string,
+            enum: [TICKER, ID_ISIN, ID_CUSIP, ID_SEDOL, ID_BB_GLOBAL],
+            description: 'Identifier type',
+          }
+        id_value: { type: string, description: "Identifier value, e.g. 'AAPL' or 'US0378331005'" }
+    response:
+      select: '$[0].data'
+      output_hint: '[{ figi, name, ticker, exchCode, securityType, marketSector }]'
+    cache_ttl_s: 86400
+    examples:
+      - { id_type: TICKER, id_value: AAPL }

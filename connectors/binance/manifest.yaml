@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: binance
+  name: Binance (market data)
+  homepage: https://www.binance.com
+  trust_tier: community
+  description: Binance spot exchange public market data — prices, 24h stats, candles, order book. Read-only.
+
+adapter: http-manifest
+
+base_url: https://data-api.binance.vision
+egress:
+  allow_hosts: [data-api.binance.vision]
+
+defaults:
+  timeout_ms: 6000
+  cache_ttl_s: 5
+  rate_limit: { rps: 5 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://developers.binance.com/docs/binance-spot-api-docs
+  notes: 'Publiczne dane rynkowe (host market-data-only). Bez endpointów kont i zleceń. Przed publikacją komercyjną przeczytać warunki Binance.'
+
+capabilities:
+  - id: binance.price.ticker
+    title: Binance spot price
+    summary: Latest spot price of a Binance trading pair, e.g. BTCUSDT or ETHUSDT.
+    tags: [crypto, price, exchange, spot, binance, ticker]
+    request:
+      method: GET
+      path: /api/v3/ticker/price
+      query:
+        symbol: '{{args.symbol}}'
+    input_schema:
+      type: object
+      required: [symbol]
+      properties:
+        symbol: { type: string, description: "Trading pair, uppercase, e.g. 'BTCUSDT'" }
+    response:
+      select: '$'
+      output_hint: '{ symbol, price: string }'
+    cache_ttl_s: 3
+    examples:
+      - { symbol: BTCUSDT }
+
+  - id: binance.stats.day
+    title: Binance 24h statistics
+    summary: 24h price change, high, low, volume and last price of a Binance trading pair.
+    tags: [crypto, exchange, 24h, volume, high, low, change, binance]
+    request:
+      method: GET
+      path: /api/v3/ticker/24hr
+      query:
+        symbol: '{{args.symbol}}'
+    input_schema:
+      type: object
+      required: [symbol]
+      properties:
+        symbol: { type: string, description: "Trading pair, e.g. 'ETHUSDT'" }
+    response:
+      select: '$'
+      output_hint: '{ symbol, priceChangePercent, lastPrice, highPrice, lowPrice, volume, quoteVolume }'
+    cache_ttl_s: 10
+    examples:
+      - { symbol: 'ETHUSDT' }
+
+  - id: binance.candles.list
+    title: Binance candlesticks
+    summary: OHLCV candlesticks (klines) for a Binance trading pair and interval.
+    tags: [crypto, candles, ohlc, ohlcv, chart, history, binance]
+    request:
+      method: GET
+      path: /api/v3/klines
+      query:
+        symbol: '{{args.symbol}}'
+        interval: '{{args.interval}}'
+        limit: '{{args.limit}}'
+    input_schema:
+      type: object
+      required: [symbol]
+      properties:
+        symbol: { type: string, description: "Trading pair, e.g. 'BTCUSDT'" }
+        interval:
+          { type: string, default: 1h, description: 'Candle size: 1m, 5m, 15m, 1h, 4h, 1d, 1w' }
+        limit: { type: integer, default: 24, minimum: 1, maximum: 200 }
+    response:
+      select: '$'
+      output_hint: '[[openTime, open, high, low, close, volume, closeTime, quoteVolume, trades, ...]]'
+    cache_ttl_s: 30
+    examples:
+      - { symbol: 'BTCUSDT', interval: '1h', limit: 2 }
+
+  - id: binance.book.depth
+    title: Binance order book
+    summary: Order book (bids and asks) of a Binance trading pair, top levels only.
+    tags: [crypto, orderbook, depth, bids, asks, liquidity, binance]
+    request:
+      method: GET
+      path: /api/v3/depth
+      query:
+        symbol: '{{args.symbol}}'
+        limit: '{{args.limit}}'
+    input_schema:
+      type: object
+      required: [symbol]
+      properties:
+        symbol: { type: string, description: "Trading pair, e.g. 'BTCUSDT'" }
+        limit: { type: integer, default: 10, minimum: 1, maximum: 100 }
+    response:
+      select: '$'
+      output_hint: '{ lastUpdateId, bids: [[price, qty]], asks: [[price, qty]] }'
+    cache_ttl_s: 2
+    examples:
+      - { symbol: 'BTCUSDT', limit: 2 }

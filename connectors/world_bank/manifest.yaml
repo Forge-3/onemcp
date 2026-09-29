@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: world_bank
+  name: World Bank Open Data
+  homepage: https://data.worldbank.org
+  trust_tier: verified
+  description: Macroeconomic indicators by country — GDP, inflation, population, unemployment and more.
+
+adapter: http-manifest
+
+base_url: https://api.worldbank.org
+egress:
+  allow_hosts: [api.worldbank.org]
+
+defaults:
+  timeout_ms: 10000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 3 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets
+  notes: 'Dane na licencji CC BY 4.0 (wymagana atrybucja: The World Bank). Pobieramy wyłącznie opłatę platformową.'
+
+capabilities:
+  - id: world_bank.indicator.series
+    title: Country indicator series
+    summary: Yearly values of a World Bank indicator for a country, e.g. GDP (NY.GDP.MKTP.CD) or inflation (FP.CPI.TOTL.ZG).
+    tags:
+      [
+        macro,
+        gdp,
+        inflation,
+        economy,
+        country,
+        indicator,
+        statistics,
+        worldbank,
+        inflacja,
+        pkb,
+        gospodarka,
+      ]
+    request:
+      method: GET
+      path: /v2/country/{{args.country}}/indicator/{{args.indicator}}
+      query:
+        format: json
+        per_page: '{{args.years}}'
+    input_schema:
+      type: object
+      required: [country, indicator]
+      properties:
+        country: { type: string, description: "ISO2 or ISO3 code, e.g. 'PL', 'US', 'DEU'" }
+        indicator:
+          {
+            type: string,
+            description: "Indicator id, e.g. 'NY.GDP.MKTP.CD' (GDP USD), 'FP.CPI.TOTL.ZG' (inflation %), 'SP.POP.TOTL' (population), 'SL.UEM.TOTL.ZS' (unemployment %)",
+          }
+        years:
+          { type: integer, default: 5, minimum: 1, maximum: 60, description: 'Most recent N years' }
+    response:
+      select: '$[1]'
+      output_hint: '[{ date, value, indicator: { id, value }, country: { value } }] newest first'
+    cache_ttl_s: 43200
+    examples:
+      - { country: PL, indicator: NY.GDP.MKTP.CD, years: 3 }
+
+  - id: world_bank.country.info
+    title: Country profile
+    summary: World Bank profile of a country — region, income level, capital city.
+    tags: [country, region, income, profile, worldbank]
+    request:
+      method: GET
+      path: /v2/country/{{args.country}}
+      query:
+        format: json
+    input_schema:
+      type: object
+      required: [country]
+      properties:
+        country: { type: string, description: "ISO2 or ISO3 code, e.g. 'PL'" }
+    response:
+      select: '$[1]'
+      output_hint: '[{ id, name, region, incomeLevel, capitalCity }]'
+    cache_ttl_s: 86400
+    examples:
+      - { country: 'PL' }

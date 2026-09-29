@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: ecb_data
+  name: ECB Data Portal
+  homepage: https://data.ecb.europa.eu
+  trust_tier: verified
+  description: European Central Bank statistical data — exchange rates, interest rates and more, by series key.
+
+adapter: http-manifest
+
+base_url: https://data-api.ecb.europa.eu
+egress:
+  allow_hosts: [data-api.ecb.europa.eu]
+
+defaults:
+  timeout_ms: 10000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 3 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html
+  notes: 'Statystyki EBC, dozwolone ponowne wykorzystanie z podaniem źródła. Pobieramy wyłącznie opłatę platformową.'
+
+capabilities:
+  - id: ecb_data.series.latest
+    title: ECB data series
+    summary: Latest observations of an ECB statistical series by dataflow and key, e.g. EXR D.USD.EUR.SP00.A (EUR/USD).
+    tags: [ecb, euro, exchange, rate, interest, statistics, macro, sdmx, finance]
+    request:
+      method: GET
+      path: /service/data/{{args.flow}}/{{args.key}}
+      query:
+        lastNObservations: '{{args.last}}'
+        format: jsondata
+    input_schema:
+      type: object
+      required: [flow, key]
+      properties:
+        flow:
+          {
+            type: string,
+            description: "Dataflow, e.g. 'EXR' (exchange rates), 'FM' (financial markets, key rates), 'ICP' (inflation)",
+          }
+        key:
+          {
+            type: string,
+            description: "Series key, e.g. 'D.USD.EUR.SP00.A' (daily EUR/USD), 'D.GBP.EUR.SP00.A'",
+          }
+        last:
+          {
+            type: integer,
+            default: 1,
+            minimum: 1,
+            maximum: 60,
+            description: 'Latest N observations',
+          }
+    response:
+      select: '$.dataSets[0].series'
+      output_hint: '{ "<idx>": { observations: { "<n>": [value] } } }; dates are in structure.dimensions.observation'
+    cache_ttl_s: 3600
+    examples:
+      - { flow: EXR, key: D.USD.EUR.SP00.A, last: 1 }
