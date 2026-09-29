@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: dexscreener
+  name: DEX Screener
+  homepage: https://dexscreener.com
+  trust_tier: community
+  description: DEX trading pairs across chains — price, liquidity, volume and price changes.
+
+adapter: http-manifest
+
+base_url: https://api.dexscreener.com
+egress:
+  allow_hosts: [api.dexscreener.com]
+
+defaults:
+  timeout_ms: 8000
+  cache_ttl_s: 30
+  rate_limit: { rps: 3 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://docs.dexscreener.com/api/reference
+  notes: 'Publiczne API bez klucza (limity dostawcy). Sprawdzić warunki użycia komercyjnego. Odpowiedzi bywają duże, stąd zalecane fields i max_tokens.'
+
+capabilities:
+  - id: dexscreener.pairs.search
+    title: Search DEX pairs
+    summary: Search DEX trading pairs across chains by token name, symbol or pair, with price and liquidity.
+    tags: [crypto, dex, pair, search, price, liquidity, volume, defi]
+    request:
+      method: GET
+      path: /latest/dex/search
+      query:
+        q: '{{args.query}}'
+    input_schema:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string, description: "Search text, e.g. 'WETH USDC' or 'PEPE'" }
+    response:
+      select: '$.pairs'
+      output_hint: '[{ chainId, dexId, pairAddress, baseToken, quoteToken, priceUsd, liquidity: { usd }, volume: { h24 }, priceChange: { h24 } }]'
+    cache_ttl_s: 30
+    examples:
+      - { query: 'WETH USDC' }
+
+  - id: dexscreener.token.pairs
+    title: Pairs of a token
+    summary: All DEX pairs trading a given token contract address (comma-separated, up to 30).
+    tags: [crypto, dex, token, pairs, contract, address, liquidity, price]
+    request:
+      method: GET
+      path: /latest/dex/tokens/{{args.addresses}}
+    input_schema:
+      type: object
+      required: [addresses]
+      properties:
+        addresses: { type: string, description: 'Token address, or several separated by commas' }
+    response:
+      select: '$.pairs'
+      output_hint: '[{ chainId, dexId, pairAddress, baseToken, priceUsd, liquidity: { usd }, volume: { h24 } }]'
+    cache_ttl_s: 30

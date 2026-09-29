@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: vies
+  name: VIES VAT validation (EU)
+  homepage: https://ec.europa.eu/taxation_customs/vies/
+  trust_tier: verified
+  description: Validate EU VAT numbers with the European Commission VIES service — validity, company name and address.
+
+adapter: http-manifest
+
+base_url: https://ec.europa.eu
+egress:
+  allow_hosts: [ec.europa.eu]
+
+defaults:
+  timeout_ms: 15000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 1 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://ec.europa.eu/taxation_customs/vies/#/disclaimer
+  notes: 'Publiczna usługa KE. Odpowiedź może zawierać dane osobowe (nazwa i adres jednoosobowej działalności), stosować RODO. Usługa bywa niedostępna dla części państw członkowskich.'
+
+capabilities:
+  - id: vies.vat.check
+    title: Validate EU VAT number
+    summary: Check whether an EU VAT number is valid and get the registered company name and address.
+    tags: [vat, tax, eu, validation, company, kyc, invoice, nip]
+    request:
+      method: POST
+      path: /taxation_customs/vies/rest-api/check-vat-number
+      body: { countryCode: '{{args.country_code}}', vatNumber: '{{args.vat_number}}' }
+    input_schema:
+      type: object
+      required: [country_code, vat_number]
+      properties:
+        country_code:
+          { type: string, description: "EU country code, e.g. 'PL', 'DE' (Greece is 'EL')" }
+        vat_number:
+          {
+            type: string,
+            description: 'VAT number without the country prefix, digits only, e.g. 5252248481',
+          }
+    response:
+      select: '$'
+      output_hint: '{ valid: boolean, name, address, requestDate }'
+    cache_ttl_s: 3600
+    examples:
+      - { country_code: PL, vat_number: '5252248481' }

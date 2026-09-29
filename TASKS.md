@@ -208,3 +208,21 @@
 - [x] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
   - Stan: każda z 43 capabilities ma przykład w manifeście (zgodny ze schematem wejścia); `onemcp-connector smoke` wywołuje je przez `SafeHttpClient` i raportuje tylko metadane (status, czas, rozmiar, kształt).
   - Wynik na żywo (2026-09-28): **36/36 capabilities bez klucza OK** (HTTP 200, odpowiedź parsuje się, `select` zwraca dane) — CoinGecko, DefiLlama, Ethereum RPC, Frankfurter, GLEIF, KRS, NBP, Open-Meteo, Wikipedia. 7 pominiętych czeka na klucze: Etherscan (5) i CoinGecko Pro (2); uruchomić z `CREDENTIAL_ETHERSCAN` / `CREDENTIAL_COINGECKO_PRO`.
+
+## F12 — Więcej źródeł i marketplace deweloperów
+
+> Kolejność i uzasadnienie: plan z 2026-09-29 (revenue share od ceny, wypłaty Stripe Connect, moderacja: test automatyczny + ręczny review). Sesja dashboardu w ciasteczku (OMCP-808) jest już na `main`.
+
+- [~] OMCP-1010 Partia konektorów krypto i finanse
+  - DoD: ok. 15–20 konektorów tylko do odczytu, każdy z README (`legal.*`), 2–4 zapytaniami PL/EN w `search-eval.jsonl` (recall@5 ≥ 0,9), zweryfikowanymi na żywo kształtami odpowiedzi.
+  - Stan: 15 konektorów (binance, coinbase_exchange, kraken, coinpaprika, geckoterminal, dexscreener, mempool_space, solana_rpc, jupiter, fear_greed, world_bank, us_treasury, ecb_data, vies, openfigi), 32 capabilities zweryfikowane na żywo przez `buildRequest` i `selectPath`. Bez konektorów BYOK (FRED, Alpha Vantage, Finnhub: brak kluczy do weryfikacji), SEC EDGAR (wymaga kontaktowego User-Agent) i Blockchair (IP zablokowane przez dostawcę, kod 430). Warunki użycia komercyjnego (ToS) wymagają przeglądu przed publikacją publiczną, `resale_approved` zostaje `false`.
+- [ ] OMCP-1201 Rozszerzenie manifestu i własność konektorów (ADR)
+  - DoD: pola `owner`, `contact`, `support_url`, `source_url`, `version`, `pricing.seller_per_call_micros`, `pricing.revenue_share_bps`; `Connector.ownerOrgId` i `visibility` z RLS; kontrola właściciela przy upsercie po slugu; ADR i aktualizacja threat modelu.
+- [ ] OMCP-1202 🔒 Zgłaszanie API przez deweloperów (import OpenAPI z URL lub treści)
+  - DoD: `POST v1/developer/connectors/import` przez `SafeHttpClient`, limity parsera (aliasy YAML, ekspansja `$ref`, rozmiar), weryfikacja własności domeny (DNS TXT lub `/.well-known`), skan opisów pod prompt injection, pinning hashy, workflow draft → review → published z ręcznym approve, testy negatywne (SSRF, squatting slugu, izolacja tenantów).
+- [ ] OMCP-1203 💰🔒 Podział przychodu w ledgerze (konto `developer_payable`)
+  - DoD: `postCapture` dzieli kwotę na udział dewelopera i platformy, suma 0, idempotencja, zwroty i chargebacki odwracają udział, testy property-based i wyścigu, brak nowych zapytań do Postgresa na ścieżce krytycznej gateway (pomiar w opisie PR).
+- [ ] OMCP-1204 Panel dewelopera (`/developer`)
+  - DoD: lista własnych konektorów i statusów, zgłoszenie i aktualizacja, wynik testów i weryfikacji domeny, cena, zarobki i historia wypłat; API `v1/developer/*` przez `withOrg`.
+- [ ] OMCP-1205 💰🔒 Wypłaty dla deweloperów przez Stripe Connect
+  - DoD: onboarding (KYC po stronie Stripe), webhooki z weryfikacją podpisu i idempotencją, cykliczna wypłata po okresie zatrzymania i progu, wypłata nigdy nie przekracza salda z ledgera, testy idempotencji i restartu joba. Wymaga ADR o walucie i VAT oraz zgody prawnej.

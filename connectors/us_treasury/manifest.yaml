@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: us_treasury
+  name: US Treasury FiscalData
+  homepage: https://fiscaldata.treasury.gov
+  trust_tier: verified
+  description: US government finance data — national debt and average interest rates on Treasury securities.
+
+adapter: http-manifest
+
+base_url: https://api.fiscaldata.treasury.gov
+egress:
+  allow_hosts: [api.fiscaldata.treasury.gov]
+
+defaults:
+  timeout_ms: 10000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 3 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://fiscaldata.treasury.gov/api-documentation/
+  notes: 'Dane rządu USA (domena publiczna). Pobieramy wyłącznie opłatę platformową.'
+
+capabilities:
+  - id: us_treasury.debt.latest
+    title: US national debt
+    summary: Total US public debt outstanding, split into debt held by the public and intragovernmental, latest days.
+    tags: [usa, debt, treasury, government, national, macro, finance]
+    request:
+      method: GET
+      path: /services/api/fiscal_service/v2/accounting/od/debt_to_penny
+      query:
+        sort: '-record_date'
+        'page[size]': '{{args.days}}'
+    input_schema:
+      type: object
+      properties:
+        days:
+          {
+            type: integer,
+            default: 1,
+            minimum: 1,
+            maximum: 60,
+            description: 'Latest N daily records',
+          }
+    response:
+      select: '$.data'
+      output_hint: '[{ record_date, debt_held_public_amt, intragov_hold_amt, tot_pub_debt_out_amt }] (USD, strings)'
+    cache_ttl_s: 21600
+
+  - id: us_treasury.rates.average
+    title: Treasury average interest rates
+    summary: Average interest rates on US Treasury securities (bills, notes, bonds), latest month.
+    tags: [usa, treasury, interest, rate, yield, bills, bonds, finance]
+    request:
+      method: GET
+      path: /services/api/fiscal_service/v2/accounting/od/avg_interest_rates
+      query:
+        sort: '-record_date'
+        'page[size]': '{{args.rows}}'
+    input_schema:
+      type: object
+      properties:
+        rows:
+          {
+            type: integer,
+            default: 12,
+            minimum: 1,
+            maximum: 100,
+            description: 'Number of latest rows',
+          }
+    response:
+      select: '$.data'
+      output_hint: '[{ record_date, security_desc, avg_interest_rate_amt }] (percent, strings)'
+    cache_ttl_s: 43200
