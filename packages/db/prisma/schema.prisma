@@ -44,6 +44,8 @@ model Org {
   apiKeys     ApiKey[]
   credentials Credential[]
   policy      Policy?
+
+  ownedConnectors Connector[] @relation("OwnedConnectors")
 }
 
 model User {
@@ -121,18 +123,32 @@ enum ConnectorStatus {
   rejected
 }
 
+enum ConnectorVisibility {
+  private
+  public
+}
+
 model Connector {
   id               String   @id @default(cuid())
   providerId       String
   slug             String   @unique
   adapter          String
   currentVersionId String?  @unique
+  // null = platform-owned. Developer-owned connectors (OMCP-1201) carry the owning org.
+  ownerOrgId       String?
+  // private = visible and callable only by the owning org; public = whole catalog.
+  visibility       ConnectorVisibility @default(public)
+  // Platform share of the seller price in basis points; null = platform default.
+  revenueShareBps  Int?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
+  owner          Org?               @relation("OwnedConnectors", fields: [ownerOrgId], references: [id])
   provider       Provider           @relation(fields: [providerId], references: [id])
   versions       ConnectorVersion[] @relation("ConnectorVersions")
   currentVersion ConnectorVersion?  @relation("CurrentVersion", fields: [currentVersionId], references: [id])
+
+  @@index([ownerOrgId])
 }
 
 model ConnectorVersion {

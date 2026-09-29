@@ -173,6 +173,9 @@ export const ConnectorScalarFieldEnum = {
   slug: 'slug',
   adapter: 'adapter',
   currentVersionId: 'currentVersionId',
+  ownerOrgId: 'ownerOrgId',
+  visibility: 'visibility',
+  revenueShareBps: 'revenueShareBps',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
