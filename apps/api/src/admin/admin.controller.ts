@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { appendAudit, verifyAuditChain, withOrg, withSystem, type Db } from '@onemcp/db';
 import { Money } from '@onemcp/shared';
 import type { FastifyReply } from 'fastify';
@@ -77,6 +77,43 @@ export class AdminController {
       duplicate: !result.created,
       balance: usd(balance.ledgerMicros),
     };
+  }
+
+  /**
+   * Per-org opt-out of search TEXT analytics (OMCP-1302), e.g. for regulated customers. Turning it off also
+   * erases the text and hash already stored for the org; counters and relevance signals stay. The gateway
+   * caches org settings for up to 30 s.
+   */
+  @PlatformAdmin()
+  @Put('admin/orgs/:orgId/search-analytics')
+  async setSearchAnalytics(
+    @Session() s: SessionClaims,
+    @Param('orgId') orgId: string,
+    @Body() body: unknown,
+  ) {
+    const b = parseBody(z.object({ enabled: z.boolean() }), body);
+    return withSystem(this.db, 'admin search analytics opt-out', async (tx) => {
+      const org = await tx.org.findUnique({ where: { id: orgId } });
+      if (!org) throw new ApiError('NOT_FOUND', 'Organization not found.');
+      await tx.org.update({ where: { id: orgId }, data: { searchTextAnalytics: b.enabled } });
+      let erased = 0;
+      if (!b.enabled) {
+        erased = (
+          await tx.searchEvent.updateMany({
+            where: { orgId, OR: [{ queryNorm: { not: null } }, { queryHash: { not: null } }] },
+            data: { queryNorm: null, queryHash: null },
+          })
+        ).count;
+      }
+      await appendAudit(tx, {
+        orgId,
+        actor: `user:${s.userId}`,
+        action: 'org.search_analytics_changed',
+        target: orgId,
+        payload: { enabled: b.enabled, erased },
+      });
+      return { enabled: b.enabled, erased };
+    });
   }
 
   /** Margin report per provider from capture transactions (OMCP-506). */

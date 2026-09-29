@@ -53,6 +53,31 @@ export interface UsageEventMessage {
   at: string;
 }
 
+/**
+ * One `onemcp_search` (OMCP-1302). `queryNorm` is the scrubbed text (`scrubQuery`) and `queryHash` a hash
+ * of its normalized tokens; both are null when the org opted out of text analytics. The raw relevance
+ * signals are kept next to the derived `weak` flag so thresholds can be retuned later.
+ */
+export interface SearchEventMessage {
+  type: 'search';
+  id: string;
+  orgId: string;
+  keyId: string | null;
+  queryNorm: string | null;
+  queryHash: string | null;
+  resultCount: number;
+  topId: string | null;
+  topBm25: number;
+  topCosine: number;
+  lexicalHits: number;
+  /** The agent or the org policy narrowed the search, so an empty result is not a catalog gap. */
+  filtered: boolean;
+  weak: boolean;
+  latencyMs: number;
+  model: string;
+  at: string;
+}
+
 export interface AuditEventMessage {
   type: 'audit';
   orgId: string | null;
@@ -71,4 +96,5 @@ export interface KeyUsedEvent {
 }
 
 export type BillingStreamEvent = ReserveEvent | CaptureEvent | ReleaseEvent;
-export type StreamEvent = BillingStreamEvent | UsageEventMessage | AuditEventMessage | KeyUsedEvent;
+export type StreamEvent =
+  BillingStreamEvent | UsageEventMessage | SearchEventMessage | AuditEventMessage | KeyUsedEvent;

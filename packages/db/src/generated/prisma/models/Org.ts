@@ -43,6 +43,7 @@ export type OrgMinAggregateOutputType = {
   region: string | null
   status: $Enums.OrgStatus | null
   stripeCustomerId: string | null
+  searchTextAnalytics: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +57,7 @@ export type OrgMaxAggregateOutputType = {
   region: string | null
   status: $Enums.OrgStatus | null
   stripeCustomerId: string | null
+  searchTextAnalytics: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +71,7 @@ export type OrgCountAggregateOutputType = {
   region: number
   status: number
   stripeCustomerId: number
+  searchTextAnalytics: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +95,7 @@ export type OrgMinAggregateInputType = {
   region?: true
   status?: true
   stripeCustomerId?: true
+  searchTextAnalytics?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +109,7 @@ export type OrgMaxAggregateInputType = {
   region?: true
   status?: true
   stripeCustomerId?: true
+  searchTextAnalytics?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +123,7 @@ export type OrgCountAggregateInputType = {
   region?: true
   status?: true
   stripeCustomerId?: true
+  searchTextAnalytics?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +224,7 @@ export type OrgGroupByOutputType = {
   region: string
   status: $Enums.OrgStatus
   stripeCustomerId: string | null
+  searchTextAnalytics: boolean
   createdAt: Date
   updatedAt: Date
   _count: OrgCountAggregateOutputType | null
@@ -254,6 +261,7 @@ export type OrgWhereInput = {
   region?: Prisma.StringFilter<"Org"> | string
   status?: Prisma.EnumOrgStatusFilter<"Org"> | $Enums.OrgStatus
   stripeCustomerId?: Prisma.StringNullableFilter<"Org"> | string | null
+  searchTextAnalytics?: Prisma.BoolFilter<"Org"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Org"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Org"> | Date | string
   memberships?: Prisma.MembershipListRelationFilter
@@ -271,6 +279,7 @@ export type OrgOrderByWithRelationInput = {
   region?: Prisma.SortOrder
   status?: Prisma.SortOrder
   stripeCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  searchTextAnalytics?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   memberships?: Prisma.MembershipOrderByRelationAggregateInput
@@ -291,6 +300,7 @@ export type OrgWhereUniqueInput = Prisma.AtLeast<{
   creditLimitMicros?: Prisma.BigIntFilter<"Org"> | bigint | number
   region?: Prisma.StringFilter<"Org"> | string
   status?: Prisma.EnumOrgStatusFilter<"Org"> | $Enums.OrgStatus
+  searchTextAnalytics?: Prisma.BoolFilter<"Org"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Org"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Org"> | Date | string
   memberships?: Prisma.MembershipListRelationFilter
@@ -308,6 +318,7 @@ export type OrgOrderByWithAggregationInput = {
   region?: Prisma.SortOrder
   status?: Prisma.SortOrder
   stripeCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  searchTextAnalytics?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrgCountOrderByAggregateInput
@@ -329,6 +340,7 @@ export type OrgScalarWhereWithAggregatesInput = {
   region?: Prisma.StringWithAggregatesFilter<"Org"> | string
   status?: Prisma.EnumOrgStatusWithAggregatesFilter<"Org"> | $Enums.OrgStatus
   stripeCustomerId?: Prisma.StringNullableWithAggregatesFilter<"Org"> | string | null
+  searchTextAnalytics?: Prisma.BoolWithAggregatesFilter<"Org"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Org"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Org"> | Date | string
 }
@@ -342,6 +354,7 @@ export type OrgCreateInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrgInput
@@ -359,6 +372,7 @@ export type OrgUncheckedCreateInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrgInput
@@ -376,6 +390,7 @@ export type OrgUpdateInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.MembershipUpdateManyWithoutOrgNestedInput
@@ -393,6 +408,7 @@ export type OrgUncheckedUpdateInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrgNestedInput
@@ -410,6 +426,7 @@ export type OrgCreateManyInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -423,6 +440,7 @@ export type OrgUpdateManyMutationInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -436,6 +454,7 @@ export type OrgUncheckedUpdateManyInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -449,6 +468,7 @@ export type OrgCountOrderByAggregateInput = {
   region?: Prisma.SortOrder
   status?: Prisma.SortOrder
   stripeCustomerId?: Prisma.SortOrder
+  searchTextAnalytics?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -466,6 +486,7 @@ export type OrgMaxOrderByAggregateInput = {
   region?: Prisma.SortOrder
   status?: Prisma.SortOrder
   stripeCustomerId?: Prisma.SortOrder
+  searchTextAnalytics?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -479,6 +500,7 @@ export type OrgMinOrderByAggregateInput = {
   region?: Prisma.SortOrder
   status?: Prisma.SortOrder
   stripeCustomerId?: Prisma.SortOrder
+  searchTextAnalytics?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -519,6 +541,10 @@ export type EnumOrgStatusFieldUpdateOperationsInput = {
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -592,6 +618,7 @@ export type OrgCreateWithoutMembershipsInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutOrgInput
@@ -608,6 +635,7 @@ export type OrgUncheckedCreateWithoutMembershipsInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutOrgInput
@@ -640,6 +668,7 @@ export type OrgUpdateWithoutMembershipsInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   apiKeys?: Prisma.ApiKeyUpdateManyWithoutOrgNestedInput
@@ -656,6 +685,7 @@ export type OrgUncheckedUpdateWithoutMembershipsInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutOrgNestedInput
@@ -672,6 +702,7 @@ export type OrgCreateWithoutApiKeysInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrgInput
@@ -688,6 +719,7 @@ export type OrgUncheckedCreateWithoutApiKeysInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrgInput
@@ -720,6 +752,7 @@ export type OrgUpdateWithoutApiKeysInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.MembershipUpdateManyWithoutOrgNestedInput
@@ -736,6 +769,7 @@ export type OrgUncheckedUpdateWithoutApiKeysInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrgNestedInput
@@ -752,6 +786,7 @@ export type OrgCreateWithoutCredentialsInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrgInput
@@ -768,6 +803,7 @@ export type OrgUncheckedCreateWithoutCredentialsInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrgInput
@@ -800,6 +836,7 @@ export type OrgUpdateWithoutCredentialsInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.MembershipUpdateManyWithoutOrgNestedInput
@@ -816,6 +853,7 @@ export type OrgUncheckedUpdateWithoutCredentialsInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrgNestedInput
@@ -832,6 +870,7 @@ export type OrgCreateWithoutPolicyInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.MembershipCreateNestedManyWithoutOrgInput
@@ -848,6 +887,7 @@ export type OrgUncheckedCreateWithoutPolicyInput = {
   region?: string
   status?: $Enums.OrgStatus
   stripeCustomerId?: string | null
+  searchTextAnalytics?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrgInput
@@ -880,6 +920,7 @@ export type OrgUpdateWithoutPolicyInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.MembershipUpdateManyWithoutOrgNestedInput
@@ -896,6 +937,7 @@ export type OrgUncheckedUpdateWithoutPolicyInput = {
   region?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrgStatusFieldUpdateOperationsInput | $Enums.OrgStatus
   stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchTextAnalytics?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrgNestedInput
@@ -961,6 +1003,7 @@ export type OrgSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   region?: boolean
   status?: boolean
   stripeCustomerId?: boolean
+  searchTextAnalytics?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   memberships?: boolean | Prisma.Org$membershipsArgs<ExtArgs>
@@ -979,6 +1022,7 @@ export type OrgSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   region?: boolean
   status?: boolean
   stripeCustomerId?: boolean
+  searchTextAnalytics?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["org"]>
@@ -992,6 +1036,7 @@ export type OrgSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   region?: boolean
   status?: boolean
   stripeCustomerId?: boolean
+  searchTextAnalytics?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["org"]>
@@ -1005,11 +1050,12 @@ export type OrgSelectScalar = {
   region?: boolean
   status?: boolean
   stripeCustomerId?: boolean
+  searchTextAnalytics?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrgOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "billingMode" | "creditLimitMicros" | "region" | "status" | "stripeCustomerId" | "createdAt" | "updatedAt", ExtArgs["result"]["org"]>
+export type OrgOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "billingMode" | "creditLimitMicros" | "region" | "status" | "stripeCustomerId" | "searchTextAnalytics" | "createdAt" | "updatedAt", ExtArgs["result"]["org"]>
 export type OrgInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | Prisma.Org$membershipsArgs<ExtArgs>
   apiKeys?: boolean | Prisma.Org$apiKeysArgs<ExtArgs>
@@ -1037,6 +1083,7 @@ export type $OrgPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     region: string
     status: $Enums.OrgStatus
     stripeCustomerId: string | null
+    searchTextAnalytics: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["org"]>
@@ -1474,6 +1521,7 @@ export interface OrgFieldRefs {
   readonly region: Prisma.FieldRef<"Org", 'String'>
   readonly status: Prisma.FieldRef<"Org", 'OrgStatus'>
   readonly stripeCustomerId: Prisma.FieldRef<"Org", 'String'>
+  readonly searchTextAnalytics: Prisma.FieldRef<"Org", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Org", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Org", 'DateTime'>
 }

@@ -1,5 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { STREAMS, type AuditEventMessage, type UsageEventMessage } from '@onemcp/shared';
+import {
+  STREAMS,
+  type AuditEventMessage,
+  type SearchEventMessage,
+  type UsageEventMessage,
+} from '@onemcp/shared';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { LOGGER, REDIS } from '../infra/tokens.js';
@@ -19,7 +24,7 @@ export class EventsService {
       .catch((e: unknown) => this.log.error({ err: e, type: event.type }, 'event publish failed'));
   }
 
-  emit(event: UsageEventMessage | AuditEventMessage): void {
+  emit(event: UsageEventMessage | AuditEventMessage | SearchEventMessage): void {
     this.redis
       .xadd(STREAMS.events, 'MAXLEN', '~', '1000000', '*', 'event', JSON.stringify(event))
       .catch((e: unknown) => this.log.error({ err: e, type: event.type }, 'event publish failed'));

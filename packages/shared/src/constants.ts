@@ -30,3 +30,6 @@ export const GLOBAL_ACCOUNTS = [
 ] as const;
 export const ORG_ACCOUNTS = ['wallet', 'reserve', 'receivable'] as const;
 export type LedgerAccountType = (typeof GLOBAL_ACCOUNTS)[number] | (typeof ORG_ACCOUNTS)[number];
+
+/** How long `SearchEvent` rows (scrubbed agent queries) are kept, OMCP-1302. */
+export const SEARCH_RETENTION_DAYS = 90;

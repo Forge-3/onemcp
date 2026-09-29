@@ -66,6 +66,8 @@ export const ModelName = {
   LedgerEntry: 'LedgerEntry',
   Reservation: 'Reservation',
   UsageEvent: 'UsageEvent',
+  SearchEvent: 'SearchEvent',
+  CatalogGap: 'CatalogGap',
   TopUp: 'TopUp',
   Invoice: 'Invoice',
   ProcessedStripeEvent: 'ProcessedStripeEvent',
@@ -100,6 +102,7 @@ export const OrgScalarFieldEnum = {
   region: 'region',
   status: 'status',
   stripeCustomerId: 'stripeCustomerId',
+  searchTextAnalytics: 'searchTextAnalytics',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -323,6 +326,42 @@ export const UsageEventScalarFieldEnum = {
 } as const
 
 export type UsageEventScalarFieldEnum = (typeof UsageEventScalarFieldEnum)[keyof typeof UsageEventScalarFieldEnum]
+
+
+export const SearchEventScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  keyId: 'keyId',
+  queryNorm: 'queryNorm',
+  queryHash: 'queryHash',
+  resultCount: 'resultCount',
+  topId: 'topId',
+  topBm25: 'topBm25',
+  topCosine: 'topCosine',
+  lexicalHits: 'lexicalHits',
+  filtered: 'filtered',
+  weak: 'weak',
+  latencyMs: 'latencyMs',
+  model: 'model',
+  createdAt: 'createdAt'
+} as const
+
+export type SearchEventScalarFieldEnum = (typeof SearchEventScalarFieldEnum)[keyof typeof SearchEventScalarFieldEnum]
+
+
+export const CatalogGapScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  label: 'label',
+  status: 'status',
+  taskRef: 'taskRef',
+  note: 'note',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type CatalogGapScalarFieldEnum = (typeof CatalogGapScalarFieldEnum)[keyof typeof CatalogGapScalarFieldEnum]
 
 
 export const TopUpScalarFieldEnum = {
