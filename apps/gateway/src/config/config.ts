@@ -39,6 +39,27 @@ export const GatewayEnvSchema = z
     EGRESS_PROXY_URL: z.string().optional(),
     KMS_PROVIDER: z.string().default('local'),
     KMS_LOCAL_MASTER_KEY: z.string().optional(),
+    /** KMS_PROVIDER=vault: HashiCorp Vault Transit (the KEK stays in Vault). */
+    VAULT_ADDR: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    VAULT_TOKEN: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    VAULT_TRANSIT_KEY: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    VAULT_TRANSIT_MOUNT: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    VAULT_NAMESPACE: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
     EMBEDDINGS_PROVIDER: z.enum(['auto', 'onnx', 'hash']).default('auto'),
     EMBEDDINGS_MODEL: z.string().default('Xenova/bge-small-en-v1.5'),
     EMBEDDINGS_CACHE_DIR: z.string().default('./models'),
@@ -73,6 +94,7 @@ export const GatewayEnvSchema = z
         },
         kmsProvider: e.KMS_PROVIDER,
         kmsLocalMasterKey: e.KMS_LOCAL_MASTER_KEY,
+        vault: { addr: e.VAULT_ADDR, token: e.VAULT_TOKEN },
       });
       for (const i of issues) ctx.addIssue({ code: 'custom', path: [i.path], message: i.message });
     }

@@ -71,6 +71,21 @@ Wszystkie ustawienia są w `deploy/.env` (wzór: [`deploy/.env.production.exampl
 - **Rejestracja**: `ALLOW_SIGNUP=false` wyłącza samodzielne zakładanie kont. Konta tworzy wtedy bootstrap albo zaproszenia z organizacji.
 - **Embeddingi**: domyślnie `hash` (offline, ADR-0010). `onnx` przy pierwszym starcie pobiera model z Hugging Face.
 
+## KMS: Vault Transit i migracja z klucza lokalnego (OMCP-505)
+
+`KMS_PROVIDER=vault` przenosi klucz szyfrujący (KEK) do Vaulta: proces widzi tylko klucze danych (DEK) w chwili szyfrowania i odszyfrowania, a KEK nigdy z Vaulta nie wychodzi. W bazie leży szyfrogram Vaulta (`vault:v<n>:...`), który zawiera wersję klucza, więc rotacja klucza transit nie psuje istniejących poświadczeń.
+
+Po stronie Vaulta: włącz silnik `transit`, utwórz klucz (`vault write -f transit/keys/onemcp`) i polityką daj tokenowi tylko `update` na `transit/encrypt/onemcp` i `transit/decrypt/onemcp`. Używaj tokenu okresowego albo Vault Agenta: wygasły token zatrzymuje odszyfrowanie poświadczeń. `VAULT_ADDR` musi być `https://` (produkcja odmawia startu inaczej).
+
+**Migracja bez przestoju** (poświadczenia zaszyfrowane kluczem lokalnym):
+
+1. Ustaw `KMS_PROVIDER=vault` i `VAULT_*`, **zostaw** `KMS_LOCAL_MASTER_KEY`. Nowe poświadczenia trafiają do Vaulta, stare nadal się odszyfrowują.
+2. Sprawdź plan: `docker compose -f deploy/compose.prod.yml exec api node apps/api/dist/cli/kms-rewrap.js --dry-run`.
+3. Uruchom bez `--dry-run`. Narzędzie jest idempotentne, można je przerwać i powtórzyć. Zapisuje wiersz dopiero po sprawdzeniu, że nowy szyfrogram się odszyfrowuje, nie zatrzymuje się na pojedynczym błędzie i wypisuje tylko identyfikatory (nigdy kluczy). Kod wyjścia 1 oznacza, że któryś wiersz się nie udał.
+4. Gdy raport pokazuje `alreadyCurrent` równe liczbie poświadczeń i `failed: []`, usuń `KMS_LOCAL_MASTER_KEY` i wdróż ponownie.
+
+Zachowaj kopię starego klucza lokalnego do końca migracji: bez niego nieprzepisane poświadczenia są nieodczytywalne.
+
 ## Aktualizacja
 
 ```bash
@@ -133,4 +148,4 @@ Monitoruj co najmniej: wolne miejsce na dysku (wolumeny i backupy), `readyz` obu
 ## Znane ograniczenia MVP
 
 - Jedna VM oznacza brak wysokiej dostępności (ADR-0011). Przed umową z SLA potrzebne są zarządzany Postgres, Redis HA (OMCP-1004) i co najmniej dwie instancje gateway.
-- `KMS_PROVIDER=local`: klucz główny leży w pliku `.env` na serwerze. Docelowo zewnętrzny KMS (GCP/AWS) lub Vault.
+- `KMS_PROVIDER=local`: klucz główny leży w pliku `.env` na serwerze. Zewnętrzny KMS to Vault Transit (poniżej); adaptery AWS/GCP KMS nie istnieją w tym buildzie, a produkcja odmawia startu z nimi.
