@@ -89,6 +89,16 @@ export const ApiEnvSchema = z
     MAIL_FROM: z.string().default('onemcp <no-reply@localhost>'),
     /** Invitations per org per hour (abuse and spam guard). */
     INVITE_MAX_PER_HOUR: z.coerce.number().int().min(1).default(20),
+    /**
+     * Platform admins must sign in with a second factor (TOTP, OMCP-904) to reach admin routes. Unset means
+     * "on in production, off elsewhere"; `false` is refused in production.
+     */
+    ADMIN_MFA_REQUIRED: z
+      .enum(['true', 'false', '1', '0', ''])
+      .optional()
+      .transform((v) => (v === undefined || v === '' ? undefined : v === 'true' || v === '1')),
+    /** MFA code attempts per user per 5 minutes (brute-force guard on the 6-digit code). */
+    MFA_THROTTLE_MAX: z.coerce.number().int().min(1).default(5),
     /** Invitation link previews and accepts per IP per 5 minutes (brute-force guard on the token). */
     INVITE_ACCEPT_MAX_PER_5MIN: z.coerce.number().int().min(1).default(30),
   })
@@ -101,6 +111,12 @@ export const ApiEnvSchema = z
       });
     }
     if (e.NODE_ENV === 'production') {
+      if (e.ADMIN_MFA_REQUIRED === false)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['ADMIN_MFA_REQUIRED'],
+          message: 'cannot be disabled in production',
+        });
       if (e.MAIL_TRANSPORT !== 'smtp')
         ctx.addIssue({
           code: 'custom',
@@ -132,6 +148,10 @@ export const ApiEnvSchema = z
   });
 
 export type ApiConfig = z.infer<typeof ApiEnvSchema>;
+
+/** Whether platform admins need a verified second factor (on by default in production). */
+export const adminMfaRequired = (cfg: Pick<ApiConfig, 'ADMIN_MFA_REQUIRED' | 'NODE_ENV'>) =>
+  cfg.ADMIN_MFA_REQUIRED ?? cfg.NODE_ENV === 'production';
 export const CONFIG = Symbol('API_CONFIG');
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {

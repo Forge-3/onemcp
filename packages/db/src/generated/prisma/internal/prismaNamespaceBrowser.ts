@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Org: 'Org',
   User: 'User',
+  UserMfa: 'UserMfa',
   Membership: 'Membership',
   Invitation: 'Invitation',
   ApiKey: 'ApiKey',
@@ -122,6 +123,23 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const UserMfaScalarFieldEnum = {
+  userId: 'userId',
+  ciphertext: 'ciphertext',
+  iv: 'iv',
+  authTag: 'authTag',
+  dekWrapped: 'dekWrapped',
+  kmsProvider: 'kmsProvider',
+  kmsKeyId: 'kmsKeyId',
+  enabledAt: 'enabledAt',
+  lastStep: 'lastStep',
+  recoveryHashes: 'recoveryHashes',
+  createdAt: 'createdAt'
+} as const
+
+export type UserMfaScalarFieldEnum = (typeof UserMfaScalarFieldEnum)[keyof typeof UserMfaScalarFieldEnum]
 
 
 export const MembershipScalarFieldEnum = {

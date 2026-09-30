@@ -11,6 +11,7 @@ export const router = createRouter({
       meta: { public: true },
     },
     { path: '/', component: () => import('./views/OverviewView.vue') },
+    { path: '/security', component: () => import('./views/SecurityView.vue') },
     { path: '/connect', component: () => import('./views/ConnectView.vue') },
     { path: '/agent', component: () => import('./views/AgentView.vue') },
     { path: '/playground', component: () => import('./views/PlaygroundView.vue') },
@@ -54,5 +55,6 @@ router.beforeEach(async (to) => {
   await restoreSession();
   if (!to.meta.public && !session.user) return { path: '/login', query: { next: to.fullPath } };
   if (to.meta.admin && !session.user?.isPlatformAdmin) return '/';
+  if (to.meta.admin && session.user?.mfaRequired && !session.user.mfa) return '/security';
   return true;
 });

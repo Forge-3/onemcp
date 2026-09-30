@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Org: 'Org',
   User: 'User',
+  UserMfa: 'UserMfa',
   Membership: 'Membership',
   Invitation: 'Invitation',
   ApiKey: 'ApiKey',
@@ -438,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "org" | "user" | "membership" | "invitation" | "apiKey" | "provider" | "connector" | "connectorVersion" | "capability" | "credential" | "policy" | "ledgerAccount" | "ledgerTransaction" | "ledgerEntry" | "reservation" | "usageEvent" | "searchEvent" | "searchClick" | "catalogGap" | "topUp" | "invoice" | "processedStripeEvent" | "auditEvent" | "oAuthClient" | "oAuthCode" | "oAuthRefreshToken"
+    modelProps: "org" | "user" | "userMfa" | "membership" | "invitation" | "apiKey" | "provider" | "connector" | "connectorVersion" | "capability" | "credential" | "policy" | "ledgerAccount" | "ledgerTransaction" | "ledgerEntry" | "reservation" | "usageEvent" | "searchEvent" | "searchClick" | "catalogGap" | "topUp" | "invoice" | "processedStripeEvent" | "auditEvent" | "oAuthClient" | "oAuthCode" | "oAuthRefreshToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -587,6 +588,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserMfa: {
+      payload: Prisma.$UserMfaPayload<ExtArgs>
+      fields: Prisma.UserMfaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserMfaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserMfaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        findFirst: {
+          args: Prisma.UserMfaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserMfaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        findMany: {
+          args: Prisma.UserMfaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>[]
+        }
+        create: {
+          args: Prisma.UserMfaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        createMany: {
+          args: Prisma.UserMfaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserMfaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>[]
+        }
+        delete: {
+          args: Prisma.UserMfaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        update: {
+          args: Prisma.UserMfaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserMfaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserMfaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserMfaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserMfaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        aggregate: {
+          args: Prisma.UserMfaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserMfa>
+        }
+        groupBy: {
+          args: Prisma.UserMfaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMfaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserMfaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMfaCountAggregateOutputType> | number
         }
       }
     }
@@ -2434,6 +2509,23 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const UserMfaScalarFieldEnum = {
+  userId: 'userId',
+  ciphertext: 'ciphertext',
+  iv: 'iv',
+  authTag: 'authTag',
+  dekWrapped: 'dekWrapped',
+  kmsProvider: 'kmsProvider',
+  kmsKeyId: 'kmsKeyId',
+  enabledAt: 'enabledAt',
+  lastStep: 'lastStep',
+  recoveryHashes: 'recoveryHashes',
+  createdAt: 'createdAt'
+} as const
+
+export type UserMfaScalarFieldEnum = (typeof UserMfaScalarFieldEnum)[keyof typeof UserMfaScalarFieldEnum]
+
+
 export const MembershipScalarFieldEnum = {
   id: 'id',
   orgId: 'orgId',
@@ -2938,6 +3030,20 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes[]'
+ */
+export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
+    
+
+
+/**
  * Reference to a field of type 'Role'
  */
 export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
@@ -3004,20 +3110,6 @@ export type EnumConnectorStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'ConnectorStatus[]'
  */
 export type ListEnumConnectorStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConnectorStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Bytes'
- */
-export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
-    
-
-
-/**
- * Reference to a field of type 'Bytes[]'
- */
-export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
     
 
 
@@ -3187,6 +3279,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   org?: Prisma.OrgOmit
   user?: Prisma.UserOmit
+  userMfa?: Prisma.UserMfaOmit
   membership?: Prisma.MembershipOmit
   invitation?: Prisma.InvitationOmit
   apiKey?: Prisma.ApiKeyOmit

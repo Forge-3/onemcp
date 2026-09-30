@@ -10,6 +10,7 @@
  */
 export type * from './models/Org.js'
 export type * from './models/User.js'
+export type * from './models/UserMfa.js'
 export type * from './models/Membership.js'
 export type * from './models/Invitation.js'
 export type * from './models/ApiKey.js'

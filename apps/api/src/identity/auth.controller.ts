@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
 import { withSystem, type Db } from '@onemcp/db';
-import { hashPassword, verifyPassword } from '@onemcp/shared';
+import { hashPassword, verifyPassword, MfaVerify, MfaChallenge, MfaEnable } from '@onemcp/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Redis } from 'ioredis';
 import { z } from 'zod';
@@ -9,8 +9,9 @@ import { auditAction } from '../audit/audit.js';
 import { Public, Session } from '../common/auth.guard.js';
 import { ApiError } from '../common/http-error.js';
 import { parseBody } from '../common/zod.js';
-import { CONFIG, type ApiConfig } from '../config/config.js';
+import { adminMfaRequired, CONFIG, type ApiConfig } from '../config/config.js';
 import { DB, REDIS } from '../infra/tokens.js';
+import { MfaService } from './mfa.service.js';
 import { JwtService, type Role, type SessionClaims } from './jwt.service.js';
 import {
   clearedSessionCookie,
@@ -55,6 +56,7 @@ export class AuthController {
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(JwtService) private readonly jwt: JwtService,
     @Inject(CONFIG) private readonly cfg: ApiConfig,
+    @Inject(MfaService) private readonly mfa: MfaService,
   ) {}
 
   private async throttle(key: string, max: number): Promise<void> {
@@ -65,7 +67,14 @@ export class AuthController {
       throw new ApiError('RATE_LIMITED', 'Too many attempts; try again in a few minutes.');
   }
 
-  private async issue(userId: string, email: string, admin: boolean, orgId?: string) {
+  private async issue(
+    userId: string,
+    email: string,
+    admin: boolean,
+    orgId?: string,
+    mfa = false,
+    expectedVersion?: string,
+  ) {
     const memberships = await withSystem(
       this.db,
       'auth: memberships of the signing-in user',
@@ -78,10 +87,27 @@ export class AuthController {
     );
     const m = orgId ? memberships.find((x) => x.orgId === orgId) : memberships[0];
     if (!m) throw new ApiError('FORBIDDEN', 'No organization membership.');
-    const claims: SessionClaims = { userId, orgId: m.orgId, role: m.role as Role, admin, email };
+    const mfaVersion = mfa ? await this.mfa.sessionVersion(userId) : undefined;
+    if (mfa && (!mfaVersion || mfaVersion !== expectedVersion))
+      throw new ApiError('UNAUTHENTICATED', 'Second factor changed; sign in again.');
+    const claims: SessionClaims = {
+      userId,
+      orgId: m.orgId,
+      role: m.role as Role,
+      admin,
+      email,
+      mfa,
+      ...(mfaVersion ? { mfaVersion } : {}),
+    };
     return {
       token: await this.jwt.signSession(claims),
-      user: { id: userId, email, isPlatformAdmin: admin },
+      user: {
+        id: userId,
+        email,
+        isPlatformAdmin: admin,
+        mfa,
+        mfaRequired: admin && adminMfaRequired(this.cfg),
+      },
       org: { id: m.org.id, name: m.org.name, slug: m.org.slug, role: m.role },
       orgs: memberships.map((x) => ({ id: x.org.id, name: x.org.name, role: x.role })),
     };
@@ -155,11 +181,97 @@ export class AuthController {
         'scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
     );
     if (!user || !ok) throw new ApiError('UNAUTHENTICATED', 'Invalid email or password.');
+    // The password alone is not a session for an account with a second factor.
+    if (await this.mfa.isEnabled(user.id)) {
+      reply.status(200);
+      return { mfaRequired: true, mfaToken: await this.jwt.signMfaPending(user.id, b.orgId) };
+    }
     return this.respond(
       req,
       reply,
       await this.issue(user.id, user.email, user.isPlatformAdmin, b.orgId),
     );
+  }
+
+  /** Second step of sign-in: the pending token from `login` plus an authenticator or recovery code. */
+  @Public()
+  @Post('auth/mfa/verify')
+  async mfaVerify(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const b = parseBody(MfaVerify, body);
+    await this.throttle(`mfa-ip:${req.ip}`, this.cfg.AUTH_THROTTLE_MAX * 3);
+    const pending = await this.jwt.verifyMfaPending(b.mfaToken).catch(() => {
+      throw new ApiError('UNAUTHENTICATED', 'Sign-in expired; start again.');
+    });
+    const version = await this.mfa.verify(pending.userId, {
+      code: b.code,
+      recoveryCode: b.recoveryCode,
+    });
+    if (version !== (await this.mfa.sessionVersion(pending.userId)))
+      throw new ApiError('UNAUTHENTICATED', 'Second factor changed; sign in again.');
+    const user = await withSystem(this.db, 'auth: mfa sign-in lookup', (tx) =>
+      tx.user.findUnique({ where: { id: pending.userId } }),
+    );
+    if (!user) throw new ApiError('UNAUTHENTICATED', 'Invalid code.');
+    return this.respond(
+      req,
+      reply,
+      await this.issue(user.id, user.email, user.isPlatformAdmin, pending.orgId, true, version),
+    );
+  }
+
+  @Get('auth/mfa')
+  mfaStatus(@Session() s: SessionClaims) {
+    return this.mfa.status(s.userId);
+  }
+
+  @Post('auth/mfa/setup')
+  mfaSetup(@Session() s: SessionClaims) {
+    return this.mfa.setup(s.userId, s.email);
+  }
+
+  /** Proves the authenticator app has the secret, turns the factor on and upgrades this session. */
+  @Post('auth/mfa/enable')
+  async mfaEnable(
+    @Session() s: SessionClaims,
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const b = parseBody(MfaEnable, body);
+    const { recoveryCodes, mfaVersion } = await this.mfa.enable(s.userId, b.code);
+    await withSystem(this.db, 'mfa: audit enable', (tx) =>
+      auditAction(tx, s, 'user.mfa_enabled', s.userId, {}),
+    );
+    const r = await this.issue(s.userId, s.email, s.admin, s.orgId, true, mfaVersion);
+    await this.revoke(s);
+    return { ...this.respond(req, reply, r), recoveryCodes };
+  }
+
+  @Post('auth/mfa/recovery-codes')
+  async mfaRecoveryCodes(@Session() s: SessionClaims, @Body() body: unknown) {
+    const b = parseBody(MfaChallenge, body);
+    return { recoveryCodes: await this.mfa.regenerateRecoveryCodes(s.userId, b) };
+  }
+
+  @Post('auth/mfa/disable')
+  async mfaDisable(
+    @Session() s: SessionClaims,
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const b = parseBody(MfaChallenge, body);
+    await this.mfa.disable(s.userId, b);
+    await withSystem(this.db, 'mfa: audit disable', (tx) =>
+      auditAction(tx, s, 'user.mfa_disabled', s.userId, {}),
+    );
+    const r = await this.issue(s.userId, s.email, s.admin, s.orgId, false);
+    await this.revoke(s);
+    return this.respond(req, reply, r);
   }
 
   @Post('auth/switch-org')
@@ -170,7 +282,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const b = parseBody(SwitchOrg, body);
-    const r = await this.issue(s.userId, s.email, s.admin, b.orgId);
+    const r = await this.issue(s.userId, s.email, s.admin, b.orgId, s.mfa === true, s.mfaVersion);
     await this.revoke(s);
     return this.respond(req, reply, r);
   }
@@ -198,7 +310,7 @@ export class AuthController {
 
   @Get('me')
   async me(@Session() s: SessionClaims) {
-    const r = await this.issue(s.userId, s.email, s.admin, s.orgId);
+    const r = await this.issue(s.userId, s.email, s.admin, s.orgId, s.mfa === true, s.mfaVersion);
     return { user: r.user, org: r.org, orgs: r.orgs };
   }
 }

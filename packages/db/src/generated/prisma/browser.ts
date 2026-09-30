@@ -28,6 +28,12 @@ export type Org = Prisma.OrgModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model UserMfa
+ * TOTP second factor (OMCP-904). The secret is envelope-encrypted like a Credential; `enabledAt` stays null
+ * until the first valid code proves the authenticator app has it. `lastStep` blocks replay of a used code.
+ */
+export type UserMfa = Prisma.UserMfaModel
+/**
  * Model Membership
  * 
  */

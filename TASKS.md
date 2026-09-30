@@ -177,8 +177,9 @@
   - Stan 2026-09-30: `infra/k6/run-slo.sh` startuje prawdziwy gateway na zmigrowanej bazie z opublikowanymi konektorami, robi wywołanie próbne (czytelny błąd konfiguracji zamiast tysiąca porażek) i uruchamia scenariusz `search` z progami p95 < 50 ms, błędy < 1%, checks > 99%. Uruchomione lokalnie: **p95 = 2,91 ms, 0% błędów, 1001 z 1001 sprawdzeń przy 50 żądaniach/s**. Job `slo` w CI gotowy, jeszcze nie uruchomiony na GitHubie. Scenariusz `call` celowo poza CI (żywy upstream uzależniłby bramkę od cudzej dostępności).
 - [~] OMCP-903 🔒 Pentest zewnętrzny i ASVS L2 checklist
   - Stan: samoocena ASVS L2 (docs/asvs-l2.md); pentest zewnętrzny, otwarte.
-- [ ] OMCP-904 SSO (SAML/OIDC), SCIM
-  - Stan: nie rozpoczęte.
+- [~] OMCP-904 🔒 MFA administratorów, SSO (SAML/OIDC), SCIM
+  - DoD części MFA: TOTP z KMS, jednorazowe recovery, limity prób, rozdzielenie tokenów, MFA wymagane dla operatora na produkcji, UI konfiguracji i drugiego kroku, reset z audytem, migracja KMS, testy negatywne i wyścigów.
+  - Stan: MFA TOTP wdrożone w kodzie (API i web), wymóg w produkcji bez możliwości wyłączenia, zaszyfrowane sekrety, CAS kroku i atomowe recovery, sesje powiązane z czynnikiem (reset odbiera dostęp starym sesjom), konfiguracja i jednorazowy pokaz kodów w `/security`; `kms-rewrap` obejmuje UserMfa. Testy e2e i kontrole mutacyjne, procedura awaryjna w `docs/mfa.md`, ADR-0016. SSO SAML/OIDC i SCIM pozostają otwarte.
 - [~] OMCP-905 Helm chart, obrazy distroless, tryb air-gapped
   - Stan: Dockerfile (runtime + web/nginx), compose z profilem `app`; distroless, Helm, air-gapped, otwarte (embeddingi działają offline).
 - [~] OMCP-906 Dokumentacja zgodności: DORA, NIS2, KNF, RODO

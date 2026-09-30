@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from './config.js';
+import { adminMfaRequired, loadConfig } from './config.js';
 
 const prodEnv = (): NodeJS.ProcessEnv => ({
   NODE_ENV: 'production',
@@ -18,6 +18,14 @@ const prodEnv = (): NodeJS.ProcessEnv => ({
 });
 
 describe('api production config', () => {
+  it('requires admin MFA in production and rejects disabling it', () => {
+    expect(adminMfaRequired(loadConfig(prodEnv()))).toBe(true);
+    expect(() => loadConfig({ ...prodEnv(), ADMIN_MFA_REQUIRED: 'false' })).toThrow(
+      /ADMIN_MFA_REQUIRED/,
+    );
+    expect(adminMfaRequired(loadConfig({ ...prodEnv(), NODE_ENV: 'test' }))).toBe(false);
+  });
+
   it('starts with random secrets and https URLs', () => {
     expect(loadConfig(prodEnv()).NODE_ENV).toBe('production');
   });

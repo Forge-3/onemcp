@@ -30,7 +30,13 @@ export interface OrgRef {
 }
 
 export interface SessionInfo {
-  user: { id: string; email: string; isPlatformAdmin: boolean } | null;
+  user: {
+    id: string;
+    email: string;
+    isPlatformAdmin: boolean;
+    mfa?: boolean;
+    mfaRequired?: boolean;
+  } | null;
   org: OrgRef | null;
   orgs: OrgRef[];
 }
@@ -96,6 +102,10 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   if (!res.ok) {
     const err = (data as { error?: { code?: string; message?: string } } | null)?.error;
     if (res.status === 401 && session.user) clearSession();
+    if (res.status === 403 && err?.message?.startsWith('MFA_REQUIRED:')) {
+      const { router } = await import('../router');
+      if (router.currentRoute.value.path !== '/security') void router.push('/security');
+    }
     throw new ApiError(res.status, err?.code ?? 'ERROR', err?.message ?? res.statusText);
   }
   return data as T;
