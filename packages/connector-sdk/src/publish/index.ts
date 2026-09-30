@@ -193,6 +193,10 @@ async function publishTx(
       },
     });
 
+    // Two publishes of a NEW slug can both pass the check above; the upsert then hands the loser the row the
+    // winner created. Never attach a version to a connector someone else owns: roll the transaction back.
+    if ((connector.ownerOrgId ?? null) !== ownerOrgId) throw new OwnershipConflict();
+
     let version = await tx.connectorVersion.findUnique({
       where: { connectorId_manifestHash: { connectorId: connector.id, manifestHash } },
     });
