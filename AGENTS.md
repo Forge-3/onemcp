@@ -1,4 +1,4 @@
-# AGENTS.md — zasady dla agentów AI pracujących nad onemcp
+# AGENTS.md, zasady dla agentów AI pracujących nad onemcp
 
 Plik czytają Claude Code (przez `CLAUDE.md`), DeepSeek Harness, Codex i inne agenty. Obowiązuje też ludzi.
 
@@ -32,7 +32,7 @@ Plik czytają Claude Code (przez `CLAUDE.md`), DeepSeek Harness, Codex i inne ag
 
 ## 4. Jakość i testy
 
-- TypeScript `strict`, bez `any` (wyjątki tylko z komentarzem `// eslint-disable-next-line … — powód`).
+- TypeScript `strict`, bez `any` (wyjątki tylko z komentarzem `// eslint-disable-next-line …, powód`).
 - Każde zadanie ma testy. Kod oznaczony 🔒 lub 💰 w TASKS.md wymaga testów negatywnych: nadużycie, idempotencja, wyścig.
 - Przed oddaniem uruchom: `pnpm format:check && pnpm -r lint && pnpm -r typecheck && pnpm test`.
 - Na ścieżce krytycznej gateway (auth → call) nie dodawaj synchronicznych zapytań do Postgresa bez uzasadnienia. Każda zmiana tej ścieżki wymaga pomiaru (benchmark lub k6) i wyniku w opisie PR.

@@ -2,7 +2,7 @@
 
 # US Treasury FiscalData
 
-US government finance data — national debt and average interest rates on Treasury securities.
+US government finance data, national debt and average interest rates on Treasury securities.
 
 - Provider: `us_treasury` (verified), adapter `http-manifest`
 - Hosty (egress allowlist): `api.fiscaldata.treasury.gov`

@@ -127,7 +127,7 @@ export class SafeHttpClient {
     for (let hop = 0; ; hop++) {
       const { privateOk } = this.checkUrl(url, req.allowHosts);
       if (!privateOk) {
-        // Literal IPs never go through lookup — check them here. Hostnames are checked in `lookup`.
+        // Literal IPs never go through lookup, check them here. Hostnames are checked in `lookup`.
         if (isIP(url.hostname.replace(/^\[|\]$/g, ''))) await this.resolveChecked(url.hostname);
         // With a proxy the proxy resolves DNS; pre-check (no pinning possible).
         if (this.opts.proxyUrl) await this.resolveChecked(url.hostname);

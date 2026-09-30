@@ -6,7 +6,7 @@ provider:
   name: Solana JSON-RPC (public node)
   homepage: https://solana.com
   trust_tier: community
-  description: Keyless Solana mainnet JSON-RPC via the public endpoint — slot, SOL balance. Read-only.
+  description: Keyless Solana mainnet JSON-RPC via the public endpoint, slot, SOL balance. Read-only.
 
 adapter: http-manifest
 

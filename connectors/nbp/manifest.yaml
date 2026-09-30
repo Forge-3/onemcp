@@ -21,7 +21,7 @@ defaults:
 legal:
   resale_approved: false
   tos_url: https://api.nbp.pl
-  notes: 'Dane publiczne NBP, bez opłat. Brak odsprzedaży — udostępniamy bezpłatnie.'
+  notes: 'Dane publiczne NBP, bez opłat. Brak odsprzedaży, udostępniamy bezpłatnie.'
 
 capabilities:
   - id: nbp.rates.current

@@ -9,7 +9,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { FastifyRequest } from 'fastify';
 import type { Redis } from 'ioredis';
-import { CONFIG, type ApiConfig } from '../config/config.js';
+import { adminMfaRequired, CONFIG, type ApiConfig } from '../config/config.js';
 import { JwtService, type Role, type SessionClaims } from '../identity/jwt.service.js';
 import {
   allowedOrigins,
@@ -19,6 +19,7 @@ import {
   sessionCookieName,
 } from '../identity/session-cookie.js';
 import { REDIS } from '../infra/tokens.js';
+import { MfaService } from '../identity/mfa.service.js';
 import { ApiError } from './http-error.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -46,15 +47,18 @@ export const Session = createParamDecorator((_: unknown, ctx: ExecutionContext):
 export class AuthGuard implements CanActivate {
   private readonly origins: Set<string>;
   private readonly cookieName: string;
+  private readonly mfaRequired: boolean;
 
   constructor(
     @Inject(Reflector) private readonly reflector: Reflector,
     @Inject(JwtService) private readonly jwt: JwtService,
     @Inject(CONFIG) cfg: ApiConfig,
     @Inject(REDIS) private readonly redis: Redis,
+    @Inject(MfaService) private readonly mfa: MfaService,
   ) {
     this.origins = allowedOrigins(cfg);
     this.cookieName = sessionCookieName(cfg);
+    this.mfaRequired = adminMfaRequired(cfg);
   }
 
   /** Bearer token (API clients) or the dashboard session cookie (CSRF-checked). */
@@ -85,11 +89,26 @@ export class AuthGuard implements CanActivate {
     if (req.session.sid && (await this.redis.exists(revokedSessionKey(req.session.sid)))) {
       throw new ApiError('UNAUTHENTICATED', 'Session signed out.');
     }
-    if (this.reflector.getAllAndOverride<boolean>(PLATFORM_ADMIN, targets) && !req.session.admin) {
-      throw new ApiError('FORBIDDEN', 'Platform admin only.');
+    if (
+      req.session.mfa &&
+      (!req.session.mfaVersion ||
+        req.session.mfaVersion !== (await this.mfa.sessionVersion(req.session.userId)))
+    ) {
+      throw new ApiError('UNAUTHENTICATED', 'Second factor changed; sign in again.');
+    }
+    // An admin whose sign-in skipped the second factor is an ordinary member until it is done: no admin
+    // routes and no admin bypass of the org role checks.
+    const adminOk = req.session.admin && (!this.mfaRequired || req.session.mfa === true);
+    if (this.reflector.getAllAndOverride<boolean>(PLATFORM_ADMIN, targets) && !adminOk) {
+      throw new ApiError(
+        'FORBIDDEN',
+        req.session.admin
+          ? 'MFA_REQUIRED: platform admins must sign in with a second factor.'
+          : 'Platform admin only.',
+      );
     }
     const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES, targets);
-    if (roles && !roles.includes(req.session.role) && !req.session.admin) {
+    if (roles && !roles.includes(req.session.role) && !adminOk) {
       throw new ApiError('FORBIDDEN', `Requires role: ${roles.join(' or ')}.`);
     }
     return true;

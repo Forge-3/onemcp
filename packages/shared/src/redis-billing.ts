@@ -10,6 +10,8 @@ export const billingKeys = {
   reservation: (orgId: string, id: string) => `omcp:resv:{${orgId}}:${id}`,
   expiryIndex: 'omcp:resv:expiry',
   appliedCredits: (orgId: string) => `omcp:credits:{${orgId}}`,
+  /** Last reconciliation mismatch seen for an org (`redis:ledger`); a repair needs it twice in a row. */
+  reconcileSuspect: (orgId: string) => `omcp:recon:{${orgId}}:suspect`,
   spendDay: (orgId: string, day: string) => `omcp:spend:{${orgId}}:d:${day}`,
   spendMonth: (orgId: string, month: string) => `omcp:spend:{${orgId}}:m:${month}`,
   keySpendDay: (orgId: string, keyId: string, day: string) =>
@@ -33,6 +35,17 @@ const FMT = `local function s(x) return string.format('%.0f', x) end`;
 export const LUA_INIT = `
 if redis.call('EXISTS', KEYS[1]) == 1 then return 0 end
 redis.call('HSET', KEYS[1], 'wallet', ARGV[1], 'held', 0, 'limit', ARGV[2], 'mode', ARGV[3])
+return 1`;
+
+/**
+ * Compare-and-set of the mirrored wallet (reconciliation repair, OMCP-1004). KEYS: bal. ARGV: expected, ledger.
+ * Only writes when the wallet still holds the value the reconciler observed, so a capture or credit that
+ * landed in between wins and the repair is skipped instead of overwriting it. Returns 1 when repaired.
+ */
+export const LUA_REPAIR_WALLET = `
+if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end
+if redis.call('HGET', KEYS[1], 'wallet') ~= ARGV[1] then return 0 end
+redis.call('HSET', KEYS[1], 'wallet', ARGV[2])
 return 1`;
 
 /**
@@ -68,7 +81,7 @@ return {'OK'}`;
 /**
  * KEYS: bal, resv, expiryIndex, spendDay, spendMonth, keySpendDay, keySpendMonth, stream
  * ARGV: actual, member, spendTtlS, captureEventJson
- * Returns {'OK'} | {'LATE'} (reservation already swept — still charged, still posted).
+ * Returns {'OK'} | {'LATE'} (reservation already swept, still charged, still posted).
  */
 export const LUA_CAPTURE = `
 local exists = redis.call('EXISTS', KEYS[2])

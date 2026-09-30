@@ -85,7 +85,7 @@ export class ExecutorService {
     ctx: RequestContext,
     id: string,
   ): Promise<{ cap: RuntimeCapability; org: OrgInfo }> {
-    const cap = this.catalog.get(id);
+    const cap = this.catalog.get(id, ctx.orgId);
     if (!cap) throw new OnemcpError('NOT_FOUND', `Unknown capability "${id}"; use onemcp_search.`);
     const org = await this.orgs.get(ctx.orgId);
     if (!isAllowedByPolicy(org, id)) {
@@ -288,7 +288,7 @@ export class ExecutorService {
   }
 
   /**
-   * OMCP-603 (MVP scope): direct connection details for capabilities that allow handoff — only
+   * OMCP-603 (MVP scope): direct connection details for capabilities that allow handoff, only
    * `mcp-upstream` tools of servers without credentials (free). onemcp neither sees nor bills the data.
    * BYOK/short-lived-token handoff needs upstream token exchange and stays out of the MVP.
    */

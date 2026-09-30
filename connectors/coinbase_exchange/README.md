@@ -2,7 +2,7 @@
 
 # Coinbase Exchange (market data)
 
-Coinbase Exchange public market data — ticker, 24h stats, order book. Read-only.
+Coinbase Exchange public market data, ticker, 24h stats, order book. Read-only.
 
 - Provider: `coinbase_exchange` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `api.exchange.coinbase.com`

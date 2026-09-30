@@ -73,7 +73,7 @@ const dsh = computed(
   </PageHeader>
   <ErrorNote :error="error" />
   <p v-if="key.startsWith('omcp_live_…')" class="mb-4 text-sm text-muted">
-    Wygeneruj klucz — wklei się do konfiguracji poniżej. Klucz pokazujemy tylko raz. Klienci z OAuth
+    Wygeneruj klucz, wklei się do konfiguracji poniżej. Klucz pokazujemy tylko raz. Klienci z OAuth
     (np. Claude.ai, MCP Inspector) mogą też zalogować się bez klucza: wystarczy URL
     <code class="mono">{{ mcpUrl }}</code
     >.
@@ -82,13 +82,13 @@ const dsh = computed(
     v-else
     class="mb-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200"
   >
-    Klucz utworzony. Skopiuj go teraz — nie pokażemy go ponownie.
+    Klucz utworzony. Skopiuj go teraz, nie pokażemy go ponownie.
   </div>
   <div class="grid gap-4 xl:grid-cols-2">
     <div class="space-y-2">
       <h3 class="font-semibold">Claude Code</h3>
       <CopyBlock title="terminal" :code="claudeCli" />
-      <CopyBlock title=".mcp.json (w repo — nie commituj klucza)" :code="claudeCode" />
+      <CopyBlock title=".mcp.json (w repo, nie commituj klucza)" :code="claudeCode" />
     </div>
     <div class="space-y-2">
       <h3 class="font-semibold">Claude Desktop (most stdio: @onemcp/cli)</h3>
@@ -107,12 +107,12 @@ const dsh = computed(
     <h3 class="mb-2 font-semibold text-white">Jak agent korzysta z onemcp</h3>
     <ol class="list-decimal space-y-1 pl-5">
       <li><b>onemcp_search</b> „cena ETH” → krótkie karty (id, argumenty, koszt).</li>
-      <li><b>onemcp_describe</b> — tylko gdy argumenty są niejasne.</li>
+      <li><b>onemcp_describe</b>: tylko gdy argumenty są niejasne.</li>
       <li>
         <b>onemcp_call</b> z <code>fields</code> i <code>max_tokens</code> →
         <code>{'{'}data, meta:{'{'}cost, cached{'}'}, untrusted:true{'}'}</code>.
       </li>
-      <li><b>onemcp_balance</b> — saldo i limity.</li>
+      <li><b>onemcp_balance</b>: saldo i limity.</li>
     </ol>
   </div>
 </template>

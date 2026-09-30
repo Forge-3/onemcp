@@ -82,6 +82,10 @@ capabilities:
 | `capabilities[].examples`                             | przykładowe argumenty (playground, `describe`)                                             |
 | `capabilities[].handoff`                              | `allowed \| forbidden` (domyślnie `forbidden`)                                             |
 | `capabilities[].tool` + `mcp.url` + `mcp.tool_hashes` | adapter `mcp-upstream`; **każde** narzędzie musi mieć przypięty hash (`import-mcp`)        |
+| `provider.contact`, `provider.support_url`            | kontakt do właściciela API (e-mail lub URL) i strona wsparcia; informacyjne                |
+| `version`                                             | wersja opisu API zadeklarowana przez właściciela (semver, np. `1.2.0`); informacyjna       |
+| `source_url`                                          | skąd wygenerowano manifest (np. URL dokumentu OpenAPI); pochodzenie, nie jest pobierane    |
+| `pricing.seller_per_call_micros`                      | cena dewelopera za wywołanie; tylko dla konektorów z właścicielem (zob. niżej)             |
 
 Szablony: wartość będąca w całości `{{args.x}}` wstawiana jest jako surowa wartość JSON (w `body`) albo pomijana, gdy argumentu brak (query, nagłówki). Wartości domyślne z `input_schema.default` uzupełnia walidator. Uwaga: JSONB nie zachowuje kolejności kluczy `query`.
 
@@ -93,6 +97,22 @@ Szablony: wartość będąca w całości `{{args.x}}` wstawiana jest jako surowa
 - `egress.allow_hosts` jest wymagane i sprawdzane także po redirectach.
 - `auth.credential` wskazuje na `Credential`. Sekretów nigdy nie ma w manifeście.
 - `legal.resale_approved: false` przy płatnym `pricing`: konektor da się opublikować tylko jako `byok: required`.
+
+## Konektory deweloperów (OMCP-1201)
+
+Konektor może mieć **właściciela** (organizację). Własność i widoczność są w bazie (`Connector.ownerOrgId`, `Connector.visibility`), a **nie** w manifeście: deweloper nie może w manifeście ogłosić się właścicielem ani ustawić własnego udziału platformy.
+
+| Zasada                                                                                                                     | Egzekwowane w                                     |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| slug konektora dewelopera zaczyna się od `x_` (`DEVELOPER_SLUG_PREFIX`); konektory platformy nie mogą używać tego prefiksu | `ownershipIssues` (publikacja)                    |
+| slug jest przypisany do pierwszego właściciela; publikacja pod cudzym slugiem jest odrzucana (bez ujawniania właściciela)  | `publishManifest` (transakcja)                    |
+| deweloper nie ustawia `upstream_per_call_micros` (to nasz koszt) ani nie zatwierdza własnej wersji                         | `ownershipIssues`                                 |
+| `seller_per_call_micros` wolno ustawić tylko przy właścicielu i nie razem z `upstream_per_call_micros`                     | `ownershipIssues`, schemat manifestu              |
+| `provider.trust_tier` jest ignorowany: konektory dewelopera są zawsze `community`                                          | `publishManifest`                                 |
+| nowy konektor dewelopera jest `private` (widoczny i wywoływalny tylko przez własną org), `public` po review platformy      | `Connector.visibility` + RLS `catalog_visibility` |
+| udział platformy w cenie dewelopera to `Connector.revenueShareBps` (brak = domyślny), ustawia go platforma                 | baza (0–10000, `CHECK`)                           |
+
+RLS: `Connector` jest widoczny publicznie albo dla właściciela, a `ConnectorVersion` i `Capability` dziedziczą widoczność przez podzapytanie, więc prywatnego manifestu nie da się odczytać „bocznymi drzwiami”. Zapisy do katalogu wymagają kontekstu właściciela albo `withSystem` (płaszczyzna sterowania). Wyliczanie ceny z `seller_per_call_micros` i podział przychodu w ledgerze to OMCP-1203.
 
 ## Adaptery
 

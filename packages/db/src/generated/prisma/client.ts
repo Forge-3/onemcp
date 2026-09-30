@@ -52,10 +52,22 @@ export type Org = Prisma.OrgModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model UserMfa
+ * TOTP second factor (OMCP-904). The secret is envelope-encrypted like a Credential; `enabledAt` stays null
+ * until the first valid code proves the authenticator app has it. `lastStep` blocks replay of a used code.
+ */
+export type UserMfa = Prisma.UserMfaModel
+/**
  * Model Membership
  * 
  */
 export type Membership = Prisma.MembershipModel
+/**
+ * Model Invitation
+ * Invitation of an e-mail address to an org (OMCP-809). Only a hash of the one-time token is stored; the
+ * token travels by e-mail. At most one pending invitation per (org, email): a partial unique index in SQL.
+ */
+export type Invitation = Prisma.InvitationModel
 /**
  * Model ApiKey
  * 
@@ -116,6 +128,22 @@ export type Reservation = Prisma.ReservationModel
  * 
  */
 export type UsageEvent = Prisma.UsageEventModel
+/**
+ * Model SearchEvent
+ * One onemcp_search of an agent (OMCP-1302). Text is scrubbed in the gateway; kept 90 days.
+ */
+export type SearchEvent = Prisma.SearchEventModel
+/**
+ * Model SearchClick
+ * A call that followed a search returning that capability (a "click"), attributed by the api worker: same
+ * org and key, latest search within 10 minutes. `id` = the UsageEvent id, so attribution is idempotent.
+ */
+export type SearchClick = Prisma.SearchClickModel
+/**
+ * Model CatalogGap
+ * Operator triage of a catalog gap (OMCP-1303). `id` = `<kind>:<value>` (query hash or term).
+ */
+export type CatalogGap = Prisma.CatalogGapModel
 /**
  * Model TopUp
  * 

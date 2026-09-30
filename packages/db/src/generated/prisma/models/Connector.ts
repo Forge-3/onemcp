@@ -20,8 +20,18 @@ export type ConnectorModel = runtime.Types.Result.DefaultSelection<Prisma.$Conne
 
 export type AggregateConnector = {
   _count: ConnectorCountAggregateOutputType | null
+  _avg: ConnectorAvgAggregateOutputType | null
+  _sum: ConnectorSumAggregateOutputType | null
   _min: ConnectorMinAggregateOutputType | null
   _max: ConnectorMaxAggregateOutputType | null
+}
+
+export type ConnectorAvgAggregateOutputType = {
+  revenueShareBps: number | null
+}
+
+export type ConnectorSumAggregateOutputType = {
+  revenueShareBps: number | null
 }
 
 export type ConnectorMinAggregateOutputType = {
@@ -30,6 +40,9 @@ export type ConnectorMinAggregateOutputType = {
   slug: string | null
   adapter: string | null
   currentVersionId: string | null
+  ownerOrgId: string | null
+  visibility: $Enums.ConnectorVisibility | null
+  revenueShareBps: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +53,9 @@ export type ConnectorMaxAggregateOutputType = {
   slug: string | null
   adapter: string | null
   currentVersionId: string | null
+  ownerOrgId: string | null
+  visibility: $Enums.ConnectorVisibility | null
+  revenueShareBps: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,11 +66,22 @@ export type ConnectorCountAggregateOutputType = {
   slug: number
   adapter: number
   currentVersionId: number
+  ownerOrgId: number
+  visibility: number
+  revenueShareBps: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type ConnectorAvgAggregateInputType = {
+  revenueShareBps?: true
+}
+
+export type ConnectorSumAggregateInputType = {
+  revenueShareBps?: true
+}
 
 export type ConnectorMinAggregateInputType = {
   id?: true
@@ -62,6 +89,9 @@ export type ConnectorMinAggregateInputType = {
   slug?: true
   adapter?: true
   currentVersionId?: true
+  ownerOrgId?: true
+  visibility?: true
+  revenueShareBps?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +102,9 @@ export type ConnectorMaxAggregateInputType = {
   slug?: true
   adapter?: true
   currentVersionId?: true
+  ownerOrgId?: true
+  visibility?: true
+  revenueShareBps?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +115,9 @@ export type ConnectorCountAggregateInputType = {
   slug?: true
   adapter?: true
   currentVersionId?: true
+  ownerOrgId?: true
+  visibility?: true
+  revenueShareBps?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -125,6 +161,18 @@ export type ConnectorAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inte
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ConnectorAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ConnectorSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ConnectorMinAggregateInputType
@@ -155,6 +203,8 @@ export type ConnectorGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   _count?: ConnectorCountAggregateInputType | true
+  _avg?: ConnectorAvgAggregateInputType
+  _sum?: ConnectorSumAggregateInputType
   _min?: ConnectorMinAggregateInputType
   _max?: ConnectorMaxAggregateInputType
 }
@@ -165,9 +215,14 @@ export type ConnectorGroupByOutputType = {
   slug: string
   adapter: string
   currentVersionId: string | null
+  ownerOrgId: string | null
+  visibility: $Enums.ConnectorVisibility
+  revenueShareBps: number | null
   createdAt: Date
   updatedAt: Date
   _count: ConnectorCountAggregateOutputType | null
+  _avg: ConnectorAvgAggregateOutputType | null
+  _sum: ConnectorSumAggregateOutputType | null
   _min: ConnectorMinAggregateOutputType | null
   _max: ConnectorMaxAggregateOutputType | null
 }
@@ -196,8 +251,12 @@ export type ConnectorWhereInput = {
   slug?: Prisma.StringFilter<"Connector"> | string
   adapter?: Prisma.StringFilter<"Connector"> | string
   currentVersionId?: Prisma.StringNullableFilter<"Connector"> | string | null
+  ownerOrgId?: Prisma.StringNullableFilter<"Connector"> | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFilter<"Connector"> | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.IntNullableFilter<"Connector"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Connector"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Connector"> | Date | string
+  owner?: Prisma.XOR<Prisma.OrgNullableScalarRelationFilter, Prisma.OrgWhereInput> | null
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
   versions?: Prisma.ConnectorVersionListRelationFilter
   currentVersion?: Prisma.XOR<Prisma.ConnectorVersionNullableScalarRelationFilter, Prisma.ConnectorVersionWhereInput> | null
@@ -209,8 +268,12 @@ export type ConnectorOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   adapter?: Prisma.SortOrder
   currentVersionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerOrgId?: Prisma.SortOrderInput | Prisma.SortOrder
+  visibility?: Prisma.SortOrder
+  revenueShareBps?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  owner?: Prisma.OrgOrderByWithRelationInput
   provider?: Prisma.ProviderOrderByWithRelationInput
   versions?: Prisma.ConnectorVersionOrderByRelationAggregateInput
   currentVersion?: Prisma.ConnectorVersionOrderByWithRelationInput
@@ -225,8 +288,12 @@ export type ConnectorWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ConnectorWhereInput | Prisma.ConnectorWhereInput[]
   providerId?: Prisma.StringFilter<"Connector"> | string
   adapter?: Prisma.StringFilter<"Connector"> | string
+  ownerOrgId?: Prisma.StringNullableFilter<"Connector"> | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFilter<"Connector"> | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.IntNullableFilter<"Connector"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Connector"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Connector"> | Date | string
+  owner?: Prisma.XOR<Prisma.OrgNullableScalarRelationFilter, Prisma.OrgWhereInput> | null
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
   versions?: Prisma.ConnectorVersionListRelationFilter
   currentVersion?: Prisma.XOR<Prisma.ConnectorVersionNullableScalarRelationFilter, Prisma.ConnectorVersionWhereInput> | null
@@ -238,11 +305,16 @@ export type ConnectorOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   adapter?: Prisma.SortOrder
   currentVersionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerOrgId?: Prisma.SortOrderInput | Prisma.SortOrder
+  visibility?: Prisma.SortOrder
+  revenueShareBps?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ConnectorCountOrderByAggregateInput
+  _avg?: Prisma.ConnectorAvgOrderByAggregateInput
   _max?: Prisma.ConnectorMaxOrderByAggregateInput
   _min?: Prisma.ConnectorMinOrderByAggregateInput
+  _sum?: Prisma.ConnectorSumOrderByAggregateInput
 }
 
 export type ConnectorScalarWhereWithAggregatesInput = {
@@ -254,6 +326,9 @@ export type ConnectorScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"Connector"> | string
   adapter?: Prisma.StringWithAggregatesFilter<"Connector"> | string
   currentVersionId?: Prisma.StringNullableWithAggregatesFilter<"Connector"> | string | null
+  ownerOrgId?: Prisma.StringNullableWithAggregatesFilter<"Connector"> | string | null
+  visibility?: Prisma.EnumConnectorVisibilityWithAggregatesFilter<"Connector"> | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.IntNullableWithAggregatesFilter<"Connector"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Connector"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Connector"> | Date | string
 }
@@ -262,8 +337,11 @@ export type ConnectorCreateInput = {
   id?: string
   slug: string
   adapter: string
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.OrgCreateNestedOneWithoutOwnedConnectorsInput
   provider: Prisma.ProviderCreateNestedOneWithoutConnectorsInput
   versions?: Prisma.ConnectorVersionCreateNestedManyWithoutConnectorInput
   currentVersion?: Prisma.ConnectorVersionCreateNestedOneWithoutCurrentOfInput
@@ -275,6 +353,9 @@ export type ConnectorUncheckedCreateInput = {
   slug: string
   adapter: string
   currentVersionId?: string | null
+  ownerOrgId?: string | null
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.ConnectorVersionUncheckedCreateNestedManyWithoutConnectorInput
@@ -284,8 +365,11 @@ export type ConnectorUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.OrgUpdateOneWithoutOwnedConnectorsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutConnectorsNestedInput
   versions?: Prisma.ConnectorVersionUpdateManyWithoutConnectorNestedInput
   currentVersion?: Prisma.ConnectorVersionUpdateOneWithoutCurrentOfNestedInput
@@ -297,6 +381,9 @@ export type ConnectorUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
   currentVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.ConnectorVersionUncheckedUpdateManyWithoutConnectorNestedInput
@@ -308,6 +395,9 @@ export type ConnectorCreateManyInput = {
   slug: string
   adapter: string
   currentVersionId?: string | null
+  ownerOrgId?: string | null
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -316,6 +406,8 @@ export type ConnectorUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -326,6 +418,9 @@ export type ConnectorUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
   currentVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -346,8 +441,15 @@ export type ConnectorCountOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   adapter?: Prisma.SortOrder
   currentVersionId?: Prisma.SortOrder
+  ownerOrgId?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
+  revenueShareBps?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ConnectorAvgOrderByAggregateInput = {
+  revenueShareBps?: Prisma.SortOrder
 }
 
 export type ConnectorMaxOrderByAggregateInput = {
@@ -356,6 +458,9 @@ export type ConnectorMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   adapter?: Prisma.SortOrder
   currentVersionId?: Prisma.SortOrder
+  ownerOrgId?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
+  revenueShareBps?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -366,8 +471,15 @@ export type ConnectorMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   adapter?: Prisma.SortOrder
   currentVersionId?: Prisma.SortOrder
+  ownerOrgId?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
+  revenueShareBps?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ConnectorSumOrderByAggregateInput = {
+  revenueShareBps?: Prisma.SortOrder
 }
 
 export type ConnectorScalarRelationFilter = {
@@ -378,6 +490,48 @@ export type ConnectorScalarRelationFilter = {
 export type ConnectorNullableScalarRelationFilter = {
   is?: Prisma.ConnectorWhereInput | null
   isNot?: Prisma.ConnectorWhereInput | null
+}
+
+export type ConnectorCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.ConnectorCreateWithoutOwnerInput, Prisma.ConnectorUncheckedCreateWithoutOwnerInput> | Prisma.ConnectorCreateWithoutOwnerInput[] | Prisma.ConnectorUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.ConnectorCreateOrConnectWithoutOwnerInput | Prisma.ConnectorCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.ConnectorCreateManyOwnerInputEnvelope
+  connect?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+}
+
+export type ConnectorUncheckedCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.ConnectorCreateWithoutOwnerInput, Prisma.ConnectorUncheckedCreateWithoutOwnerInput> | Prisma.ConnectorCreateWithoutOwnerInput[] | Prisma.ConnectorUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.ConnectorCreateOrConnectWithoutOwnerInput | Prisma.ConnectorCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.ConnectorCreateManyOwnerInputEnvelope
+  connect?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+}
+
+export type ConnectorUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.ConnectorCreateWithoutOwnerInput, Prisma.ConnectorUncheckedCreateWithoutOwnerInput> | Prisma.ConnectorCreateWithoutOwnerInput[] | Prisma.ConnectorUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.ConnectorCreateOrConnectWithoutOwnerInput | Prisma.ConnectorCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.ConnectorUpsertWithWhereUniqueWithoutOwnerInput | Prisma.ConnectorUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.ConnectorCreateManyOwnerInputEnvelope
+  set?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+  disconnect?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+  delete?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+  connect?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+  update?: Prisma.ConnectorUpdateWithWhereUniqueWithoutOwnerInput | Prisma.ConnectorUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.ConnectorUpdateManyWithWhereWithoutOwnerInput | Prisma.ConnectorUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.ConnectorScalarWhereInput | Prisma.ConnectorScalarWhereInput[]
+}
+
+export type ConnectorUncheckedUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.ConnectorCreateWithoutOwnerInput, Prisma.ConnectorUncheckedCreateWithoutOwnerInput> | Prisma.ConnectorCreateWithoutOwnerInput[] | Prisma.ConnectorUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.ConnectorCreateOrConnectWithoutOwnerInput | Prisma.ConnectorCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.ConnectorUpsertWithWhereUniqueWithoutOwnerInput | Prisma.ConnectorUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.ConnectorCreateManyOwnerInputEnvelope
+  set?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+  disconnect?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+  delete?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+  connect?: Prisma.ConnectorWhereUniqueInput | Prisma.ConnectorWhereUniqueInput[]
+  update?: Prisma.ConnectorUpdateWithWhereUniqueWithoutOwnerInput | Prisma.ConnectorUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.ConnectorUpdateManyWithWhereWithoutOwnerInput | Prisma.ConnectorUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.ConnectorScalarWhereInput | Prisma.ConnectorScalarWhereInput[]
 }
 
 export type ConnectorCreateNestedManyWithoutProviderInput = {
@@ -420,6 +574,18 @@ export type ConnectorUncheckedUpdateManyWithoutProviderNestedInput = {
   update?: Prisma.ConnectorUpdateWithWhereUniqueWithoutProviderInput | Prisma.ConnectorUpdateWithWhereUniqueWithoutProviderInput[]
   updateMany?: Prisma.ConnectorUpdateManyWithWhereWithoutProviderInput | Prisma.ConnectorUpdateManyWithWhereWithoutProviderInput[]
   deleteMany?: Prisma.ConnectorScalarWhereInput | Prisma.ConnectorScalarWhereInput[]
+}
+
+export type EnumConnectorVisibilityFieldUpdateOperationsInput = {
+  set?: $Enums.ConnectorVisibility
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type ConnectorCreateNestedOneWithoutVersionsInput = {
@@ -468,12 +634,83 @@ export type ConnectorUncheckedUpdateOneWithoutCurrentVersionNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ConnectorUpdateToOneWithWhereWithoutCurrentVersionInput, Prisma.ConnectorUpdateWithoutCurrentVersionInput>, Prisma.ConnectorUncheckedUpdateWithoutCurrentVersionInput>
 }
 
+export type ConnectorCreateWithoutOwnerInput = {
+  id?: string
+  slug: string
+  adapter: string
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  provider: Prisma.ProviderCreateNestedOneWithoutConnectorsInput
+  versions?: Prisma.ConnectorVersionCreateNestedManyWithoutConnectorInput
+  currentVersion?: Prisma.ConnectorVersionCreateNestedOneWithoutCurrentOfInput
+}
+
+export type ConnectorUncheckedCreateWithoutOwnerInput = {
+  id?: string
+  providerId: string
+  slug: string
+  adapter: string
+  currentVersionId?: string | null
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  versions?: Prisma.ConnectorVersionUncheckedCreateNestedManyWithoutConnectorInput
+}
+
+export type ConnectorCreateOrConnectWithoutOwnerInput = {
+  where: Prisma.ConnectorWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConnectorCreateWithoutOwnerInput, Prisma.ConnectorUncheckedCreateWithoutOwnerInput>
+}
+
+export type ConnectorCreateManyOwnerInputEnvelope = {
+  data: Prisma.ConnectorCreateManyOwnerInput | Prisma.ConnectorCreateManyOwnerInput[]
+  skipDuplicates?: boolean
+}
+
+export type ConnectorUpsertWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.ConnectorWhereUniqueInput
+  update: Prisma.XOR<Prisma.ConnectorUpdateWithoutOwnerInput, Prisma.ConnectorUncheckedUpdateWithoutOwnerInput>
+  create: Prisma.XOR<Prisma.ConnectorCreateWithoutOwnerInput, Prisma.ConnectorUncheckedCreateWithoutOwnerInput>
+}
+
+export type ConnectorUpdateWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.ConnectorWhereUniqueInput
+  data: Prisma.XOR<Prisma.ConnectorUpdateWithoutOwnerInput, Prisma.ConnectorUncheckedUpdateWithoutOwnerInput>
+}
+
+export type ConnectorUpdateManyWithWhereWithoutOwnerInput = {
+  where: Prisma.ConnectorScalarWhereInput
+  data: Prisma.XOR<Prisma.ConnectorUpdateManyMutationInput, Prisma.ConnectorUncheckedUpdateManyWithoutOwnerInput>
+}
+
+export type ConnectorScalarWhereInput = {
+  AND?: Prisma.ConnectorScalarWhereInput | Prisma.ConnectorScalarWhereInput[]
+  OR?: Prisma.ConnectorScalarWhereInput[]
+  NOT?: Prisma.ConnectorScalarWhereInput | Prisma.ConnectorScalarWhereInput[]
+  id?: Prisma.StringFilter<"Connector"> | string
+  providerId?: Prisma.StringFilter<"Connector"> | string
+  slug?: Prisma.StringFilter<"Connector"> | string
+  adapter?: Prisma.StringFilter<"Connector"> | string
+  currentVersionId?: Prisma.StringNullableFilter<"Connector"> | string | null
+  ownerOrgId?: Prisma.StringNullableFilter<"Connector"> | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFilter<"Connector"> | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.IntNullableFilter<"Connector"> | number | null
+  createdAt?: Prisma.DateTimeFilter<"Connector"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Connector"> | Date | string
+}
+
 export type ConnectorCreateWithoutProviderInput = {
   id?: string
   slug: string
   adapter: string
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.OrgCreateNestedOneWithoutOwnedConnectorsInput
   versions?: Prisma.ConnectorVersionCreateNestedManyWithoutConnectorInput
   currentVersion?: Prisma.ConnectorVersionCreateNestedOneWithoutCurrentOfInput
 }
@@ -483,6 +720,9 @@ export type ConnectorUncheckedCreateWithoutProviderInput = {
   slug: string
   adapter: string
   currentVersionId?: string | null
+  ownerOrgId?: string | null
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.ConnectorVersionUncheckedCreateNestedManyWithoutConnectorInput
@@ -514,25 +754,15 @@ export type ConnectorUpdateManyWithWhereWithoutProviderInput = {
   data: Prisma.XOR<Prisma.ConnectorUpdateManyMutationInput, Prisma.ConnectorUncheckedUpdateManyWithoutProviderInput>
 }
 
-export type ConnectorScalarWhereInput = {
-  AND?: Prisma.ConnectorScalarWhereInput | Prisma.ConnectorScalarWhereInput[]
-  OR?: Prisma.ConnectorScalarWhereInput[]
-  NOT?: Prisma.ConnectorScalarWhereInput | Prisma.ConnectorScalarWhereInput[]
-  id?: Prisma.StringFilter<"Connector"> | string
-  providerId?: Prisma.StringFilter<"Connector"> | string
-  slug?: Prisma.StringFilter<"Connector"> | string
-  adapter?: Prisma.StringFilter<"Connector"> | string
-  currentVersionId?: Prisma.StringNullableFilter<"Connector"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"Connector"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Connector"> | Date | string
-}
-
 export type ConnectorCreateWithoutVersionsInput = {
   id?: string
   slug: string
   adapter: string
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.OrgCreateNestedOneWithoutOwnedConnectorsInput
   provider: Prisma.ProviderCreateNestedOneWithoutConnectorsInput
   currentVersion?: Prisma.ConnectorVersionCreateNestedOneWithoutCurrentOfInput
 }
@@ -543,6 +773,9 @@ export type ConnectorUncheckedCreateWithoutVersionsInput = {
   slug: string
   adapter: string
   currentVersionId?: string | null
+  ownerOrgId?: string | null
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -556,8 +789,11 @@ export type ConnectorCreateWithoutCurrentVersionInput = {
   id?: string
   slug: string
   adapter: string
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.OrgCreateNestedOneWithoutOwnedConnectorsInput
   provider: Prisma.ProviderCreateNestedOneWithoutConnectorsInput
   versions?: Prisma.ConnectorVersionCreateNestedManyWithoutConnectorInput
 }
@@ -567,6 +803,9 @@ export type ConnectorUncheckedCreateWithoutCurrentVersionInput = {
   providerId: string
   slug: string
   adapter: string
+  ownerOrgId?: string | null
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.ConnectorVersionUncheckedCreateNestedManyWithoutConnectorInput
@@ -592,8 +831,11 @@ export type ConnectorUpdateWithoutVersionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.OrgUpdateOneWithoutOwnedConnectorsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutConnectorsNestedInput
   currentVersion?: Prisma.ConnectorVersionUpdateOneWithoutCurrentOfNestedInput
 }
@@ -604,6 +846,9 @@ export type ConnectorUncheckedUpdateWithoutVersionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
   currentVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -623,8 +868,11 @@ export type ConnectorUpdateWithoutCurrentVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.OrgUpdateOneWithoutOwnedConnectorsNestedInput
   provider?: Prisma.ProviderUpdateOneRequiredWithoutConnectorsNestedInput
   versions?: Prisma.ConnectorVersionUpdateManyWithoutConnectorNestedInput
 }
@@ -634,9 +882,62 @@ export type ConnectorUncheckedUpdateWithoutCurrentVersionInput = {
   providerId?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.ConnectorVersionUncheckedUpdateManyWithoutConnectorNestedInput
+}
+
+export type ConnectorCreateManyOwnerInput = {
+  id?: string
+  providerId: string
+  slug: string
+  adapter: string
+  currentVersionId?: string | null
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ConnectorUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provider?: Prisma.ProviderUpdateOneRequiredWithoutConnectorsNestedInput
+  versions?: Prisma.ConnectorVersionUpdateManyWithoutConnectorNestedInput
+  currentVersion?: Prisma.ConnectorVersionUpdateOneWithoutCurrentOfNestedInput
+}
+
+export type ConnectorUncheckedUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  currentVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  versions?: Prisma.ConnectorVersionUncheckedUpdateManyWithoutConnectorNestedInput
+}
+
+export type ConnectorUncheckedUpdateManyWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  currentVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConnectorCreateManyProviderInput = {
@@ -644,6 +945,9 @@ export type ConnectorCreateManyProviderInput = {
   slug: string
   adapter: string
   currentVersionId?: string | null
+  ownerOrgId?: string | null
+  visibility?: $Enums.ConnectorVisibility
+  revenueShareBps?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -652,8 +956,11 @@ export type ConnectorUpdateWithoutProviderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.OrgUpdateOneWithoutOwnedConnectorsNestedInput
   versions?: Prisma.ConnectorVersionUpdateManyWithoutConnectorNestedInput
   currentVersion?: Prisma.ConnectorVersionUpdateOneWithoutCurrentOfNestedInput
 }
@@ -663,6 +970,9 @@ export type ConnectorUncheckedUpdateWithoutProviderInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
   currentVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.ConnectorVersionUncheckedUpdateManyWithoutConnectorNestedInput
@@ -673,6 +983,9 @@ export type ConnectorUncheckedUpdateManyWithoutProviderInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   adapter?: Prisma.StringFieldUpdateOperationsInput | string
   currentVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumConnectorVisibilityFieldUpdateOperationsInput | $Enums.ConnectorVisibility
+  revenueShareBps?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -714,8 +1027,12 @@ export type ConnectorSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   slug?: boolean
   adapter?: boolean
   currentVersionId?: boolean
+  ownerOrgId?: boolean
+  visibility?: boolean
+  revenueShareBps?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.Connector$ownerArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   versions?: boolean | Prisma.Connector$versionsArgs<ExtArgs>
   currentVersion?: boolean | Prisma.Connector$currentVersionArgs<ExtArgs>
@@ -728,8 +1045,12 @@ export type ConnectorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   slug?: boolean
   adapter?: boolean
   currentVersionId?: boolean
+  ownerOrgId?: boolean
+  visibility?: boolean
+  revenueShareBps?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.Connector$ownerArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   currentVersion?: boolean | Prisma.Connector$currentVersionArgs<ExtArgs>
 }, ExtArgs["result"]["connector"]>
@@ -740,8 +1061,12 @@ export type ConnectorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   slug?: boolean
   adapter?: boolean
   currentVersionId?: boolean
+  ownerOrgId?: boolean
+  visibility?: boolean
+  revenueShareBps?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.Connector$ownerArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   currentVersion?: boolean | Prisma.Connector$currentVersionArgs<ExtArgs>
 }, ExtArgs["result"]["connector"]>
@@ -752,22 +1077,28 @@ export type ConnectorSelectScalar = {
   slug?: boolean
   adapter?: boolean
   currentVersionId?: boolean
+  ownerOrgId?: boolean
+  visibility?: boolean
+  revenueShareBps?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ConnectorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "slug" | "adapter" | "currentVersionId" | "createdAt" | "updatedAt", ExtArgs["result"]["connector"]>
+export type ConnectorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "slug" | "adapter" | "currentVersionId" | "ownerOrgId" | "visibility" | "revenueShareBps" | "createdAt" | "updatedAt", ExtArgs["result"]["connector"]>
 export type ConnectorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.Connector$ownerArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   versions?: boolean | Prisma.Connector$versionsArgs<ExtArgs>
   currentVersion?: boolean | Prisma.Connector$currentVersionArgs<ExtArgs>
   _count?: boolean | Prisma.ConnectorCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ConnectorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.Connector$ownerArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   currentVersion?: boolean | Prisma.Connector$currentVersionArgs<ExtArgs>
 }
 export type ConnectorIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.Connector$ownerArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
   currentVersion?: boolean | Prisma.Connector$currentVersionArgs<ExtArgs>
 }
@@ -775,6 +1106,7 @@ export type ConnectorIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 export type $ConnectorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Connector"
   objects: {
+    owner: Prisma.$OrgPayload<ExtArgs> | null
     provider: Prisma.$ProviderPayload<ExtArgs>
     versions: Prisma.$ConnectorVersionPayload<ExtArgs>[]
     currentVersion: Prisma.$ConnectorVersionPayload<ExtArgs> | null
@@ -785,6 +1117,9 @@ export type $ConnectorPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     slug: string
     adapter: string
     currentVersionId: string | null
+    ownerOrgId: string | null
+    visibility: $Enums.ConnectorVisibility
+    revenueShareBps: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["connector"]>
@@ -1181,6 +1516,7 @@ readonly fields: ConnectorFieldRefs;
  */
 export interface Prisma__ConnectorClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  owner<T extends Prisma.Connector$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Connector$ownerArgs<ExtArgs>>): Prisma.Prisma__OrgClient<runtime.Types.Result.GetResult<Prisma.$OrgPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   provider<T extends Prisma.ProviderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProviderDefaultArgs<ExtArgs>>): Prisma.Prisma__ProviderClient<runtime.Types.Result.GetResult<Prisma.$ProviderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   versions<T extends Prisma.Connector$versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Connector$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConnectorVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   currentVersion<T extends Prisma.Connector$currentVersionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Connector$currentVersionArgs<ExtArgs>>): Prisma.Prisma__ConnectorVersionClient<runtime.Types.Result.GetResult<Prisma.$ConnectorVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -1218,6 +1554,9 @@ export interface ConnectorFieldRefs {
   readonly slug: Prisma.FieldRef<"Connector", 'String'>
   readonly adapter: Prisma.FieldRef<"Connector", 'String'>
   readonly currentVersionId: Prisma.FieldRef<"Connector", 'String'>
+  readonly ownerOrgId: Prisma.FieldRef<"Connector", 'String'>
+  readonly visibility: Prisma.FieldRef<"Connector", 'ConnectorVisibility'>
+  readonly revenueShareBps: Prisma.FieldRef<"Connector", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Connector", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Connector", 'DateTime'>
 }
@@ -1618,6 +1957,25 @@ export type ConnectorDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many Connectors to delete.
    */
   limit?: number
+}
+
+/**
+ * Connector.owner
+ */
+export type Connector$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Org
+   */
+  select?: Prisma.OrgSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Org
+   */
+  omit?: Prisma.OrgOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrgInclude<ExtArgs> | null
+  where?: Prisma.OrgWhereInput
 }
 
 /**

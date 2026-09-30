@@ -7,5 +7,10 @@ export * from './constants.js';
 export * from './billing-events.js';
 export * from './crypto.js';
 export * from './kms.js';
+export * from './kms-rewrap.js';
+export * from './totp.js';
 export * from './redis-billing.js';
 export * from './prod-config.js';
+export * from './scrub.js';
+
+export * from './mfa.js';

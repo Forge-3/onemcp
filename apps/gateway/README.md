@@ -1,4 +1,4 @@
-# apps/gateway — data plane
+# apps/gateway, data plane
 
 Endpoint MCP `POST /mcp` (Streamable HTTP, bezstanowy) z czterema meta-narzędziami ([docs/meta-tools.md](../../docs/meta-tools.md)). Bez endpointów administracyjnych i webhooków (ADR-0002).
 
@@ -17,7 +17,7 @@ Moduły: `auth` (klucze API z cache LRU + pub/sub, JWT OAuth przez JWKS), `catal
 pnpm demo:start
 npx @modelcontextprotocol/inspector
 # Transport: Streamable HTTP, URL: http://localhost:4000/mcp
-# Header: Authorization = Bearer $(cat .data/demo-api-key)   (albo przejdź przez OAuth — Inspector obsługuje DCR)
+# Header: Authorization = Bearer $(cat .data/demo-api-key)   (albo przejdź przez OAuth, Inspector obsługuje DCR)
 ```
 
 Testy: `pnpm --filter @onemcp/gateway test` (e2e z mock upstreamem przez prawdziwego klienta MCP), benchmark narzutu: `pnpm bench`.

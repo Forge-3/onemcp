@@ -35,7 +35,7 @@ export async function withOrg<T>(db: Db, orgId: string, fn: (tx: Tx) => Promise<
 /**
  * Cross-tenant system context (RLS bypass flag, transaction-local). Only for: API key lookup before the
  * org is known, ledger posting to global accounts, workers (outbox, sweeps, reconciliation), admin.
- * `reason` documents the call site and is required on purpose — grep for `withSystem(`.
+ * `reason` documents the call site and is required on purpose, grep for `withSystem(`.
  */
 export async function withSystem<T>(
   db: Db,

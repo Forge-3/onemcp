@@ -13,17 +13,21 @@ import {
   type SearchCard,
   type SearchOutput,
 } from '@onemcp/shared';
+import type { Logger } from 'pino';
 import type { z } from 'zod';
 import type { AuthResult } from '../auth/auth.service.js';
 import { BudgetService } from '../billing/budget.service.js';
-import { CatalogService, type RuntimeCapability } from '../catalog/catalog.service.js';
+import { CatalogService, isVisibleTo, type RuntimeCapability } from '../catalog/catalog.service.js';
+import { EventsService } from '../events/events.service.js';
 import { CredentialsService } from '../execution/credentials.service.js';
 import { ExecutorService } from '../execution/executor.service.js';
+import { LOGGER } from '../infra/tokens.js';
 import { formatCost, priceCall } from '../execution/pricing.js';
 import { McpUpstreamService } from '../adapters/mcp-upstream.service.js';
 import { MetricsService } from '../observability/metrics.js';
 import { span } from '../observability/tracing.js';
 import { OrgService } from '../policy/org.service.js';
+import { buildSearchEvent, searchOutcome } from './search-analytics.js';
 
 function parse<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
   const r = schema.safeParse(input ?? {});
@@ -48,6 +52,8 @@ export class MetaToolsService {
     @Inject(BudgetService) private readonly budget: BudgetService,
     @Inject(MetricsService) private readonly metrics: MetricsService,
     @Inject(McpUpstreamService) private readonly mcp: McpUpstreamService,
+    @Inject(EventsService) private readonly events: EventsService,
+    @Inject(LOGGER) private readonly log: Logger,
   ) {}
 
   async dispatch(auth: AuthResult, name: string, args: unknown): Promise<unknown> {
@@ -87,13 +93,16 @@ export class MetaToolsService {
     const maxCost = f?.max_cost_usd !== undefined ? Money.fromUsd(f.max_cost_usd.toFixed(6)) : null;
     const providers = f?.providers?.length ? new Set(f.providers) : null;
     const byokNames = await this.credentials.byokNames(ctx.orgId);
-    // Sources this org cannot use right now (BYOK required, no key) rank lower — but stay discoverable.
+    // Sources this org cannot use right now (BYOK required, no key) rank lower, but stay discoverable.
     const usable = (c: RuntimeCapability) =>
       c.byok !== 'required' || byokNames.has(c.manifest.auth.credential ?? '');
-    const hits = await this.metrics.time('search', 'search', () =>
-      this.catalog.searchIndex().query(input.query, {
+    const index = this.catalog.searchIndex();
+    const started = performance.now();
+    const { hits, diag } = await this.metrics.time('search', 'search', () =>
+      index.queryDetailed(input.query, {
         limit: input.limit ?? 5,
         filter: (c) => {
+          if (!isVisibleTo(c, ctx.orgId)) return false;
           if (!isAllowedByPolicy(org, c.id)) return false;
           if (this.mcp.isBlocked(c.id)) return false;
           if (providers && !providers.has(c.providerSlug)) return false;
@@ -125,9 +134,40 @@ export class MetaToolsService {
       }),
     );
     this.metrics.calls.inc({ tool: 'onemcp_search', code: 'ok' });
+    this.recordSearch({
+      orgId: ctx.orgId,
+      keyId: ctx.keyId,
+      query: input.query,
+      textAnalytics: org.searchTextAnalytics,
+      resultCount: results.length,
+      results: results.map((r) => r.id),
+      topId: hits[0]?.doc.id ?? null,
+      diag,
+      // Narrowed by the agent or by org policy: an empty or weak result says nothing about the catalog.
+      filtered:
+        !!(f?.providers?.length || f?.free_only || f?.max_cost_usd !== undefined) ||
+        org.allow.length > 0 ||
+        org.deny.length > 0,
+      latencyMs: Math.round(performance.now() - started),
+      model: index.model,
+    });
     return results.length
       ? { results, hint: 'Call with onemcp_call; use onemcp_describe only if args are unclear.' }
       : { results, hint: 'No match. Rephrase the query (English terms often work best).' };
+  }
+
+  /**
+   * Demand analytics (OMCP-1302). Off the critical path and never allowed to fail a search: one Redis XADD,
+   * no Postgres. The raw query is scrubbed inside `buildSearchEvent`; nothing here logs it.
+   */
+  private recordSearch(input: Parameters<typeof buildSearchEvent>[0]): void {
+    try {
+      const event = buildSearchEvent(input);
+      this.metrics.searches.inc({ outcome: searchOutcome(event) });
+      this.events.emit(event);
+    } catch (e) {
+      this.log.warn({ err: (e as Error).message }, 'search analytics failed');
+    }
   }
 
   async describe(auth: AuthResult, input: DescribeInput): Promise<unknown> {
@@ -138,7 +178,7 @@ export class MetaToolsService {
     const out: unknown[] = [];
     const missing: string[] = [];
     for (const id of input.ids) {
-      const c = this.catalog.get(id);
+      const c = this.catalog.get(id, ctx.orgId);
       if (!c || !isAllowedByPolicy(org, id)) {
         missing.push(id);
         continue;

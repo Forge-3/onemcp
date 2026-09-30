@@ -29,7 +29,7 @@ export function decodeCursor(s: string | null | undefined): PageCursor | null {
   }
 }
 
-/** ~4 characters per token for JSON — cheap, deterministic, slightly conservative. */
+/** ~4 characters per token for JSON, cheap, deterministic, slightly conservative. */
 export function estimateTokens(v: unknown): number {
   return Math.ceil((JSON.stringify(v) ?? '').length / 4);
 }

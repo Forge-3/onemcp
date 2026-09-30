@@ -5,7 +5,7 @@ provider:
   name: DefiLlama
   homepage: https://defillama.com
   trust_tier: community
-  description: DeFi analytics — TVL of protocols and chains, stablecoins, token prices.
+  description: DeFi analytics, TVL of protocols and chains, stablecoins, token prices.
 
 adapter: http-manifest
 

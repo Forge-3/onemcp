@@ -1,4 +1,4 @@
-# apps/api — control plane
+# apps/api, control plane
 
 NestJS + Fastify. Zasoby tenantowe tylko przez `withOrg`; operacje międzytenantowe przez jawne `withSystem(reason)`.
 
@@ -16,3 +16,15 @@ NestJS + Fastify. Zasoby tenantowe tylko przez `withOrg`; operacje międzytenant
 | Playground       | `POST /v1/playground/token` (token do gatewaya), `GET/POST /v1/playground/agent` (agent demo, wymaga `ANTHROPIC_API_KEY`)                                                                                                 |
 
 Workery (w procesie api, `WORKERS_ENABLED`): outbox rozliczeń → ledger, usage/audyt, sweep rezerwacji, rekoncyliacja, alerty, faktury postpaid, auto-review konektorów MCP po zmianie definicji narzędzi.
+
+## Zaproszenia do organizacji (OMCP-809)
+
+| Endpoint                                                    | Rola         | Opis                                                                                                                                            |
+| ----------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /v1/org/members` `{ email, role }`                    | owner, admin | tworzy zaproszenie i wysyła e-mail z jednorazowym linkiem; nie zwraca hasła ani tokenu; `role` to `admin`, `member` lub `billing` (nie `owner`) |
+| `GET /v1/org/invitations`                                   | owner, admin | oczekujące zaproszenia                                                                                                                          |
+| `DELETE /v1/org/invitations/:id`                            | owner, admin | unieważnia zaproszenie                                                                                                                          |
+| `GET /v1/invitations/preview?token=`                        | publiczny    | organizacja, rola i to, czy potrzebne jest hasło (token jest poświadczeniem)                                                                    |
+| `POST /v1/invitations/accept` `{ token, password?, name? }` | publiczny    | przyjmuje zaproszenie; nowe konto wymaga hasła, istniejące dołącza samym tokenem                                                                |
+
+Token ma 256 bitów, wygasa po 7 dniach, działa raz, a w bazie jest tylko jego HMAC. Każdy błędny link (nieznany, użyty, unieważniony, wygasły) daje tę samą odpowiedź.

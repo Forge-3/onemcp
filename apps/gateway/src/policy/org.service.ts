@@ -15,6 +15,8 @@ export interface OrgInfo {
   deny: string[];
   dailyLimitMicros: bigint | null;
   monthlyLimitMicros: bigint | null;
+  /** Keep scrubbed search text for demand analytics (OMCP-1302); false = counters and signals only. */
+  searchTextAnalytics: boolean;
 }
 
 /** Org + policy snapshot, cached 30 s and invalidated via `policies:changed` pub/sub. */
@@ -55,6 +57,7 @@ export class OrgService implements OnModuleInit {
         deny: org.policy?.deny ?? [],
         dailyLimitMicros: org.policy?.dailyLimitMicros ?? null,
         monthlyLimitMicros: org.policy?.monthlyLimitMicros ?? null,
+        searchTextAnalytics: org.searchTextAnalytics,
       } satisfies OrgInfo;
     });
     if (!info) throw new OnemcpError('UNAUTHENTICATED', 'Organization not found.');

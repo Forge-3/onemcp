@@ -579,10 +579,6 @@ export type CredentialUncheckedUpdateManyWithoutOrgNestedInput = {
   deleteMany?: Prisma.CredentialScalarWhereInput | Prisma.CredentialScalarWhereInput[]
 }
 
-export type BytesFieldUpdateOperationsInput = {
-  set?: runtime.Bytes
-}
-
 export type CredentialCreateWithoutOrgInput = {
   id?: string
   name: string

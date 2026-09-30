@@ -17,7 +17,7 @@ export interface BridgeOptions {
 
 /**
  * Local MCP server that forwards tools/list and tools/call to the remote onemcp gateway. No business
- * logic here — the gateway does search, billing and security.
+ * logic here, the gateway does search, billing and security.
  */
 export async function createBridge(
   opts: BridgeOptions,

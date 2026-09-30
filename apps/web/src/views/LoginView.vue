@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MfaPending } from '@onemcp/shared';
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ErrorNote from '../components/ErrorNote.vue';
@@ -12,17 +13,32 @@ const password = ref('');
 const orgName = ref('');
 const error = ref<string | null>(null);
 const busy = ref(false);
+const mfaToken = ref('');
+const code = ref('');
+const recovery = ref(false);
 
 async function submit() {
   error.value = null;
   busy.value = true;
   try {
-    const r = await post<SessionInfo>(
-      mode.value === 'login' ? '/v1/auth/login' : '/v1/auth/signup',
-      mode.value === 'login'
-        ? { email: email.value, password: password.value }
-        : { email: email.value, password: password.value, orgName: orgName.value },
-    );
+    const r = mfaToken.value
+      ? await post<SessionInfo>('/v1/auth/mfa/verify', {
+          mfaToken: mfaToken.value,
+          ...(recovery.value ? { recoveryCode: code.value } : { code: code.value }),
+        })
+      : await post<SessionInfo | MfaPending>(
+          mode.value === 'login' ? '/v1/auth/login' : '/v1/auth/signup',
+          mode.value === 'login'
+            ? { email: email.value, password: password.value }
+            : { email: email.value, password: password.value, orgName: orgName.value },
+        );
+    if ('mfaRequired' in r) {
+      mfaToken.value = r.mfaToken;
+      password.value = '';
+      return;
+    }
+    code.value = '';
+    mfaToken.value = '';
     setSession(r);
     await router.push((route.query.next as string) || (mode.value === 'signup' ? '/connect' : '/'));
   } catch (e) {
@@ -44,7 +60,7 @@ async function submit() {
         <p class="mt-2 text-muted">Jeden endpoint MCP. Setki źródeł danych. Jedno saldo.</p>
       </div>
       <form class="card space-y-4" @submit.prevent="submit">
-        <div class="flex rounded-lg bg-ink p-1 text-sm">
+        <div v-if="!mfaToken" class="flex rounded-lg bg-ink p-1 text-sm">
           <button
             type="button"
             class="flex-1 rounded-md py-1.5"
@@ -62,7 +78,7 @@ async function submit() {
             Nowe konto
           </button>
         </div>
-        <div v-if="mode === 'signup'">
+        <div v-if="!mfaToken && mode === 'signup'">
           <label class="label">Nazwa organizacji</label>
           <input
             v-model="orgName"
@@ -72,11 +88,11 @@ async function submit() {
             placeholder="np. Bank Przykładowy S.A."
           />
         </div>
-        <div>
+        <div v-if="!mfaToken">
           <label class="label">E-mail</label>
           <input v-model="email" class="input" type="email" required autocomplete="username" />
         </div>
-        <div>
+        <div v-if="!mfaToken">
           <label class="label">Hasło</label>
           <input
             v-model="password"
@@ -87,9 +103,43 @@ async function submit() {
             autocomplete="current-password"
           />
         </div>
+        <div v-if="mfaToken" class="space-y-3">
+          <label class="label" for="mfa-code">{{
+            recovery ? 'Kod odzyskiwania' : 'Kod z aplikacji uwierzytelniającej'
+          }}</label>
+          <input
+            id="mfa-code"
+            v-model="code"
+            class="input"
+            required
+            :inputmode="recovery ? 'text' : 'numeric'"
+            autocomplete="one-time-code"
+            :maxlength="recovery ? 30 : 6"
+          />
+          <button
+            type="button"
+            class="btn-ghost"
+            @click="
+              recovery = !recovery;
+              code = '';
+            "
+          >
+            {{ recovery ? 'Użyj aplikacji' : 'Użyj kodu odzyskiwania' }}
+          </button>
+          <button
+            type="button"
+            class="btn-ghost"
+            @click="
+              mfaToken = '';
+              code = '';
+            "
+          >
+            Zacznij logowanie ponownie
+          </button>
+        </div>
         <ErrorNote :error="error" />
         <button class="btn w-full justify-center" :disabled="busy">
-          {{ mode === 'login' ? 'Zaloguj' : 'Utwórz konto' }}
+          {{ mfaToken ? 'Potwierdź kod' : mode === 'login' ? 'Zaloguj' : 'Utwórz konto' }}
         </button>
         <p v-if="mode === 'login' && DEMO_MODE" class="text-center text-xs text-muted">
           Demo: demo@onemcp.dev / demo1234 · operator: admin@onemcp.dev

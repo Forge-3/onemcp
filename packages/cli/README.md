@@ -1,6 +1,6 @@
 # @onemcp/cli
 
-Most **stdio ↔ Streamable HTTP** do gatewaya onemcp — dla klientów MCP, które nie obsługują zdalnych serwerów (np. Claude Desktop w konfiguracji `command`).
+Most **stdio ↔ Streamable HTTP** do gatewaya onemcp, dla klientów MCP, które nie obsługują zdalnych serwerów (np. Claude Desktop w konfiguracji `command`).
 
 ```bash
 ONEMCP_API_KEY=omcp_live_... ONEMCP_URL=https://<gateway>/mcp npx -y @onemcp/cli
@@ -20,7 +20,7 @@ Claude Desktop (`claude_desktop_config.json`):
 }
 ```
 
-Cursor i Claude Code obsługują zdalne serwery HTTP bezpośrednio — tam most nie jest potrzebny (konfiguracja w dashboardzie → „Podłącz agenta”).
+Cursor i Claude Code obsługują zdalne serwery HTTP bezpośrednio, tam most nie jest potrzebny (konfiguracja w dashboardzie → „Podłącz agenta”).
 
 Lokalnie z repo (przed publikacją paczki): `pnpm --filter @onemcp/cli build && node packages/cli/dist/main.js`.
 

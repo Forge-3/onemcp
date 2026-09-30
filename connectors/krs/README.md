@@ -2,7 +2,7 @@
 
 # KRS (Krajowy Rejestr Sądowy)
 
-Polish National Court Register — current extract of a company by KRS number.
+Polish National Court Register, current extract of a company by KRS number.
 
 - Provider: `krs` (verified), adapter `http-manifest`
 - Hosty (egress allowlist): `api-krs.ms.gov.pl`
@@ -20,4 +20,4 @@ Polish National Court Register — current extract of a company by KRS number.
 
 - `resale_approved`: **false**
 - ToS: https://prs.ms.gov.pl/krs/openApi
-- Uwagi: Otwarte API Ministerstwa Sprawiedliwości. Bezpłatnie; dane osobowe członków zarządu — minimalizacja (RODO).
+- Uwagi: Otwarte API Ministerstwa Sprawiedliwości. Bezpłatnie; dane osobowe członków zarządu, minimalizacja (RODO).

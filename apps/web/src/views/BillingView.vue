@@ -40,7 +40,7 @@ const amount = ref('10');
 const error = ref<string | null>(null);
 const info = ref<string | null>(
   route.query.topup === 'success'
-    ? 'Płatność przyjęta — saldo zaktualizuje się po potwierdzeniu przez Stripe.'
+    ? 'Płatność przyjęta, saldo zaktualizuje się po potwierdzeniu przez Stripe.'
     : null,
 );
 

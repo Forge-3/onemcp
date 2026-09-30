@@ -100,7 +100,7 @@ describe('OAuth 2.1 for MCP (OMCP-403)', () => {
       redirect_uri: redirect,
     });
     expect(wrongVerifier.body.error).toBe('invalid_grant');
-    // The failed attempt consumed the code (one-time use) — get a fresh one.
+    // The failed attempt consumed the code (one-time use), get a fresh one.
     const login2 = await fetch(`${stack.apiUrl}/oauth/authorize`, {
       method: 'POST',
       redirect: 'manual',

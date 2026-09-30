@@ -2,7 +2,7 @@
 
 # GeckoTerminal (DEX data)
 
-On-chain DEX data across many networks — token prices, liquidity pools, trending pools.
+On-chain DEX data across many networks, token prices, liquidity pools, trending pools.
 
 - Provider: `geckoterminal` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `api.geckoterminal.com`

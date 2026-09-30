@@ -2,7 +2,7 @@
 
 # mempool.space (Bitcoin)
 
-Bitcoin on-chain data — recommended fees, address balances and transactions, block height.
+Bitcoin on-chain data, recommended fees, address balances and transactions, block height.
 
 - Provider: `mempool_space` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `mempool.space`

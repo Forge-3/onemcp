@@ -399,7 +399,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Org: 'Org',
   User: 'User',
+  UserMfa: 'UserMfa',
   Membership: 'Membership',
+  Invitation: 'Invitation',
   ApiKey: 'ApiKey',
   Provider: 'Provider',
   Connector: 'Connector',
@@ -412,6 +414,9 @@ export const ModelName = {
   LedgerEntry: 'LedgerEntry',
   Reservation: 'Reservation',
   UsageEvent: 'UsageEvent',
+  SearchEvent: 'SearchEvent',
+  SearchClick: 'SearchClick',
+  CatalogGap: 'CatalogGap',
   TopUp: 'TopUp',
   Invoice: 'Invoice',
   ProcessedStripeEvent: 'ProcessedStripeEvent',
@@ -434,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "org" | "user" | "membership" | "apiKey" | "provider" | "connector" | "connectorVersion" | "capability" | "credential" | "policy" | "ledgerAccount" | "ledgerTransaction" | "ledgerEntry" | "reservation" | "usageEvent" | "topUp" | "invoice" | "processedStripeEvent" | "auditEvent" | "oAuthClient" | "oAuthCode" | "oAuthRefreshToken"
+    modelProps: "org" | "user" | "userMfa" | "membership" | "invitation" | "apiKey" | "provider" | "connector" | "connectorVersion" | "capability" | "credential" | "policy" | "ledgerAccount" | "ledgerTransaction" | "ledgerEntry" | "reservation" | "usageEvent" | "searchEvent" | "searchClick" | "catalogGap" | "topUp" | "invoice" | "processedStripeEvent" | "auditEvent" | "oAuthClient" | "oAuthCode" | "oAuthRefreshToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -586,6 +591,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserMfa: {
+      payload: Prisma.$UserMfaPayload<ExtArgs>
+      fields: Prisma.UserMfaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserMfaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserMfaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        findFirst: {
+          args: Prisma.UserMfaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserMfaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        findMany: {
+          args: Prisma.UserMfaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>[]
+        }
+        create: {
+          args: Prisma.UserMfaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        createMany: {
+          args: Prisma.UserMfaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserMfaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>[]
+        }
+        delete: {
+          args: Prisma.UserMfaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        update: {
+          args: Prisma.UserMfaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserMfaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserMfaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserMfaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserMfaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserMfaPayload>
+        }
+        aggregate: {
+          args: Prisma.UserMfaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserMfa>
+        }
+        groupBy: {
+          args: Prisma.UserMfaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMfaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserMfaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserMfaCountAggregateOutputType> | number
+        }
+      }
+    }
     Membership: {
       payload: Prisma.$MembershipPayload<ExtArgs>
       fields: Prisma.MembershipFieldRefs
@@ -657,6 +736,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MembershipCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MembershipCountAggregateOutputType> | number
+        }
+      }
+    }
+    Invitation: {
+      payload: Prisma.$InvitationPayload<ExtArgs>
+      fields: Prisma.InvitationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InvitationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InvitationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>
+        }
+        findFirst: {
+          args: Prisma.InvitationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InvitationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>
+        }
+        findMany: {
+          args: Prisma.InvitationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>[]
+        }
+        create: {
+          args: Prisma.InvitationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>
+        }
+        createMany: {
+          args: Prisma.InvitationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InvitationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>[]
+        }
+        delete: {
+          args: Prisma.InvitationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>
+        }
+        update: {
+          args: Prisma.InvitationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>
+        }
+        deleteMany: {
+          args: Prisma.InvitationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InvitationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InvitationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>[]
+        }
+        upsert: {
+          args: Prisma.InvitationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvitationPayload>
+        }
+        aggregate: {
+          args: Prisma.InvitationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInvitation>
+        }
+        groupBy: {
+          args: Prisma.InvitationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InvitationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InvitationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InvitationCountAggregateOutputType> | number
         }
       }
     }
@@ -1548,6 +1701,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SearchEvent: {
+      payload: Prisma.$SearchEventPayload<ExtArgs>
+      fields: Prisma.SearchEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SearchEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SearchEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>
+        }
+        findFirst: {
+          args: Prisma.SearchEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SearchEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>
+        }
+        findMany: {
+          args: Prisma.SearchEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>[]
+        }
+        create: {
+          args: Prisma.SearchEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>
+        }
+        createMany: {
+          args: Prisma.SearchEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SearchEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>[]
+        }
+        delete: {
+          args: Prisma.SearchEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>
+        }
+        update: {
+          args: Prisma.SearchEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.SearchEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SearchEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SearchEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.SearchEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchEventPayload>
+        }
+        aggregate: {
+          args: Prisma.SearchEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSearchEvent>
+        }
+        groupBy: {
+          args: Prisma.SearchEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SearchEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    SearchClick: {
+      payload: Prisma.$SearchClickPayload<ExtArgs>
+      fields: Prisma.SearchClickFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SearchClickFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SearchClickFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        findFirst: {
+          args: Prisma.SearchClickFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SearchClickFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        findMany: {
+          args: Prisma.SearchClickFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>[]
+        }
+        create: {
+          args: Prisma.SearchClickCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        createMany: {
+          args: Prisma.SearchClickCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SearchClickCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>[]
+        }
+        delete: {
+          args: Prisma.SearchClickDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        update: {
+          args: Prisma.SearchClickUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        deleteMany: {
+          args: Prisma.SearchClickDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SearchClickUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SearchClickUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>[]
+        }
+        upsert: {
+          args: Prisma.SearchClickUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchClickPayload>
+        }
+        aggregate: {
+          args: Prisma.SearchClickAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSearchClick>
+        }
+        groupBy: {
+          args: Prisma.SearchClickGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchClickGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SearchClickCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchClickCountAggregateOutputType> | number
+        }
+      }
+    }
+    CatalogGap: {
+      payload: Prisma.$CatalogGapPayload<ExtArgs>
+      fields: Prisma.CatalogGapFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CatalogGapFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CatalogGapFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>
+        }
+        findFirst: {
+          args: Prisma.CatalogGapFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CatalogGapFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>
+        }
+        findMany: {
+          args: Prisma.CatalogGapFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>[]
+        }
+        create: {
+          args: Prisma.CatalogGapCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>
+        }
+        createMany: {
+          args: Prisma.CatalogGapCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CatalogGapCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>[]
+        }
+        delete: {
+          args: Prisma.CatalogGapDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>
+        }
+        update: {
+          args: Prisma.CatalogGapUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>
+        }
+        deleteMany: {
+          args: Prisma.CatalogGapDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CatalogGapUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CatalogGapUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>[]
+        }
+        upsert: {
+          args: Prisma.CatalogGapUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CatalogGapPayload>
+        }
+        aggregate: {
+          args: Prisma.CatalogGapAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCatalogGap>
+        }
+        groupBy: {
+          args: Prisma.CatalogGapGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CatalogGapGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CatalogGapCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CatalogGapCountAggregateOutputType> | number
+        }
+      }
+    }
     TopUp: {
       payload: Prisma.$TopUpPayload<ExtArgs>
       fields: Prisma.TopUpFieldRefs
@@ -2114,6 +2489,7 @@ export const OrgScalarFieldEnum = {
   region: 'region',
   status: 'status',
   stripeCustomerId: 'stripeCustomerId',
+  searchTextAnalytics: 'searchTextAnalytics',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2133,6 +2509,23 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const UserMfaScalarFieldEnum = {
+  userId: 'userId',
+  ciphertext: 'ciphertext',
+  iv: 'iv',
+  authTag: 'authTag',
+  dekWrapped: 'dekWrapped',
+  kmsProvider: 'kmsProvider',
+  kmsKeyId: 'kmsKeyId',
+  enabledAt: 'enabledAt',
+  lastStep: 'lastStep',
+  recoveryHashes: 'recoveryHashes',
+  createdAt: 'createdAt'
+} as const
+
+export type UserMfaScalarFieldEnum = (typeof UserMfaScalarFieldEnum)[keyof typeof UserMfaScalarFieldEnum]
+
+
 export const MembershipScalarFieldEnum = {
   id: 'id',
   orgId: 'orgId',
@@ -2142,6 +2535,22 @@ export const MembershipScalarFieldEnum = {
 } as const
 
 export type MembershipScalarFieldEnum = (typeof MembershipScalarFieldEnum)[keyof typeof MembershipScalarFieldEnum]
+
+
+export const InvitationScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  email: 'email',
+  role: 'role',
+  tokenHash: 'tokenHash',
+  invitedBy: 'invitedBy',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
 
 
 export const ApiKeyScalarFieldEnum = {
@@ -2183,6 +2592,9 @@ export const ConnectorScalarFieldEnum = {
   slug: 'slug',
   adapter: 'adapter',
   currentVersionId: 'currentVersionId',
+  ownerOrgId: 'ownerOrgId',
+  visibility: 'visibility',
+  revenueShareBps: 'revenueShareBps',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2337,6 +2749,55 @@ export const UsageEventScalarFieldEnum = {
 } as const
 
 export type UsageEventScalarFieldEnum = (typeof UsageEventScalarFieldEnum)[keyof typeof UsageEventScalarFieldEnum]
+
+
+export const SearchEventScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  keyId: 'keyId',
+  queryNorm: 'queryNorm',
+  queryHash: 'queryHash',
+  resultCount: 'resultCount',
+  results: 'results',
+  topId: 'topId',
+  topBm25: 'topBm25',
+  topCosine: 'topCosine',
+  lexicalHits: 'lexicalHits',
+  filtered: 'filtered',
+  weak: 'weak',
+  latencyMs: 'latencyMs',
+  model: 'model',
+  createdAt: 'createdAt'
+} as const
+
+export type SearchEventScalarFieldEnum = (typeof SearchEventScalarFieldEnum)[keyof typeof SearchEventScalarFieldEnum]
+
+
+export const SearchClickScalarFieldEnum = {
+  id: 'id',
+  searchEventId: 'searchEventId',
+  orgId: 'orgId',
+  capabilityId: 'capabilityId',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type SearchClickScalarFieldEnum = (typeof SearchClickScalarFieldEnum)[keyof typeof SearchClickScalarFieldEnum]
+
+
+export const CatalogGapScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  label: 'label',
+  status: 'status',
+  taskRef: 'taskRef',
+  note: 'note',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type CatalogGapScalarFieldEnum = (typeof CatalogGapScalarFieldEnum)[keyof typeof CatalogGapScalarFieldEnum]
 
 
 export const TopUpScalarFieldEnum = {
@@ -2548,6 +3009,13 @@ export type ListEnumOrgStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'DateTime'
  */
 export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -2562,9 +3030,16 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'Boolean'
+ * Reference to a field of type 'Bytes'
  */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes[]'
+ */
+export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
     
 
 
@@ -2579,6 +3054,20 @@ export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'Role[]'
  */
 export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ConnectorVisibility'
+ */
+export type EnumConnectorVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConnectorVisibility'>
+    
+
+
+/**
+ * Reference to a field of type 'ConnectorVisibility[]'
+ */
+export type ListEnumConnectorVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConnectorVisibility[]'>
     
 
 
@@ -2621,20 +3110,6 @@ export type EnumConnectorStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'ConnectorStatus[]'
  */
 export type ListEnumConnectorStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConnectorStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Bytes'
- */
-export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
-    
-
-
-/**
- * Reference to a field of type 'Bytes[]'
- */
-export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
     
 
 
@@ -2804,7 +3279,9 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   org?: Prisma.OrgOmit
   user?: Prisma.UserOmit
+  userMfa?: Prisma.UserMfaOmit
   membership?: Prisma.MembershipOmit
+  invitation?: Prisma.InvitationOmit
   apiKey?: Prisma.ApiKeyOmit
   provider?: Prisma.ProviderOmit
   connector?: Prisma.ConnectorOmit
@@ -2817,6 +3294,9 @@ export type GlobalOmitConfig = {
   ledgerEntry?: Prisma.LedgerEntryOmit
   reservation?: Prisma.ReservationOmit
   usageEvent?: Prisma.UsageEventOmit
+  searchEvent?: Prisma.SearchEventOmit
+  searchClick?: Prisma.SearchClickOmit
+  catalogGap?: Prisma.CatalogGapOmit
   topUp?: Prisma.TopUpOmit
   invoice?: Prisma.InvoiceOmit
   processedStripeEvent?: Prisma.ProcessedStripeEventOmit

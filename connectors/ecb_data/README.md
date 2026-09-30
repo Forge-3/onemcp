@@ -2,7 +2,7 @@
 
 # ECB Data Portal
 
-European Central Bank statistical data — exchange rates, interest rates and more, by series key.
+European Central Bank statistical data, exchange rates, interest rates and more, by series key.
 
 - Provider: `ecb_data` (verified), adapter `http-manifest`
 - Hosty (egress allowlist): `data-api.ecb.europa.eu`

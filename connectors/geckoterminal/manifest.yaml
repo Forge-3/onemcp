@@ -5,7 +5,7 @@ provider:
   name: GeckoTerminal (DEX data)
   homepage: https://www.geckoterminal.com
   trust_tier: community
-  description: On-chain DEX data across many networks — token prices, liquidity pools, trending pools.
+  description: On-chain DEX data across many networks, token prices, liquidity pools, trending pools.
 
 adapter: http-manifest
 

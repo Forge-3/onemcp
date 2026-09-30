@@ -1,5 +1,5 @@
 import { appendAudit, withSystem, type Db } from '@onemcp/db';
-import { CHANNELS } from '@onemcp/shared';
+import { CHANNELS, DEVELOPER_SLUG_PREFIX, type ConnectorVisibility } from '@onemcp/shared';
 import type { Embedder } from '../embeddings/embedder.js';
 import { loadManifestDir, validateManifest, type ValidationIssue } from '../manifest/load.js';
 import { effectivePricing, type ConnectorManifest } from '../manifest/schema.js';
@@ -19,6 +19,57 @@ export interface PublishOptions {
   approve?: boolean;
   actor?: string;
   source?: string;
+  /** Owning org of a developer connector (OMCP-1201). Omitted or null = platform connector. */
+  ownerOrgId?: string | null;
+  /** Visibility of a newly created connector; defaults to `private` when owned, `public` otherwise. */
+  visibility?: ConnectorVisibility;
+}
+
+/** Thrown inside the publish transaction when the slug already belongs to a different owner. */
+class OwnershipConflict extends Error {}
+
+/**
+ * Rules that depend on who publishes (the manifest schema cannot know): developer connectors live in the
+ * `x_` namespace, cannot claim our upstream cost or be approved by their author; platform connectors stay
+ * out of the namespace and cannot carry a seller price (payouts exist only for owned connectors).
+ */
+export function ownershipIssues(
+  m: ConnectorManifest,
+  o: { ownerOrgId?: string | null; approve?: boolean },
+): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const owned = !!o.ownerOrgId;
+  const inNamespace = m.provider.slug.startsWith(DEVELOPER_SLUG_PREFIX);
+  const prices = [m.pricing, ...m.capabilities.map((c) => c.pricing)];
+  if (owned) {
+    if (!inNamespace)
+      issues.push({
+        path: 'provider.slug',
+        message: `developer connector slugs must start with "${DEVELOPER_SLUG_PREFIX}"`,
+      });
+    if (prices.some((p) => (p?.upstream_per_call_micros ?? 0) > 0))
+      issues.push({
+        path: 'pricing.upstream_per_call_micros',
+        message: 'developer connectors set seller_per_call_micros, not an upstream cost',
+      });
+    if (o.approve)
+      issues.push({
+        path: '(publish)',
+        message: 'developer connectors are published only after platform review',
+      });
+  } else {
+    if (inNamespace)
+      issues.push({
+        path: 'provider.slug',
+        message: `the "${DEVELOPER_SLUG_PREFIX}" slug prefix is reserved for developer connectors`,
+      });
+    if (prices.some((p) => (p?.seller_per_call_micros ?? 0) > 0))
+      issues.push({
+        path: 'pricing.seller_per_call_micros',
+        message: 'seller_per_call_micros is only allowed for developer-owned connectors',
+      });
+  }
+  return issues;
 }
 
 export type PublishResult =
@@ -66,31 +117,85 @@ export async function publishManifest(
   manifestHash: string,
   opts: PublishOptions,
 ): Promise<PublishResult> {
-  const { db, embedder } = opts;
+  const { embedder } = opts;
   const actor = opts.actor ?? 'cli';
+  const ownerOrgId = opts.ownerOrgId ?? null;
+  const rules = ownershipIssues(m, { ownerOrgId, approve: opts.approve === true });
+  if (rules.length) return { ok: false, issues: rules };
   const docs = manifestSearchDocs(m);
   const vectors = await embedder.embed(docs.map(docEmbeddingText));
+  // Developers cannot self-assign a trust tier.
+  const trustTier = ownerOrgId ? 'community' : m.provider.trust_tier;
 
-  const result = await withSystem(db, 'catalog publish (control plane)', async (tx) => {
+  let result;
+  try {
+    result = await publishTx(m, manifestHash, opts, { actor, ownerOrgId, trustTier, vectors });
+  } catch (e) {
+    if (e instanceof OwnershipConflict) {
+      // Deliberately generic: do not reveal who owns the slug.
+      return {
+        ok: false,
+        issues: [{ path: 'provider.slug', message: 'slug is already taken by another owner' }],
+      };
+    }
+    throw e;
+  }
+
+  if (result.status === 'published' && opts.bus) {
+    await opts.bus.publish(
+      CHANNELS.catalogChanged,
+      JSON.stringify({ connector: m.provider.slug, version: result.version }),
+    );
+  }
+  return { ok: true, ...result, manifestHash, capabilities: m.capabilities.length };
+}
+
+async function publishTx(
+  m: ConnectorManifest,
+  manifestHash: string,
+  opts: PublishOptions,
+  ctx: {
+    actor: string;
+    ownerOrgId: string | null;
+    trustTier: string;
+    vectors: Float32Array[];
+  },
+) {
+  const { db, embedder } = opts;
+  const { actor, ownerOrgId, trustTier, vectors } = ctx;
+  return withSystem(db, 'catalog publish (control plane)', async (tx) => {
+    const existing = await tx.connector.findUnique({ where: { slug: m.provider.slug } });
+    if (existing && (existing.ownerOrgId ?? null) !== ownerOrgId) throw new OwnershipConflict();
+
     const provider = await tx.provider.upsert({
       where: { slug: m.provider.slug },
       update: {
         name: m.provider.name,
         homepage: m.provider.homepage ?? null,
-        trustTier: m.provider.trust_tier,
+        trustTier,
       },
       create: {
         slug: m.provider.slug,
         name: m.provider.name,
         homepage: m.provider.homepage ?? null,
-        trustTier: m.provider.trust_tier,
+        trustTier,
       },
     });
     const connector = await tx.connector.upsert({
       where: { slug: m.provider.slug },
       update: { adapter: m.adapter },
-      create: { slug: m.provider.slug, providerId: provider.id, adapter: m.adapter },
+      create: {
+        slug: m.provider.slug,
+        providerId: provider.id,
+        adapter: m.adapter,
+        ownerOrgId,
+        visibility: opts.visibility ?? (ownerOrgId ? 'private' : 'public'),
+      },
     });
+
+    // Two publishes of a NEW slug can both pass the check above; the upsert then hands the loser the row the
+    // winner created. Never attach a version to a connector someone else owns: roll the transaction back.
+    if ((connector.ownerOrgId ?? null) !== ownerOrgId) throw new OwnershipConflict();
 
     let version = await tx.connectorVersion.findUnique({
       where: { connectorId_manifestHash: { connectorId: connector.id, manifestHash } },
@@ -141,7 +246,7 @@ export async function publishManifest(
         actor,
         action: 'catalog.version.created',
         target: `${m.provider.slug}@${version.version}`,
-        payload: { manifestHash, capabilities: m.capabilities.length },
+        payload: { manifestHash, capabilities: m.capabilities.length, ownerOrgId },
       });
     }
 
@@ -174,12 +279,4 @@ export async function publishManifest(
       reused,
     };
   });
-
-  if (result.status === 'published' && opts.bus) {
-    await opts.bus.publish(
-      CHANNELS.catalogChanged,
-      JSON.stringify({ connector: m.provider.slug, version: result.version }),
-    );
-  }
-  return { ok: true, ...result, manifestHash, capabilities: m.capabilities.length };
 }

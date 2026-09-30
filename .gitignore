@@ -18,7 +18,7 @@ secrets/
 
 # local data
 .data/
-models/
+/models/
 
 # editors / OS
 .idea/
@@ -30,3 +30,4 @@ src/generated/
 !deploy/.env.production.example
 deploy/backups/
 connectors-smoke-report.json
+!deploy/.env.staging.example
