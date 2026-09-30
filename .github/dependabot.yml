@@ -1,0 +1,36 @@
+# Dependency updates (ASVS V14). Dependabot is built into GitHub: no app to install. Security updates for
+# vulnerable dependencies are separate and always on (repository settings), this file adds routine updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # NestJS 12 is a major migration tracked on its own (it is what would drop the fastify override
+      # in pnpm-workspace.yaml); do not let a bot open it as a routine bump.
+      - dependency-name: '@nestjs/*'
+        update-types: ['version-update:semver-major']
+      # Prisma 8 is a release candidate.
+      - dependency-name: 'prisma'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
