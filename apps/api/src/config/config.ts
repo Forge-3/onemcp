@@ -26,6 +26,27 @@ export const ApiEnvSchema = z
     API_KEY_PEPPER: z.string().min(16),
     KMS_PROVIDER: z.string().default('local'),
     KMS_LOCAL_MASTER_KEY: z.string().optional(),
+    /** KMS_PROVIDER=vault: HashiCorp Vault Transit (the KEK stays in Vault). */
+    VAULT_ADDR: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    VAULT_TOKEN: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    VAULT_TRANSIT_KEY: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    VAULT_TRANSIT_MOUNT: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    VAULT_NAMESPACE: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
     STRIPE_SECRET_KEY: z.string().optional(),
     STRIPE_WEBHOOK_SECRET: z.string().optional(),
     /** Demo only: top-ups are credited immediately without Stripe. Refused in production. */
@@ -104,6 +125,7 @@ export const ApiEnvSchema = z
         },
         kmsProvider: e.KMS_PROVIDER,
         kmsLocalMasterKey: e.KMS_LOCAL_MASTER_KEY,
+        vault: { addr: e.VAULT_ADDR, token: e.VAULT_TOKEN },
       });
       for (const i of issues) ctx.addIssue({ code: 'custom', path: [i.path], message: i.message });
     }

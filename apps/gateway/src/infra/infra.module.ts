@@ -41,6 +41,11 @@ import { DB, KMS, LOGGER, REDIS, REDIS_SUB } from './tokens.js';
           ? createKms({
               KMS_PROVIDER: c.KMS_PROVIDER,
               KMS_LOCAL_MASTER_KEY: c.KMS_LOCAL_MASTER_KEY,
+              VAULT_ADDR: c.VAULT_ADDR,
+              VAULT_TOKEN: c.VAULT_TOKEN,
+              VAULT_TRANSIT_KEY: c.VAULT_TRANSIT_KEY,
+              VAULT_TRANSIT_MOUNT: c.VAULT_TRANSIT_MOUNT,
+              VAULT_NAMESPACE: c.VAULT_NAMESPACE,
             })
           : null,
     },

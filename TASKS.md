@@ -14,6 +14,7 @@
 - [~] OMCP-002 Git i CI
   - DoD: repo na GitLab/GitHub, `.github/workflows/ci.yml` uruchamia `pnpm i --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`. Branch protection na `main`.
   - Stan: `.github/workflows/ci.yml` działa na runnerze self-hosted `[self-hosted, Linux, X64]`; testy same stawiają Postgres i Redis w Dockerze, gdy ich brak. Pełniejszy wariant (build, bramka wyszukiwania, walidacja manifestów) w infra/ci/github-ci.yml, do przeniesienia ręcznie (sesja agenta bez uprawnienia `workflow`); branch protection do ustawienia ręcznie.
+  - Stan 2026-09-30: `.github/workflows/ci.yml` uruchamia teraz format, lint, build, typecheck, testy, `search:eval`, walidację manifestów i `pnpm audit --prod --audit-level high` (blokuje przy wysokich i krytycznych) oraz osobny job SLO; cotygodniowy job `audit` sprawdza wszystkie poziomy. Dependabot (`.github/dependabot.yml`: npm, github-actions, docker; majory NestJS i Prismy wyłączone z rutynowych PR). Wcześniejszy `infra/ci/github-ci.yml` usunięty jako zastąpiony. **Nie uruchomione jeszcze na GitHubie** (workflow zmienia się dopiero po pushu; wymaga uprawnienia `workflow`). Nadal ręcznie: branch protection na `main` z wymaganymi checkami `check` i `slo`.
 - [x] OMCP-003 `packages/shared`
   - DoD: pakiet ESM z buildem (`tsc`), eksportuje `Money` (BigInt micro-units, `fromUsd`, `toUsdString`, bez float), `OnemcpError` (kody z docs/meta-tools.md), typy `RequestContext`. Testy Vitest dla `Money`.
 - [x] OMCP-004 Scaffold `apps/gateway`
@@ -120,6 +121,7 @@
 - [~] OMCP-505 🔒 BYOK i credentiale
   - DoD: envelope encryption (KMS provider: local, AWS, GCP, Vault za interfejsem), wybór credential BYOK > platform, brak kosztu upstream dla BYOK, zero sekretów w logach (test).
   - Stan: local KMS + interfejs; AWS/GCP/Vault jako zaślepki `UnconfiguredKms` (F9).
+  - Stan 2026-09-30: adapter **Vault Transit** (`KMS_PROVIDER=vault`; KEK nie opuszcza Vaulta, rotacja klucza transit nie psuje danych), `FallbackKms` (Vault + stary klucz lokalny = migracja bez przestoju), narzędzie `pnpm kms:rewrap` (idempotentne, wznawialne, `--dry-run`, zapis dopiero po sprawdzeniu, że nowy szyfrogram się odszyfrowuje, bez materiału kluczy w komunikatach i audycie), produkcja **odmawia startu** z `aws-kms`/`gcp-kms`/nieznanym dostawcą oraz z Vaultem bez `https://` i silnego tokenu. 66 testów w `shared` (fałszywy Vault w procesie, rotacja, awarie, mutacje: 4 z 4 wykryte) i test e2e migracji na bazie. Sprawdzone też ręcznie na żywym Postgresie i fałszywym Vaulcie. **Nie zrobione:** adaptery AWS/GCP KMS oraz uwierzytelnianie AppRole/Kubernetes (dziś token statyczny, wymagany okresowy albo Vault Agent). ADR-0015.
 - [x] OMCP-506 💰 Cennik i marża
   - DoD: `pricing` w manifeście (`upstream_per_call_micros`, `per_unit`, `markup_bps`), `estimate` przed wywołaniem, `actual` po nim, raport marży per provider.
 - [~] OMCP-507 Limity wydatków i alerty
@@ -172,6 +174,7 @@
 - [x] OMCP-901 🔒 Audit log z łańcuchem hashy, weryfikator, eksport SIEM
 - [~] OMCP-902 k6 w CI pod SLO
   - Stan: skrypt k6 (infra/k6/gateway.js) z progami SLO; uruchamianie w CI, otwarte.
+  - Stan 2026-09-30: `infra/k6/run-slo.sh` startuje prawdziwy gateway na zmigrowanej bazie z opublikowanymi konektorami, robi wywołanie próbne (czytelny błąd konfiguracji zamiast tysiąca porażek) i uruchamia scenariusz `search` z progami p95 < 50 ms, błędy < 1%, checks > 99%. Uruchomione lokalnie: **p95 = 2,91 ms, 0% błędów, 1001 z 1001 sprawdzeń przy 50 żądaniach/s**. Job `slo` w CI gotowy, jeszcze nie uruchomiony na GitHubie. Scenariusz `call` celowo poza CI (żywy upstream uzależniłby bramkę od cudzej dostępności).
 - [~] OMCP-903 🔒 Pentest zewnętrzny i ASVS L2 checklist
   - Stan: samoocena ASVS L2 (docs/asvs-l2.md); pentest zewnętrzny, otwarte.
 - [ ] OMCP-904 SSO (SAML/OIDC), SCIM
@@ -186,6 +189,7 @@
 - [ ] OMCP-1001 Weryfikacja konektorów na żywo (kształty odpowiedzi, limity, `select`) i test kontraktowy konektorów w CI (nagrane odpowiedzi)
   - DoD: dla każdej capability przykład + nagrana odpowiedź; nocny job sprawdza zmiany formatu.
   - Stan: przykłady dla wszystkich 43 capabilities i smoke na żywo (OMCP-1106: 36/36 bez klucza OK). Brakuje: przebiegu z kluczami Etherscan/CoinGecko Pro, nagranych odpowiedzi i nocnego joba.
+  - Uwaga 2026-09-30: `pnpm audit --prod` czysty (naprawione 9 podatności: fastify, OpenTelemetry, mysql2 i deepmerge-ts z narzędzi Prismy; override'y w `pnpm-workspace.yaml`, fastify wymuszony na >= 5.12.5, bo NestJS 11 przypina 5.11.3, a poprawka jest tylko w NestJS 12).
 - [ ] OMCP-1002 Publikacja paczek `@onemcp/cli` i `@onemcp/dsh-plugin` na npm (provenance)
 - [ ] OMCP-1003 Konektor `deepwiki` (mcp-upstream) wygenerowany `import-mcp` i zatwierdzony w Studio
 - [ ] OMCP-1004 Redis HA (replika + AOF) i test utraty Redis vs outbox (ADR-0007)

@@ -56,13 +56,37 @@ export interface ProductionEnv {
   publicUrls: Record<string, string | undefined>;
   kmsProvider: string;
   kmsLocalMasterKey: string | undefined;
+  /** Required when kmsProvider is `vault`. */
+  vault?: { addr: string | undefined; token: string | undefined } | undefined;
+}
+
+/** `aws-kms` / `gcp-kms` have no adapter in this build: fail at startup, not on the first stored credential. */
+function kmsProviderIssues(e: ProductionEnv): (ConfigIssue | null)[] {
+  if (e.kmsProvider === 'local') return [kmsKeyIssue(e.kmsLocalMasterKey)];
+  if (e.kmsProvider === 'vault')
+    return [
+      // Optional legacy local key (migration to Vault): it still protects stored secrets, so it must be strong.
+      e.kmsLocalMasterKey ? kmsKeyIssue(e.kmsLocalMasterKey) : null,
+      e.vault?.addr
+        ? httpsIssue('VAULT_ADDR', e.vault.addr)
+        : { path: 'VAULT_ADDR', message: 'required in production when KMS_PROVIDER=vault' },
+      e.vault?.token
+        ? secretIssue('VAULT_TOKEN', e.vault.token)
+        : { path: 'VAULT_TOKEN', message: 'required in production when KMS_PROVIDER=vault' },
+    ];
+  return [
+    {
+      path: 'KMS_PROVIDER',
+      message: `"${e.kmsProvider}" has no adapter in this build; use "vault" or "local"`,
+    },
+  ];
 }
 
 export function productionConfigIssues(e: ProductionEnv): ConfigIssue[] {
   const issues: (ConfigIssue | null)[] = [
     ...Object.entries(e.secrets).map(([k, v]) => secretIssue(k, v)),
     ...Object.entries(e.publicUrls).map(([k, v]) => httpsIssue(k, v)),
-    e.kmsProvider === 'local' ? kmsKeyIssue(e.kmsLocalMasterKey) : null,
+    ...kmsProviderIssues(e),
   ];
   return issues.filter((i): i is ConfigIssue => i !== null);
 }
