@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1.7
 # One image for api + gateway + setup jobs (different CMD); the dashboard is a separate static stage.
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 RUN corepack enable && apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile && pnpm build
 
-FROM node:24-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 RUN corepack enable && apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates tini && rm -rf /var/lib/apt/lists/* \
   && useradd --system --uid 10001 onemcp
 WORKDIR /app
