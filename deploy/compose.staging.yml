@@ -1,0 +1,12 @@
+# Overlay with compose.prod.yml; use --env-file deploy/.env.staging -p onemcp-staging.
+# Requires a dedicated host: Caddy still binds 80/443.
+name: onemcp-staging
+services:
+  api:
+    image: onemcp:staging
+  gateway:
+    image: onemcp:staging
+  migrate:
+    image: onemcp:staging
+  web:
+    image: onemcp-web:staging

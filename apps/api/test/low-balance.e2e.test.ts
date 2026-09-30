@@ -3,10 +3,13 @@ import { randomUUID } from 'node:crypto';
 import { createDb, withOrg, withSystem } from '@onemcp/db';
 import { billingKeys, Money } from '@onemcp/shared';
 import type { Redis } from 'ioredis';
+import type { Logger } from 'pino';
+import { CONFIG, type ApiConfig } from '../src/config/config.js';
+import { AlertsService } from '../src/workers/alerts.service.js';
 import { SMTPServer } from 'smtp-server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MailerService } from '../src/mail/mailer.service.js';
-import { REDIS } from '../src/infra/tokens.js';
+import { LOGGER, REDIS } from '../src/infra/tokens.js';
 import { WorkersService } from '../src/workers/workers.service.js';
 import { freePort, http, startStack, type Stack } from './helpers.js';
 
@@ -95,6 +98,26 @@ afterAll(async () => {
 });
 
 describe('low balance e-mail', () => {
+  it('never logs webhook transport errors containing secrets', async () => {
+    const cfg = stack.api.get<ApiConfig>(CONFIG);
+    const previous = cfg.ALERT_WEBHOOK_URL;
+    cfg.ALERT_WEBHOOK_URL = 'https://alerts.test.dev/private-token';
+    const log = vi.spyOn(stack.api.get<Logger>(LOGGER), 'error');
+    const transport = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValue(new Error('private-token smtp-password'));
+    try {
+      await stack.api.get(AlertsService).send('low_balance', 'metadata-only test');
+      expect(log).toHaveBeenCalledWith({ alert: 'low_balance' }, 'alert webhook failed');
+      expect(JSON.stringify(log.mock.calls)).not.toContain('private-token');
+      expect(JSON.stringify(log.mock.calls)).not.toContain('smtp-password');
+    } finally {
+      cfg.ALERT_WEBHOOK_URL = previous;
+      transport.mockRestore();
+      log.mockRestore();
+    }
+  });
+
   it('uses the configured recipient and ledger amount, sends once for parallel runs and repeats next day', async () => {
     const email = `finance-${randomUUID()}@test.dev`;
     const id = await org('10', email);
