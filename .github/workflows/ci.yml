@@ -23,8 +23,7 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 30
     env:
-      DOCKER_CONFIG: ${{ runner.temp }}/onemcp-docker-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
-      CI_SERVICE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+      CI_SERVICE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}-check
       API_KEY_PEPPER: ci-pepper-ci-pepper-ci-pepper-0000
       AUTH_JWT_SECRET: ci-jwt-secret-ci-jwt-secret-000000
       EMBEDDINGS_PROVIDER: hash
@@ -36,6 +35,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Select job Docker configuration
+        run: echo "DOCKER_CONFIG=$RUNNER_TEMP/onemcp-docker-$CI_SERVICE_TAG" >> "$GITHUB_ENV"
       - name: Isolated Postgres and Redis (RLS enabled)
         run: bash infra/ci/services.sh start
       - name: CI container lifecycle tests
@@ -63,8 +64,7 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 15
     env:
-      DOCKER_CONFIG: ${{ runner.temp }}/onemcp-docker-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
-      CI_SERVICE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+      CI_SERVICE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}-slo
       API_KEY_PEPPER: ci-pepper-ci-pepper-ci-pepper-0000
       AUTH_JWT_SECRET: ci-jwt-secret-ci-jwt-secret-000000
       EMBEDDINGS_PROVIDER: hash
@@ -76,6 +76,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Select job Docker configuration
+        run: echo "DOCKER_CONFIG=$RUNNER_TEMP/onemcp-docker-$CI_SERVICE_TAG" >> "$GITHUB_ENV"
       - name: Isolated Postgres and Redis (RLS enabled)
         run: bash infra/ci/services.sh start
       - run: pnpm build
