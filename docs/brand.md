@@ -53,6 +53,7 @@ Geist (tekst, nagłówki, liczby) i Geist Mono (kod, identyfikatory capabilities
 Discord, Slack, X, LinkedIn i komunikatory czytają statyczne meta tagi z `apps/web/index.html` i nie uruchamiają JavaScriptu. Dlatego:
 
 - tagi są w `index.html`, nie w routerze;
+- canonical i obraz OG mają `vite-ignore`, aby Vite nie przepisywał placeholdera originu jak ścieżki zasobu (także w buildzie przeznaczonym do podstawienia przez kontener);
 - adresy obrazu i strony muszą być bezwzględne. W `index.html` stoi placeholder `__ONEMCP_WEB_URL__`:
   - `pnpm dev`: Vite podstawia `http://localhost:3000` (lub `WEB_PUBLIC_URL`);
   - `pnpm build` z `WEB_PUBLIC_URL`: podstawia od razu;

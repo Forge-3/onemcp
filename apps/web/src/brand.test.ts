@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { build, createServer } from 'vite';
+import { describe, expect, it, vi } from 'vitest';
 
 /** Link previews and icons (OMCP-1414): what crawlers and browsers read without running the app. */
 const file = (p: string) => new URL(`../${p}`, import.meta.url);
@@ -47,4 +48,51 @@ describe('brand assets', () => {
     const n = b.readUInt16LE(4);
     expect(Array.from({ length: n }, (_, i) => b.readUInt8(6 + 16 * i))).toEqual([16, 32, 48]);
   });
+});
+
+describe('Vite link-preview HTML', () => {
+  it('serves absolute metadata URLs without treating the origin as a local asset', async () => {
+    vi.stubEnv('WEB_PUBLIC_URL', 'http://localhost:3000');
+    const server = await createServer({
+      configFile: file('vite.config.ts').pathname,
+      logLevel: 'silent',
+      server: { middlewareMode: true, watch: null },
+    });
+    try {
+      const served = await server.transformIndexHtml('/login', html);
+      expect(served).toContain('content="http://localhost:3000/og.png"');
+      expect(served).toContain('href="http://localhost:3000/"');
+      expect(served).not.toContain('/http://');
+    } finally {
+      await server.close();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('keeps a bare origin placeholder in container builds and emits absolute URLs for configured builds', async () => {
+    try {
+      for (const origin of ['', 'https://app.example.pl']) {
+        vi.stubEnv('WEB_PUBLIC_URL', origin);
+        const result = await build({
+          configFile: file('vite.config.ts').pathname,
+          logLevel: 'silent',
+          build: { write: false },
+        });
+        const bundles = Array.isArray(result) ? result : [result];
+        const output = bundles.flatMap((bundle) => ('output' in bundle ? bundle.output : []));
+        const index = output.find(
+          (item) => item.type === 'asset' && item.fileName === 'index.html',
+        );
+        if (!index || index.type !== 'asset') throw new Error('Missing built index.html');
+        const built =
+          typeof index.source === 'string' ? index.source : new TextDecoder().decode(index.source);
+        const expectedOrigin = origin || '__ONEMCP_WEB_URL__';
+        expect(built).toContain('content="' + expectedOrigin + '/og.png"');
+        expect(built).toContain('href="' + expectedOrigin + '/"');
+        expect(built).not.toContain('content="/' + expectedOrigin + '/og.png"');
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  }, 30000);
 });

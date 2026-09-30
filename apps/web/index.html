@@ -13,7 +13,7 @@
     <!-- Link previews (OMCP-1414, docs/brand.md). Crawlers do not run JS, so these stay static.
          __ONEMCP_WEB_URL__ is the public origin: Vite fills it in dev/build (WEB_PUBLIC_URL), the web
          container at start (ONEMCP_WEB_URL, infra/nginx/40-onemcp-config.sh). -->
-    <link rel="canonical" href="__ONEMCP_WEB_URL__/" />
+    <link rel="canonical" href="__ONEMCP_WEB_URL__/" vite-ignore />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="onemcp" />
     <meta property="og:locale" content="pl_PL" />
@@ -23,7 +23,7 @@
       property="og:description"
       content="Agent widzi 4 narzędzia zamiast setek schematów. Jedno saldo, polityki i audyt."
     />
-    <meta property="og:image" content="__ONEMCP_WEB_URL__/og.png" />
+    <meta property="og:image" content="__ONEMCP_WEB_URL__/og.png" vite-ignore />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

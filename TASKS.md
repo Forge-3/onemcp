@@ -339,6 +339,7 @@
   - Źródło: canvas „onemcp — branding i meta” (Claude Design).
   - DoD: nowy znak w `apps/web/brand/` (SVG) i w aplikacji; `favicon.svg`/`.ico`, ikony PWA i apple-touch, `site.webmanifest`; `og.png` 1200 × 630 z odtwarzalnego źródła; meta tagi OG/X w `index.html` z bezwzględnym adresem podstawianym przez Vite i kontener (`ONEMCP_WEB_URL`, walidacja originu); `docs/brand.md`; testy tagów, rozmiarów plików i walidacji adresu.
   - Stan: zrobione. Skrypt `brand:render` (playwright-core) generuje bitmapy z `brand/og.html` i `brand/icon.html`. `40-onemcp-config.sh` renderuje `index.html` z kopii przy każdym starcie, a wartości spoza czystego originu http(s) odrzuca (sprawdzone: poprawny adres, próba wstrzyknięcia HTML, restart z innym adresem). `ONEMCP_WEB_URL` jest w Dockerfile, `docker-compose.yml` i `deploy/compose.prod.yml` (`https://app.<domena>`). Poza zakresem: osobne obrazy OG dla podstron (wymagają renderowania meta po stronie serwera).
+  - Weryfikacja przed PR: `vite-ignore` dla canonical i obrazu OG chroni placeholder przed przepisywaniem przez Vite; testy rzeczywistego HTML dev i obu wariantów buildu, sprawdzenie w Chromium 1440 i 390 px.
 
 ### B2, gotowość enterprise
 
