@@ -57,6 +57,12 @@ export type User = Prisma.UserModel
  */
 export type Membership = Prisma.MembershipModel
 /**
+ * Model Invitation
+ * Invitation of an e-mail address to an org (OMCP-809). Only a hash of the one-time token is stored; the
+ * token travels by e-mail. At most one pending invitation per (org, email): a partial unique index in SQL.
+ */
+export type Invitation = Prisma.InvitationModel
+/**
  * Model ApiKey
  * 
  */

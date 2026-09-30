@@ -5,6 +5,11 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/login', component: () => import('./views/LoginView.vue'), meta: { public: true } },
+    {
+      path: '/accept-invite',
+      component: () => import('./views/AcceptInviteView.vue'),
+      meta: { public: true },
+    },
     { path: '/', component: () => import('./views/OverviewView.vue') },
     { path: '/connect', component: () => import('./views/ConnectView.vue') },
     { path: '/agent', component: () => import('./views/AgentView.vue') },

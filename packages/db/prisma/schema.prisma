@@ -46,6 +46,7 @@ model Org {
   policy      Policy?
 
   ownedConnectors Connector[] @relation("OwnedConnectors")
+  invitations     Invitation[]
 }
 
 model User {
@@ -78,6 +79,25 @@ model Membership {
 
   @@unique([orgId, userId])
   @@index([userId])
+}
+
+/// Invitation of an e-mail address to an org (OMCP-809). Only a hash of the one-time token is stored; the
+/// token travels by e-mail. At most one pending invitation per (org, email): a partial unique index in SQL.
+model Invitation {
+  id         String    @id @default(cuid())
+  orgId      String
+  email      String
+  role       Role      @default(member)
+  tokenHash  String    @unique
+  invitedBy  String
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, email])
 }
 
 model ApiKey {

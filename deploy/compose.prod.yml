@@ -23,6 +23,10 @@ x-app-env: &app-env
   KMS_PROVIDER: local
   KMS_LOCAL_MASTER_KEY: ${KMS_LOCAL_MASTER_KEY}
   ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+  # Invitations are sent by e-mail (OMCP-809); production refuses the log transport.
+  MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}
+  SMTP_URL: ${SMTP_URL:-}
+  MAIL_FROM: ${MAIL_FROM:-}
   STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
   STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
   # Hashing embedder: no model download at runtime, recall@5 = 1.0 on the eval set (ADR-0010).

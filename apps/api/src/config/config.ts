@@ -55,6 +55,21 @@ export const ApiEnvSchema = z
       .or(z.literal('').transform(() => undefined)),
     /** Max sign-up/login attempts per IP (and IP+email) per 5 minutes. */
     AUTH_THROTTLE_MAX: z.coerce.number().int().min(1).default(10),
+    /**
+     * Outgoing e-mail (invitations, OMCP-809). `smtp` sends through SMTP_URL; `log` writes the message,
+     * link included, to the api log and exists only for local development: refused in production.
+     */
+    MAIL_TRANSPORT: z.enum(['smtp', 'log']).default('log'),
+    /** e.g. smtps://user:pass@smtp.example.com:465 or smtp://localhost:1025. */
+    SMTP_URL: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    MAIL_FROM: z.string().default('onemcp <no-reply@localhost>'),
+    /** Invitations per org per hour (abuse and spam guard). */
+    INVITE_MAX_PER_HOUR: z.coerce.number().int().min(1).default(20),
+    /** Invitation link previews and accepts per IP per 5 minutes (brute-force guard on the token). */
+    INVITE_ACCEPT_MAX_PER_5MIN: z.coerce.number().int().min(1).default(30),
   })
   .superRefine((e, ctx) => {
     if (e.NODE_ENV === 'production' && e.BILLING_DEMO_TOPUP) {
@@ -65,6 +80,20 @@ export const ApiEnvSchema = z
       });
     }
     if (e.NODE_ENV === 'production') {
+      if (e.MAIL_TRANSPORT !== 'smtp')
+        ctx.addIssue({
+          code: 'custom',
+          path: ['MAIL_TRANSPORT'],
+          message: 'must be "smtp" in production (the log transport would leak invitation links)',
+        });
+      else if (!e.SMTP_URL)
+        ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'required in production' });
+      if (/@localhost>?$/.test(e.MAIL_FROM) || !/@/.test(e.MAIL_FROM))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['MAIL_FROM'],
+          message: 'must be a real sender address in production',
+        });
       const issues = productionConfigIssues({
         secrets: { AUTH_JWT_SECRET: e.AUTH_JWT_SECRET, API_KEY_PEPPER: e.API_KEY_PEPPER },
         publicUrls: {

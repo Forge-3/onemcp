@@ -18,7 +18,7 @@ secrets/
 
 # local data
 .data/
-models/
+/models/
 
 # editors / OS
 .idea/
