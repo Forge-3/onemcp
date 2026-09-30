@@ -21,5 +21,5 @@ COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 COPY infra/nginx/web.conf.template /etc/nginx/templates/default.conf.template
 COPY --chmod=755 infra/nginx/40-onemcp-config.sh /docker-entrypoint.d/40-onemcp-config.sh
 # config.js is rewritten at start; nginx workers run unprivileged but the entrypoint runs as root.
-ENV ONEMCP_API_URL=http://localhost:4100 ONEMCP_GATEWAY_URL=http://localhost:4000 ONEMCP_DEMO=false
+ENV ONEMCP_API_URL=http://localhost:4100 ONEMCP_GATEWAY_URL=http://localhost:4000 ONEMCP_WEB_URL=http://localhost:3000 ONEMCP_DEMO=false
 EXPOSE 80
