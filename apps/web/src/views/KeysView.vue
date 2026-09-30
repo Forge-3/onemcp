@@ -68,7 +68,8 @@ async function revoke(k: Key) {
     title="Klucze API"
     subtitle="Format omcp_live_…; przechowujemy tylko HMAC. Unieważnienie działa w gatewayu natychmiast (pub/sub)."
   />
-  <div class="card mb-5">
+  <div class="card mb-4">
+    <h2 class="card-title mb-4">Nowy klucz</h2>
     <div class="grid gap-3 md:grid-cols-5">
       <div class="md:col-span-2">
         <label class="label">Nazwa</label
@@ -97,13 +98,15 @@ async function revoke(k: Key) {
     </div>
     <ErrorNote :error="error" class="mt-3" />
     <div v-if="created" class="mt-4 space-y-2">
-      <div class="text-sm text-emerald-300">
-        Nowy klucz: skopiuj teraz, nie pokażemy go ponownie:
-      </div>
+      <div class="notice-ok">Nowy klucz: skopiuj go teraz, nie pokażemy go ponownie.</div>
       <CopyBlock title="klucz API" :code="created" />
     </div>
   </div>
-  <div class="card">
+  <div class="card overflow-x-auto !p-0">
+    <div class="card-head">
+      <h2 class="card-title">Klucze organizacji</h2>
+      <span class="text-xs text-muted">{{ keys.filter((k) => !k.revokedAt).length }} aktywne</span>
+    </div>
     <table class="tbl">
       <thead>
         <tr>
@@ -117,17 +120,23 @@ async function revoke(k: Key) {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="k in keys" :key="k.id" :class="k.revokedAt ? 'opacity-40' : ''">
-          <td>{{ k.name }} <span v-if="k.revokedAt" class="badge">unieważniony</span></td>
-          <td class="mono">{{ k.prefix }}</td>
-          <td class="mono">{{ k.scopes.join(' ') }}</td>
+        <tr v-for="k in keys" :key="k.id" :class="k.revokedAt ? 'text-muted' : ''">
+          <td>
+            <span class="flex items-center gap-2">
+              <span class="mark" :class="k.revokedAt ? 'bg-line2' : 'bg-cat-lilac'" />{{ k.name }}
+              <span v-if="k.revokedAt" class="badge">unieważniony</span>
+              <span v-else-if="k.env === 'test'" class="chip-info">test</span>
+            </span>
+          </td>
+          <td class="font-mono text-xs">{{ k.prefix }}</td>
+          <td class="font-mono text-xs">{{ k.scopes.join(' ') }}</td>
           <td>{{ k.dailyLimit ?? '-' }}</td>
           <td class="text-muted">{{ relTime(k.lastUsedAt) }}</td>
           <td class="text-muted">{{ fmtDate(k.createdAt) }}</td>
           <td class="text-right whitespace-nowrap">
             <template v-if="!k.revokedAt">
-              <button class="btn-ghost mr-1" @click="rotate(k)">Rotuj</button>
-              <button class="btn-ghost !text-rose-300" @click="revoke(k)">Unieważnij</button>
+              <button class="btn-soft mr-1.5" @click="rotate(k)">Rotuj</button>
+              <button class="btn-danger" @click="revoke(k)">Unieważnij</button>
             </template>
           </td>
         </tr>

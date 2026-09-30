@@ -7,7 +7,10 @@ const props = defineProps<{
   height?: number;
   unit?: string;
   label?: string;
+  /** Bar colour; defaults to the accent. */
+  color?: string;
 }>();
+const fill = computed(() => props.color ?? '#1738c9');
 const H = computed(() => props.height ?? 180);
 const max = computed(() => Math.max(1, ...props.data.map((d) => d.value)));
 const hover = ref<number | null>(null);
@@ -27,8 +30,8 @@ const ticks = computed(() => [0, Math.round(max.value / 2), max.value]);
       :aria-label="label ?? 'Wywołania dziennie'"
     >
       <g v-for="t in ticks" :key="t">
-        <line :x1="0" :x2="W" :y1="y(t)" :y2="y(t)" stroke="#26305a" stroke-width="1" />
-        <text :x="2" :y="y(t) - 3" fill="#8f98b8" font-size="10">{{ t }}</text>
+        <line :x1="0" :x2="W" :y1="y(t)" :y2="y(t)" stroke="#d5d9df" stroke-width="1" />
+        <text :x="2" :y="y(t) - 3" fill="#555a62" font-size="10">{{ t }}</text>
       </g>
       <g v-for="(d, i) in data" :key="d.label" @mouseenter="hover = i" @mouseleave="hover = null">
         <rect
@@ -40,15 +43,15 @@ const ticks = computed(() => [0, Math.round(max.value / 2), max.value]);
         />
         <path
           v-if="d.value > 0"
-          :d="`M${x(i) - barW / 2},${H - 20} V${y(d.value) + 4} q0,-4 4,-4 h${barW - 8} q4,0 4,4 V${H - 20} Z`"
-          :fill="hover === i ? '#8b7fff' : '#6d5efc'"
+          :d="`M${x(i) - barW / 2},${H - 20} V${y(d.value)} h${barW} V${H - 20} Z`"
+          :fill="hover === i ? '#0f2690' : fill"
         />
         <text
           v-if="data.length <= 14 || i % Math.ceil(data.length / 10) === 0"
           :x="x(i)"
           :y="H - 5"
           text-anchor="middle"
-          fill="#8f98b8"
+          fill="#555a62"
           font-size="10"
         >
           {{ d.label.slice(5) }}
@@ -57,7 +60,7 @@ const ticks = computed(() => [0, Math.round(max.value / 2), max.value]);
     </svg>
     <div
       v-if="hover !== null && data[hover]"
-      class="pointer-events-none absolute top-0 rounded-md border border-line bg-panel2 px-2 py-1 text-xs shadow-lg"
+      class="pointer-events-none absolute top-0 border border-line bg-panel px-2 py-1 text-xs shadow-md"
       :style="{ left: `calc(${(x(hover) / W) * 100}% - 50px)` }"
     >
       <div class="font-medium">{{ data[hover]!.label }}</div>

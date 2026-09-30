@@ -2,7 +2,9 @@
 import type { MfaPending } from '@onemcp/shared';
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import AuthLayout from '../components/AuthLayout.vue';
 import ErrorNote from '../components/ErrorNote.vue';
+import SegControl from '../components/SegControl.vue';
 import { DEMO_MODE, post, setSession, type SessionInfo } from '../lib/api';
 
 const route = useRoute();
@@ -50,101 +52,129 @@ async function submit() {
 </script>
 
 <template>
-  <div
-    class="grid min-h-screen place-items-center bg-[radial-gradient(ellipse_at_top,#1d2352,#0b1020_60%)] px-4"
-  >
-    <div class="w-full max-w-md">
-      <div class="mb-8 text-center">
-        <img src="/favicon.svg" class="mx-auto mb-3 h-12 w-12" alt="" />
-        <h1 class="text-3xl font-bold">onemcp</h1>
-        <p class="mt-2 text-muted">Jeden endpoint MCP. Setki źródeł danych. Jedno saldo.</p>
-      </div>
-      <form class="card space-y-4" @submit.prevent="submit">
-        <div v-if="!mfaToken" class="flex rounded-lg bg-ink p-1 text-sm">
-          <button
-            type="button"
-            class="flex-1 rounded-md py-1.5"
-            :class="mode === 'login' ? 'bg-panel2 text-white' : 'text-muted'"
-            @click="mode = 'login'"
-          >
-            Logowanie
-          </button>
-          <button
-            type="button"
-            class="flex-1 rounded-md py-1.5"
-            :class="mode === 'signup' ? 'bg-panel2 text-white' : 'text-muted'"
-            @click="mode = 'signup'"
-          >
-            Nowe konto
-          </button>
-        </div>
-        <div v-if="!mfaToken && mode === 'signup'">
-          <label class="label">Nazwa organizacji</label>
-          <input
-            v-model="orgName"
-            class="input"
-            required
-            minlength="2"
-            placeholder="np. Bank Przykładowy S.A."
-          />
-        </div>
-        <div v-if="!mfaToken">
-          <label class="label">E-mail</label>
-          <input v-model="email" class="input" type="email" required autocomplete="username" />
-        </div>
-        <div v-if="!mfaToken">
-          <label class="label">Hasło</label>
-          <input
-            v-model="password"
-            class="input"
-            type="password"
-            required
-            :minlength="mode === 'signup' ? 8 : 1"
-            autocomplete="current-password"
-          />
-        </div>
-        <div v-if="mfaToken" class="space-y-3">
-          <label class="label" for="mfa-code">{{
-            recovery ? 'Kod odzyskiwania' : 'Kod z aplikacji uwierzytelniającej'
-          }}</label>
-          <input
-            id="mfa-code"
-            v-model="code"
-            class="input"
-            required
-            :inputmode="recovery ? 'text' : 'numeric'"
-            autocomplete="one-time-code"
-            :maxlength="recovery ? 30 : 6"
-          />
-          <button
-            type="button"
-            class="btn-ghost"
-            @click="
-              recovery = !recovery;
-              code = '';
-            "
-          >
-            {{ recovery ? 'Użyj aplikacji' : 'Użyj kodu odzyskiwania' }}
-          </button>
-          <button
-            type="button"
-            class="btn-ghost"
-            @click="
-              mfaToken = '';
-              code = '';
-            "
-          >
-            Zacznij logowanie ponownie
-          </button>
-        </div>
-        <ErrorNote :error="error" />
-        <button class="btn w-full justify-center" :disabled="busy">
-          {{ mfaToken ? 'Potwierdź kod' : mode === 'login' ? 'Zaloguj' : 'Utwórz konto' }}
-        </button>
-        <p v-if="mode === 'login' && DEMO_MODE" class="text-center text-xs text-muted">
-          Demo: demo@onemcp.dev / demo1234 · operator: admin@onemcp.dev
-        </p>
-      </form>
+  <AuthLayout>
+    <div>
+      <div v-if="mfaToken" class="mb-2 font-mono text-xs text-muted">krok 2 z 2 · {{ email }}</div>
+      <h1 class="text-[44px] leading-[1.05] font-normal tracking-[-0.03em]">
+        {{
+          mfaToken
+            ? 'Potwierdź drugi czynnik'
+            : mode === 'login'
+              ? 'Zaloguj się do konsoli'
+              : 'Załóż organizację'
+        }}
+      </h1>
+      <p class="mt-3.5 text-[15.5px] leading-normal text-fg2">
+        {{
+          mfaToken
+            ? 'Wpisz kod z aplikacji uwierzytelniającej albo jeden z kodów odzyskiwania.'
+            : 'Jeden endpoint MCP. Setki źródeł danych. Jedno saldo.'
+        }}
+      </p>
     </div>
-  </div>
+    <SegControl
+      v-if="!mfaToken"
+      v-model="mode"
+      class="flex [&>button]:flex-1"
+      label="Tryb"
+      :options="[
+        { value: 'login', label: 'Logowanie' },
+        { value: 'signup', label: 'Nowe konto' },
+      ]"
+    />
+    <form class="flex flex-col gap-4" @submit.prevent="submit">
+      <div v-if="!mfaToken && mode === 'signup'">
+        <label class="auth-label" for="org-name">Nazwa organizacji</label>
+        <input
+          id="org-name"
+          v-model="orgName"
+          class="input auth-input"
+          required
+          minlength="2"
+          placeholder="np. Bank Przykładowy S.A."
+        />
+      </div>
+      <div v-if="!mfaToken">
+        <label class="auth-label" for="email">E-mail</label>
+        <input
+          id="email"
+          v-model="email"
+          class="input auth-input"
+          type="email"
+          required
+          autocomplete="username"
+        />
+      </div>
+      <div v-if="!mfaToken">
+        <label class="auth-label" for="password">{{
+          mode === 'signup' ? 'Hasło (min. 8 znaków)' : 'Hasło'
+        }}</label>
+        <input
+          id="password"
+          v-model="password"
+          class="input auth-input"
+          type="password"
+          required
+          :minlength="mode === 'signup' ? 8 : 1"
+          :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
+        />
+      </div>
+      <div v-if="mfaToken" class="flex flex-col gap-3">
+        <label class="auth-label" for="mfa-code">{{
+          recovery ? 'Kod odzyskiwania' : 'Kod z aplikacji uwierzytelniającej'
+        }}</label>
+        <input
+          id="mfa-code"
+          v-model="code"
+          class="input auth-input font-mono !text-xl tracking-[0.2em]"
+          required
+          :inputmode="recovery ? 'text' : 'numeric'"
+          autocomplete="one-time-code"
+          :maxlength="recovery ? 30 : 6"
+        />
+      </div>
+      <ErrorNote :error="error" />
+      <button class="btn h-[50px] w-full justify-center text-[15.5px]" :disabled="busy">
+        {{ mfaToken ? 'Potwierdź kod' : mode === 'login' ? 'Zaloguj' : 'Utwórz konto' }} →
+      </button>
+      <div v-if="mfaToken" class="flex gap-2.5">
+        <button
+          type="button"
+          class="btn-ghost h-11 flex-1 justify-center"
+          @click="
+            recovery = !recovery;
+            code = '';
+          "
+        >
+          {{ recovery ? 'Użyj aplikacji' : 'Użyj kodu odzyskiwania' }}
+        </button>
+        <button
+          type="button"
+          class="btn-soft h-11 flex-1 justify-center"
+          @click="
+            mfaToken = '';
+            code = '';
+          "
+        >
+          Zacznij ponownie
+        </button>
+      </div>
+      <p
+        v-if="mode === 'login' && DEMO_MODE && !mfaToken"
+        class="text-center font-mono text-xs text-muted"
+      >
+        Demo: demo@onemcp.dev / demo1234 · operator: admin@onemcp.dev
+      </p>
+    </form>
+  </AuthLayout>
 </template>
+
+<style scoped>
+@reference '../style.css';
+.auth-label {
+  @apply mb-1.5 block text-[13px] font-medium;
+}
+.auth-input {
+  @apply h-12 text-[15px];
+}
+</style>

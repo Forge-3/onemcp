@@ -36,3 +36,10 @@ export function argsSkeleton(
   }
   return out;
 }
+
+/** clip-path of step `i` of `n` in a chevron band (first: flat left edge, last: flat right edge). */
+export function chevronClip(i: number, n: number): string {
+  const tip = 'calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%';
+  if (i === n - 1) return i === 0 ? 'none' : 'polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%)';
+  return i === 0 ? `polygon(0 0, ${tip}, 0 100%)` : `polygon(0 0, ${tip}, 0 100%, 14px 50%)`;
+}

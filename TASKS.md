@@ -331,6 +331,10 @@
 - [ ] OMCP-1411 Konsola administratora organizacji (widok B2B)
   - Zależy od: OMCP-1403–1407.
   - DoD: widok w `apps/web` dla ról owner/admin: lista agentów/kluczy z tagami, wpięte narzędzia i ich status (`published`/`review`), polityki, koszty i budżety, alerty zmian definicji, kolejka zatwierdzeń akcji `write`; API tylko przez `withOrg`; sprawdzone w prawdziwej przeglądarce (jak OMCP-1304), także poniżej 900 px szerokości.
+- [x] OMCP-1413 Nowy wygląd konsoli `apps/web` (spójny z redesignem strony)
+  - Źródło: canvas „onemcp — konsola (dashboard)” (Claude Design), styl jak w redesignie landing page.
+  - DoD: jasny motyw z tokenami w `apps/web/src/style.css` (tło, karty, linie, akcent, kolory stanów i kategorii), fonty Geist/Geist Mono hostowane lokalnie (CSP `default-src 'self'` bez wyjątków), nowa powłoka (ciemna nawigacja z grupami i saldem, górny pasek z okruszkami, szuflada poniżej 1024 px), wszystkie 19 widoków przestylowane bez zmiany kontraktu API i bez atrap funkcji bez backendu; kontrast tekstu ≥ 4,5:1; `pnpm format:check && pnpm -r lint && pnpm -r typecheck && pnpm test` zielone; sprawdzone w Chromium (desktop i < 900 px) na trybie demo.
+  - Stan: tokeny i klasy (`card`, `btn*`, `chip-*`, `notice-*`, `tbl`, `kpi`, `mark`) w `style.css` w warstwach `base`/`components`; Geist z `@fontsource-variable` (bundlowany przez Vite, bez zmian CSP); nowa powłoka `App.vue` (grupy nawigacji z markerami kategorii, przełącznik org, saldo z `GET v1/billing/balance`, okruszki z `meta.title`, szuflada < 1024 px); nowe komponenty `AuthLayout`, `BrandMark`, `SegControl`, `TabBar`; wszystkie widoki przestylowane na istniejących endpointach (bez nowych API, bez atrap wyszukiwarki i powiadomień). Tony trendów w `lib/analytics.ts` na tokenach motywu, `chevronClip` w `lib/format.ts` z testem. Kontrast policzony dla 19 par kolorów (min. 5,0:1). Sprawdzone w Chromium 1440×960 i 390×844 na lokalnym stosie demo (demo i admin, 19 tras, czat agenta na zamockowanej odpowiedzi, zaproszenie), bez błędów JS. Bramki: format/lint/typecheck zielone, 417 testów.
 
 ### B2, gotowość enterprise
 
