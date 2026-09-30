@@ -10,6 +10,7 @@ import {
   CHANNELS,
   CONSUMER_GROUPS,
   LUA_RELEASE,
+  LUA_REPAIR_WALLET,
   Money,
   SEARCH_RETENTION_DAYS,
   STREAMS,
@@ -378,7 +379,12 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
    * Compare the Redis mirror with the ledger. Only when the billing outbox is fully drained (otherwise the
    * difference is just in-flight captures). Mismatch → alert (no automatic correction).
    */
-  async reconcile(): Promise<{ checked: number; mismatches: number; skipped?: string }> {
+  async reconcile(): Promise<{
+    checked: number;
+    mismatches: number;
+    repaired?: number;
+    skipped?: string;
+  }> {
     const groups = (await this.redis
       .xinfo('GROUPS', STREAMS.billing)
       .catch(() => [])) as unknown[][];
@@ -406,6 +412,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
     );
     let checked = 0;
     let mismatches = 0;
+    let repaired = 0;
     for (const org of orgs) {
       const bal = await this.redis.hmget(billingKeys.balance(org.id), 'wallet', 'held');
       if (bal[0] === null) continue;
@@ -415,17 +422,57 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         getAccountBalance(tx, org.id, account),
       );
       const redisWallet = BigInt(bal[0] ?? '0');
-      if (redisWallet !== ledger) {
+      if (redisWallet === ledger) {
+        await this.redis.del(billingKeys.reconcileSuspect(org.id));
+      } else {
         mismatches++;
-        this.log.error(
-          { orgId: org.id, redis: redisWallet.toString(), ledger: ledger.toString() },
-          'ALERT reconciliation mismatch',
-        );
-        await this.alerts.send(
-          'reconciliation_mismatch',
-          `Org ${org.id}: redis ${redisWallet} ≠ ledger ${ledger}`,
-          { orgId: org.id },
-        );
+        // A single mismatch can be a capture that landed between the outbox check and the reads. The same
+        // mismatch on two consecutive runs (outbox drained both times) is real: repair the mirror towards the
+        // ledger, which is the truth, with a compare-and-set so a concurrent change is never overwritten.
+        const signature = `${redisWallet}:${ledger}`;
+        const suspect = billingKeys.reconcileSuspect(org.id);
+        if ((await this.redis.get(suspect)) === signature) {
+          const done = await this.redis.eval(
+            LUA_REPAIR_WALLET,
+            1,
+            billingKeys.balance(org.id),
+            redisWallet.toString(),
+            ledger.toString(),
+          );
+          if (done === 1) {
+            repaired++;
+            await this.redis.del(suspect);
+            await withSystem(this.db, 'reconcile: audit repair', (tx) =>
+              appendAudit(tx, {
+                orgId: org.id,
+                actor: 'system',
+                action: 'billing.mirror_repaired',
+                target: org.id,
+                payload: { redis: redisWallet.toString(), ledger: ledger.toString() },
+              }),
+            );
+            this.log.error(
+              { orgId: org.id, redis: redisWallet.toString(), ledger: ledger.toString() },
+              'ALERT reconciliation repaired the balance mirror',
+            );
+            await this.alerts.send(
+              'reconciliation_repaired',
+              `Org ${org.id}: mirror ${redisWallet} set to ledger ${ledger}`,
+              { orgId: org.id },
+            );
+          }
+        } else {
+          await this.redis.set(suspect, signature, 'EX', 600);
+          this.log.error(
+            { orgId: org.id, redis: redisWallet.toString(), ledger: ledger.toString() },
+            'ALERT reconciliation mismatch',
+          );
+          await this.alerts.send(
+            'reconciliation_mismatch',
+            `Org ${org.id}: redis ${redisWallet} ≠ ledger ${ledger}`,
+            { orgId: org.id },
+          );
+        }
       }
       const low = org.policy?.lowBalanceAlertMicros;
       if (org.billingMode === 'prepaid' && low !== null && low !== undefined && ledger < low) {
@@ -439,6 +486,6 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         }
       }
     }
-    return { checked, mismatches };
+    return { checked, mismatches, repaired };
   }
 }

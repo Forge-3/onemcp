@@ -147,5 +147,6 @@ Monitoruj co najmniej: wolne miejsce na dysku (wolumeny i backupy), `readyz` obu
 
 ## Znane ograniczenia MVP
 
+- Utrata danych Redis jest obsłużona (wywołania nie stają, saldo odbudowuje się z ledgera, rozbieżność jest naprawiana, [ADR-0007](adr/0007-redis-streams-outbox.md)), ale niezaksięgowane zdarzenia z ostatniej ~1 s przepadają, a liczniki limitów wydatków zerują się. Replika Redis (Sentinel lub zarządzany) nadal jest potrzebna przed SLA.
 - Jedna VM oznacza brak wysokiej dostępności (ADR-0011). Przed umową z SLA potrzebne są zarządzany Postgres, Redis HA (OMCP-1004) i co najmniej dwie instancje gateway.
 - `KMS_PROVIDER=local`: klucz główny leży w pliku `.env` na serwerze. Zewnętrzny KMS to Vault Transit (poniżej); adaptery AWS/GCP KMS nie istnieją w tym buildzie, a produkcja odmawia startu z nimi.
