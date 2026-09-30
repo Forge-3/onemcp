@@ -67,6 +67,7 @@ test('starts isolated services with dynamic loopback ports and keeps RLS initial
   assert.equal(runs.length, 2);
   assert(runs.every((c) => c.args.includes('io.onemcp.ci.run=test-1-check')));
   assert(runs.some((c) => c.args.includes('127.0.0.1::5432')));
+  assert(runs.some((c) => c.args.includes('pg_isready -h 127.0.0.1 -U onemcp -d onemcp')));
   assert(runs.some((c) => c.args.includes('127.0.0.1::6379')));
   assert(f.calls().some((c) => c.args[0] === 'exec' && c.args.includes('ON_ERROR_STOP=1')));
   assert(!f.calls().some((c) => c.args[0] === 'rm'));
