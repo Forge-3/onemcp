@@ -12,5 +12,15 @@ onlyBuiltDependencies:
   - onnxruntime-node
   - sharp
 
+# Security overrides (pnpm audit --prod). They live in the Prisma CLI tree, which pins exact versions:
+#   mysql2 <3.22 leaks plaintext credentials on auth downgrade, deepmerge-ts <8 can exhaust the stack.
+# Neither runs against Postgres at runtime; the override keeps the audit clean. Remove when Prisma ships fixed pins.
+overrides:
+  # @nestjs/platform-fastify 11 pins fastify 5.11.3 (schema-validation bypass, X-Forwarded-* spoofing under trustProxy).
+  # The fix ships pinned only in NestJS 12 (a major migration), so force the patched 5.x here.
+  fastify: '>=5.12.5'
+  mysql2: '>=3.24.5'
+  deepmerge-ts: '>=8.0.2'
+
 # DB-backed test suites share one test database and Redis: run recursive scripts one package at a time.
 workspaceConcurrency: 1
