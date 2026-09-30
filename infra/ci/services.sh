@@ -27,9 +27,10 @@ mkdir -p "$DOCKER_CONFIG"
 printf '%s\n' '{"auths":{}}' > "$DOCKER_CONFIG/config.json"
 trap 'status=$?; if [ "$status" -ne 0 ]; then cleanup; fi' EXIT
 
+# The initialization server accepts Unix sockets only; TCP readiness waits for the final server.
 pg="$(docker run -d --rm --name "onemcp-ci-pg-$CI_SERVICE_TAG" --label "$LABEL" \
   -e POSTGRES_USER=onemcp -e POSTGRES_PASSWORD=onemcp -e POSTGRES_DB=onemcp \
-  -p 127.0.0.1::5432 --health-cmd 'pg_isready -U onemcp -d onemcp' \
+  -p 127.0.0.1::5432 --health-cmd 'pg_isready -h 127.0.0.1 -U onemcp -d onemcp' \
   --health-interval 2s --health-timeout 3s --health-retries 30 pgvector/pgvector:pg17)"
 redis="$(docker run -d --rm --name "onemcp-ci-redis-$CI_SERVICE_TAG" --label "$LABEL" \
   -p 127.0.0.1::6379 --health-cmd 'redis-cli ping' \
@@ -54,7 +55,7 @@ pg_port="${BASH_REMATCH[1]}"
 redis_port="${BASH_REMATCH[1]}"
 
 
-docker exec -i "$pg" psql -v ON_ERROR_STOP=1 -U onemcp -d onemcp < infra/postgres/init.sql
+docker exec -i "$pg" psql -h 127.0.0.1 -v ON_ERROR_STOP=1 -U onemcp -d onemcp < infra/postgres/init.sql
 # Test host connectivity too: Docker Desktop can report healthy containers with broken port forwarding.
 node --input-type=module - "$pg_port" "$redis_port" <<'JS'
 import { connect } from 'node:net';
