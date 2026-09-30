@@ -16,7 +16,7 @@ ENV NODE_ENV=production
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["node", "--enable-source-maps", "apps/gateway/dist/main.js"]
 
-FROM nginx:1.27-alpine AS web
+FROM nginx:1.31-alpine AS web
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 COPY infra/nginx/web.conf.template /etc/nginx/templates/default.conf.template
 COPY --chmod=755 infra/nginx/40-onemcp-config.sh /docker-entrypoint.d/40-onemcp-config.sh
