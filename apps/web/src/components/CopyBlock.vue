@@ -11,15 +11,17 @@ async function copy() {
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-lg border border-line bg-ink">
+  <div class="overflow-hidden bg-ink">
     <div
-      class="flex items-center justify-between border-b border-line px-3 py-1.5 text-xs text-muted"
+      class="flex items-center justify-between border-b border-ink-line px-4 py-2 text-xs text-ink-muted"
     >
-      <span>{{ title }}</span>
-      <button class="hover:text-white" @click="copy">
-        {{ copied ? 'Skopiowano ✓' : 'Kopiuj' }}
+      <span class="font-mono">{{ title }}</span>
+      <button class="text-ink-muted hover:text-white" @click="copy">
+        {{ copied ? 'Skopiowano' : 'Kopiuj' }}
       </button>
     </div>
-    <pre class="mono overflow-x-auto p-3 whitespace-pre text-slate-200">{{ code }}</pre>
+    <pre
+      class="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed whitespace-pre text-ink-fg"
+      >{{ code }}</pre>
   </div>
 </template>

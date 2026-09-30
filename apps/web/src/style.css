@@ -1,48 +1,158 @@
 @import 'tailwindcss';
+/* Self-hosted: the web CSP (`default-src 'self'`) blocks third-party font hosts. */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 
+/*
+ * Console theme (OMCP-1413), shared with the site redesign: toned light ground, white cards, hairline
+ * borders, one blue accent, dark ink surfaces for code and the navigation. Category colours mark the
+ * navigation groups and data kinds; they are never the only carrier of meaning.
+ */
 @theme {
-  --color-ink: #0b1020;
-  --color-panel: #121932;
-  --color-panel2: #19223f;
-  --color-line: #26305a;
-  --color-muted: #8f98b8;
-  --color-accent: #6d5efc;
-  --color-accent2: #22c3a6;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: #eceef1;
+  --color-panel: #ffffff;
+  --color-panel2: #f4f5f7;
+  --color-line: #d5d9df;
+  --color-line2: #c9ced5;
+  --color-hair: #eceef1;
+  --color-fg: #1c1e21;
+  --color-fg2: #454a52;
+  --color-muted: #555a62;
+  --color-accent: #1738c9;
+  --color-accent-dark: #0f2690;
+  --color-accent-soft: #d5dcf7;
+  --color-ink: #1c1e21;
+  --color-ink2: #2b2e32;
+  --color-ink-line: #3a3e43;
+  --color-ink-fg: #e6e8eb;
+  --color-ink-muted: #b4b9c1;
+  --color-ok: #1e7f4f;
+  --color-ok-fg: #155c39;
+  --color-ok-bg: #e3f2ea;
+  --color-warn: #8a5300;
+  --color-warn-fg: #7a4b06;
+  --color-warn-bg: #fdf0db;
+  --color-err: #b42318;
+  --color-err-bg: #fbe7e5;
+  --color-info: #3b34a8;
+  --color-info-bg: #ecebfd;
+  --color-cat-sky: #8acbf3;
+  --color-cat-amber: #f7bd62;
+  --color-cat-lilac: #b4b2f4;
+  --color-cat-pink: #e3aef0;
+  --font-sans: 'Geist Variable', 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
 }
 
-html,
-body {
-  background: var(--color-ink);
-  color: #e6e9f2;
+@layer base {
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: var(--color-accent);
+  }
+  a:hover {
+    color: var(--color-accent-dark);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
-.card {
-  @apply rounded-xl border border-line bg-panel p-5;
-}
-.btn {
-  @apply inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50;
-}
-.btn-ghost {
-  @apply inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm text-slate-200 hover:bg-panel2 disabled:opacity-50;
-}
-.input {
-  @apply w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm text-white outline-none focus:border-accent;
-}
-.label {
-  @apply mb-1 block text-xs font-medium tracking-wide text-muted uppercase;
-}
-.tbl {
-  @apply w-full text-left text-sm;
-}
-.tbl th {
-  @apply border-b border-line py-2 pr-3 text-xs font-medium tracking-wide text-muted uppercase;
-}
-.tbl td {
-  @apply border-b border-line/60 py-2 pr-3 align-top;
-}
-.badge {
-  @apply inline-block rounded-md bg-panel2 px-2 py-0.5 text-xs text-slate-300;
-}
-.mono {
-  @apply font-mono text-xs;
+
+@layer components {
+  .card {
+    @apply border border-line bg-panel p-5;
+  }
+  .card-title {
+    @apply text-base font-medium;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-[2px] border border-accent bg-accent px-4 py-2 text-sm font-medium text-white no-underline hover:border-accent-dark hover:bg-accent-dark hover:text-white disabled:opacity-50 disabled:hover:bg-accent;
+  }
+  .btn-dark {
+    @apply inline-flex items-center gap-2 rounded-[2px] border border-ink bg-ink px-4 py-2 text-sm font-medium text-white no-underline hover:bg-ink2 hover:text-white disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-[2px] border border-fg bg-transparent px-3 py-1.5 text-sm text-fg no-underline hover:bg-panel2 hover:text-fg disabled:opacity-50;
+  }
+  .btn-soft {
+    @apply inline-flex items-center gap-2 rounded-[2px] border border-line2 bg-panel px-3 py-1.5 text-sm text-fg no-underline hover:bg-panel2 hover:text-fg disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center gap-2 rounded-[2px] border border-err bg-transparent px-3 py-1.5 text-sm text-err hover:bg-err-bg disabled:opacity-50;
+  }
+  .input {
+    @apply w-full rounded-[2px] border border-line2 bg-panel px-3 py-2 text-sm text-fg outline-none placeholder:text-muted focus:border-accent;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium tracking-[0.06em] text-muted uppercase;
+  }
+  .tbl {
+    @apply w-full text-left text-sm;
+  }
+  .tbl th {
+    @apply border-y border-line bg-panel2 px-3 py-2 text-[11px] font-normal tracking-[0.06em] text-muted uppercase first:pl-5 last:pr-5;
+  }
+  .tbl td {
+    @apply border-b border-hair px-3 py-2 align-top first:pl-5 last:pr-5;
+  }
+  /* A table flush with its card edges: `card !p-0` + `tbl`. */
+  .card-head {
+    @apply flex items-center justify-between gap-3 px-5 py-3.5;
+  }
+  .badge {
+    @apply inline-block bg-panel2 px-2 py-0.5 text-xs text-fg2;
+  }
+  .chip-ok {
+    @apply inline-block bg-ok-bg px-2 py-0.5 text-xs text-ok-fg;
+  }
+  .chip-warn {
+    @apply inline-block bg-warn-bg px-2 py-0.5 text-xs text-warn-fg;
+  }
+  .chip-err {
+    @apply inline-block bg-err-bg px-2 py-0.5 text-xs text-err;
+  }
+  .chip-info {
+    @apply inline-block bg-info-bg px-2 py-0.5 text-xs text-info;
+  }
+  .mono {
+    @apply font-mono text-xs;
+  }
+  /* Skewed category marker: the brand's parallelogram, used in navigation, tables and legends. */
+  .mark {
+    @apply inline-block h-[11px] w-1.5 shrink-0 -skew-y-[20deg];
+  }
+  .notice-ok {
+    @apply border border-ok/30 bg-ok-bg px-4 py-2.5 text-sm text-ok-fg;
+  }
+  .notice-warn {
+    @apply border border-warn/30 bg-warn-bg px-4 py-2.5 text-sm text-warn-fg;
+  }
+  .notice-err {
+    @apply border border-err/30 bg-err-bg px-4 py-2.5 text-sm text-err;
+  }
+  .code-dark {
+    @apply overflow-auto bg-ink p-4 font-mono text-[13px] leading-relaxed text-ink-fg;
+  }
+  .eyebrow {
+    @apply text-xs tracking-[0.08em] text-muted uppercase;
+  }
+  /* Summary strip: tiles separated by hairlines (`grid gap-px border border-line bg-line`). */
+  .kpi {
+    @apply flex flex-col gap-0.5 bg-panel px-4 py-3.5;
+  }
+  .kpi-label {
+    @apply text-xs text-muted;
+  }
+  .kpi-value {
+    @apply text-2xl font-light tracking-[-0.01em] tabular-nums;
+  }
+  .kpi-sub {
+    @apply text-[11.5px];
+  }
 }

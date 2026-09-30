@@ -126,6 +126,16 @@ const placeholder = computed(() =>
         ? 'URL serwera MCP (Streamable HTTP), np. https://mcp.deepwiki.com/mcp, definicje narzędzi zostaną przypięte (hash)'
         : 'Wklej manifest.yaml…',
 );
+
+/** Version status → chip colour. */
+const statusChip = (status: string) =>
+  status === 'published'
+    ? 'chip-ok'
+    : status === 'review'
+      ? 'chip-warn'
+      : status === 'rejected'
+        ? 'chip-err'
+        : 'badge';
 </script>
 
 <template>
@@ -134,18 +144,18 @@ const placeholder = computed(() =>
     subtitle="Nowe źródło w minuty: OpenAPI, nagranie HAR API bez dokumentacji albo ręczny manifest → review człowieka z checklistą prawną → publikacja."
   />
   <ErrorNote :error="error" class="mb-4" />
-  <div v-if="msg" class="mb-4 text-sm text-emerald-300">{{ msg }}</div>
+  <div v-if="msg" class="notice-ok mb-4" role="status">{{ msg }}</div>
 
-  <div class="grid gap-5 xl:grid-cols-5">
-    <div class="space-y-5 xl:col-span-2">
+  <div class="grid gap-4 xl:grid-cols-5">
+    <div class="space-y-4 xl:col-span-2">
       <div class="card">
-        <h2 class="mb-3 font-semibold">Importuj źródło</h2>
+        <h2 class="card-title mb-3">Importuj źródło</h2>
         <div class="mb-3 flex gap-2">
           <button
             v-for="k in ['openapi', 'har', 'mcp', 'manifest'] as const"
             :key="k"
             class="btn-ghost"
-            :class="kind === k ? '!border-accent' : ''"
+            :class="kind === k ? '!bg-ink !text-white' : ''"
             @click="kind = k"
           >
             {{
@@ -169,7 +179,7 @@ const placeholder = computed(() =>
         <button class="btn mt-2" :disabled="!content" @click="doImport">
           Utwórz wersję do review
         </button>
-        <pre v-if="importResult" class="mono mt-3 max-h-64 overflow-auto rounded-lg bg-ink p-2">{{
+        <pre v-if="importResult" class="code-dark mt-3 max-h-64 !p-3 !text-xs">{{
           pretty(importResult)
         }}</pre>
       </div>
@@ -177,7 +187,7 @@ const placeholder = computed(() =>
         <div class="mb-3 flex items-center gap-2">
           <button
             class="btn-ghost"
-            :class="tab === 'review' ? '!border-accent' : ''"
+            :class="tab === 'review' ? '!bg-ink !text-white' : ''"
             @click="
               tab = 'review';
               load();
@@ -187,7 +197,7 @@ const placeholder = computed(() =>
           </button>
           <button
             class="btn-ghost"
-            :class="tab === 'all' ? '!border-accent' : ''"
+            :class="tab === 'all' ? '!bg-ink !text-white' : ''"
             @click="
               tab = 'all';
               load();
@@ -200,12 +210,14 @@ const placeholder = computed(() =>
         <button
           v-for="v in versions"
           :key="v.id"
-          class="mb-2 block w-full rounded-lg border border-line bg-ink p-3 text-left hover:border-accent"
+          class="mb-2 block w-full border border-line bg-panel p-3 text-left hover:border-accent"
           @click="open(v)"
         >
           <div class="flex justify-between">
-            <b>{{ v.provider }}</b
-            ><span class="badge">{{ v.status }}{{ v.isCurrent ? ' · current' : '' }}</span>
+            <b class="font-medium">{{ v.provider }}</b
+            ><span :class="statusChip(v.status)"
+              >{{ v.status }}{{ v.isCurrent ? ' · current' : '' }}</span
+            >
           </div>
           <div class="text-xs text-muted">
             v{{ v.version }} · {{ v.capabilities }} capabilities · {{ v.source }} ·
@@ -221,8 +233,10 @@ const placeholder = computed(() =>
       </div>
       <template v-else>
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-semibold">{{ detail.manifest.provider.name }}</h2>
-          <span class="badge">{{ detail.status }}</span>
+          <h2 class="text-xl font-normal tracking-[-0.01em]">
+            {{ detail.manifest.provider.name }}
+          </h2>
+          <span :class="statusChip(detail.status)">{{ detail.status }}</span>
         </div>
         <div class="mt-1 text-xs text-muted">
           egress: {{ detail.manifest.egress.allow_hosts.join(', ') }} · resale_approved:
@@ -233,9 +247,7 @@ const placeholder = computed(() =>
             <div class="label">
               Manifest{{ detail.previous ? ` (poprzednio v${detail.previous.version})` : '' }}
             </div>
-            <pre class="mono max-h-80 overflow-auto rounded-lg bg-ink p-2">{{
-              pretty(detail.manifest)
-            }}</pre>
+            <pre class="code-dark max-h-80 !p-3 !text-xs">{{ pretty(detail.manifest) }}</pre>
           </div>
           <div>
             <div class="label">Test w sandboxie (SSRF guard, 5 s, 256 KB)</div>
@@ -249,8 +261,8 @@ const placeholder = computed(() =>
               type="password"
               placeholder="klucz testowy (opcjonalnie)"
             />
-            <button class="btn-ghost mt-2" @click="runTest">▶ Wywołaj testowo</button>
-            <pre v-if="testResult" class="mono mt-2 max-h-48 overflow-auto rounded-lg bg-ink p-2">{{
+            <button class="btn-ghost mt-2" @click="runTest">Wywołaj testowo</button>
+            <pre v-if="testResult" class="code-dark mt-2 max-h-48 !p-3 !text-xs">{{
               pretty(testResult)
             }}</pre>
           </div>
@@ -261,14 +273,15 @@ const placeholder = computed(() =>
             v-for="c in detail.checklist"
             :key="c.id"
             class="flex items-center gap-2 py-1 text-sm"
-            ><input v-model="checks[c.id]" type="checkbox" /> {{ c.label }}</label
+            ><input v-model="checks[c.id]" type="checkbox" class="accent-[#1738c9]" />
+            {{ c.label }}</label
           >
           <textarea v-model="notes" rows="2" class="input mt-3" placeholder="Notatki z review" />
           <div class="mt-3 flex gap-2">
             <button class="btn" :disabled="!allChecked" @click="approve">
               Zatwierdź i opublikuj
             </button>
-            <button class="btn-ghost !text-rose-300" @click="reject">Odrzuć</button>
+            <button class="btn-danger" @click="reject">Odrzuć</button>
           </div>
         </div>
       </template>

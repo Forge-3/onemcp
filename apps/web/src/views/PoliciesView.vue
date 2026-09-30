@@ -56,11 +56,14 @@ async function save() {
     <button class="btn" @click="save">Zapisz</button>
   </PageHeader>
   <ErrorNote :error="error" class="mb-4" />
-  <div v-if="saved" class="mb-4 text-sm text-emerald-300">
+  <div v-if="saved" class="notice-ok mb-4" role="status">
     Zapisano. Gateway odświeżył politykę (pub/sub).
   </div>
-  <div class="grid gap-5 lg:grid-cols-2">
+  <div class="grid gap-4 lg:grid-cols-2">
     <div class="card">
+      <h2 class="card-title mb-4 flex items-center gap-2">
+        <span class="mark bg-cat-lilac" />Źródła
+      </h2>
       <label class="label">Allowlista capabilities (pusta = wszystko)</label>
       <textarea
         v-model="allow"
@@ -77,6 +80,7 @@ async function save() {
       </p>
     </div>
     <div class="card space-y-4">
+      <h2 class="card-title flex items-center gap-2"><span class="mark bg-cat-pink" />Budżet</h2>
       <div>
         <label class="label">Limit dzienny org (USD)</label
         ><input v-model="daily" class="input" placeholder="brak" />

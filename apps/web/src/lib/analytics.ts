@@ -20,9 +20,9 @@ export function fmtTrend(pct: number | null | undefined): string {
 /** Growth in a demand column is good news for an API but a warning for a gap: the caller picks the tone. */
 export function trendTone(pct: number | null | undefined, risingIsBad = false): string {
   if (pct === undefined || pct === 0) return 'text-muted';
-  if (pct === null) return risingIsBad ? 'text-amber-300' : 'text-emerald-300';
+  if (pct === null) return risingIsBad ? 'text-warn' : 'text-ok';
   const good = risingIsBad ? pct < 0 : pct > 0;
-  return good ? 'text-emerald-300' : 'text-amber-300';
+  return good ? 'text-ok' : 'text-warn';
 }
 
 /** Coarse label of a gap priority so the ranking is readable at a glance (thresholds: docs/analytics.md). */
@@ -34,7 +34,7 @@ export function priorityLevel(p: number): 'wysoki' | 'średni' | 'niski' {
 
 export function priorityTone(p: number): string {
   const l = priorityLevel(p);
-  return l === 'wysoki' ? 'text-rose-300' : l === 'średni' ? 'text-amber-300' : 'text-muted';
+  return l === 'wysoki' ? 'text-err' : l === 'średni' ? 'text-warn' : 'text-muted';
 }
 
 /** Pad the daily series returned by the API (days without events are missing) into a full window. */

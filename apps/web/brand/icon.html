@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Source of the app icons. render.mjs opens it as icon.html?size=512&pad=0.17 and screenshots the square. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      .i {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1738c9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="i" id="i">
+      <svg id="m" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M3 7 L13 3 V25 L3 21 Z" fill="#8acbf3" />
+        <path d="M15 10 L25 6 V22 L15 26 Z" fill="#fff" />
+      </svg>
+    </div>
+    <script>
+      const q = new URLSearchParams(location.search);
+      const size = Number(q.get('size') ?? 512);
+      const pad = Number(q.get('pad') ?? 0.17);
+      const box = document.getElementById('i');
+      const mark = document.getElementById('m');
+      box.style.width = box.style.height = `${size}px`;
+      mark.style.width = mark.style.height = `${Math.round(size * (1 - 2 * pad))}px`;
+    </script>
+  </body>
+</html>

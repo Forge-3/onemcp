@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import ErrorNote from '../components/ErrorNote.vue';
 import PageHeader from '../components/PageHeader.vue';
-import StatCard from '../components/StatCard.vue';
 import { get, post } from '../lib/api';
 import { fmtDate } from '../lib/format';
 
@@ -69,6 +68,20 @@ async function topup() {
   }
 }
 
+const PRESETS = [
+  { value: '10', sub: 'na próbę' },
+  { value: '25', sub: 'na start' },
+  { value: '100', sub: 'zespół' },
+];
+const custom = computed(() => !PRESETS.some((p) => p.value === amount.value));
+const kindChip: Record<string, string> = {
+  topup: 'chip-ok',
+  capture: 'chip-warn',
+  refund: 'chip-ok',
+  dispute: 'chip-err',
+  invoice_paid: 'chip-info',
+};
+
 const kindLabel: Record<string, string> = {
   topup: 'doładowanie',
   capture: 'wywołanie',
@@ -83,64 +96,121 @@ const kindLabel: Record<string, string> = {
     title="Saldo i płatności"
     subtitle="Saldo to suma wpisów w ledgerze podwójnego zapisu (append-only, micro-units). Nic nie ginie i nic nie liczy się dwa razy."
   />
-  <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-    <StatCard
-      label="Dostępne saldo"
-      :value="bal?.balance ?? '…'"
-      :hint="`ledger ${bal?.ledgerBalance ?? '…'} · w trakcie ${bal?.held ?? '…'}`"
-    />
-    <StatCard
-      label="Tryb"
-      :value="bal?.mode === 'postpaid' ? 'Postpaid' : 'Prepaid'"
-      :hint="bal?.creditLimit ? `limit kredytowy ${bal.creditLimit}` : 'doładowania przez Stripe'"
-    />
-    <StatCard label="Dziś" :value="bal?.today ?? '…'" />
-    <StatCard label="Ten miesiąc" :value="bal?.month ?? '…'" />
+  <div v-if="info" class="notice-ok mb-4" role="status">{{ info }}</div>
+
+  <div class="grid gap-4 xl:grid-cols-[440px_minmax(0,1fr)]">
+    <div
+      class="relative flex min-h-[240px] flex-col overflow-hidden bg-accent px-6 py-5 text-white"
+    >
+      <svg
+        width="200"
+        height="260"
+        viewBox="0 0 200 260"
+        class="absolute top-0 right-0"
+        aria-hidden="true"
+      >
+        <polygon points="80,60 200,14 200,260 80,260" fill="#2a4bdb" />
+        <polygon points="140,110 200,88 200,260 140,260" fill="#3d5de6" />
+      </svg>
+      <div class="relative text-[13px] text-accent-soft">
+        Dostępne saldo · {{ bal?.mode === 'postpaid' ? 'postpaid' : 'prepaid' }}
+      </div>
+      <div
+        class="relative mt-1.5 text-[56px] leading-none font-light tracking-[-0.03em] tabular-nums"
+      >
+        {{ bal?.balance ?? '…' }}
+      </div>
+      <div class="relative mt-2 text-[13px] text-accent-soft">
+        w trakcie {{ bal?.held ?? '…' }} · ledger {{ bal?.ledgerBalance ?? '…' }}
+      </div>
+      <div
+        class="relative mt-auto flex flex-wrap gap-x-6 gap-y-1 border-t border-white/30 pt-3 text-[13px]"
+      >
+        <span
+          >Dziś <b class="font-medium">{{ bal?.today ?? '…' }}</b></span
+        >
+        <span
+          >Ten miesiąc <b class="font-medium">{{ bal?.month ?? '…' }}</b></span
+        >
+        <span v-if="bal?.creditLimit"
+          >Limit kredytowy <b class="font-medium">{{ bal.creditLimit }}</b></span
+        >
+        <router-link to="/policies" class="ml-auto text-cat-amber hover:text-white"
+          >Limity</router-link
+        >
+      </div>
+    </div>
+
+    <div class="card flex flex-col gap-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="card-title">Doładuj</h2>
+        <span class="text-[12.5px] text-muted">{{
+          bal?.topupMode === 'demo'
+            ? 'Tryb demo: środki bez płatności (BILLING_DEMO_TOPUP)'
+            : bal?.topupMode === 'disabled'
+              ? 'Płatności online wyłączone'
+              : 'Płatność przez Stripe Checkout'
+        }}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <button
+          v-for="a in PRESETS"
+          :key="a.value"
+          type="button"
+          class="flex h-[72px] flex-col items-center justify-center gap-0.5 bg-panel text-fg"
+          :class="
+            amount === a.value ? 'border-2 border-accent' : 'border border-line2 hover:border-fg'
+          "
+          :aria-pressed="amount === a.value"
+          @click="amount = a.value"
+        >
+          <span class="text-[22px]">${{ a.value }}</span>
+          <span class="text-[11.5px] text-muted">{{ a.sub }}</span>
+        </button>
+        <label
+          class="flex h-[72px] flex-col items-center justify-center gap-0.5 bg-panel px-3"
+          :class="custom ? 'border-2 border-accent' : 'border border-line2'"
+        >
+          <span class="text-[11.5px] text-muted">inna kwota (USD)</span>
+          <input
+            v-model="amount"
+            class="w-full border-0 bg-transparent text-center text-[20px] outline-none"
+            inputmode="decimal"
+            aria-label="Kwota doładowania w USD"
+          />
+        </label>
+      </div>
+      <ErrorNote :error="error" />
+      <div class="mt-auto flex flex-wrap items-center gap-3">
+        <button
+          class="btn-dark !px-5 !py-3 !text-[14.5px]"
+          :disabled="bal?.topupMode === 'disabled'"
+          @click="topup"
+        >
+          {{
+            bal?.topupMode === 'stripe'
+              ? `Zapłać $${amount} przez Stripe →`
+              : bal?.topupMode === 'demo'
+                ? `Doładuj $${amount} (demo)`
+                : 'Płatności wyłączone'
+          }}
+        </button>
+        <span class="text-[12.5px] leading-snug text-fg2">{{
+          bal?.topupMode === 'disabled'
+            ? 'Środki przyznaje operator platformy (np. w ramach pilotażu).'
+            : 'Saldo rośnie po webhooku Stripe z weryfikacją podpisu.'
+        }}</span>
+      </div>
+    </div>
   </div>
 
-  <div class="mt-5 grid gap-5 lg:grid-cols-3">
-    <div class="card">
-      <h2 class="mb-3 font-semibold">Doładuj</h2>
-      <div class="mb-3 flex gap-2">
-        <button
-          v-for="a in ['10', '25', '100']"
-          :key="a"
-          class="btn-ghost"
-          :class="amount === a ? '!border-accent' : ''"
-          @click="amount = a"
-        >
-          ${{ a }}
-        </button>
+  <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="card !p-0">
+      <div class="card-head">
+        <h2 class="card-title">Ledger · ostatnie wpisy</h2>
+        <span class="text-xs text-muted">append-only · podwójny zapis</span>
       </div>
-      <input v-model="amount" class="input" />
-      <button
-        class="btn mt-3 w-full justify-center"
-        :disabled="bal?.topupMode === 'disabled'"
-        @click="topup"
-      >
-        {{
-          bal?.topupMode === 'stripe'
-            ? 'Zapłać przez Stripe'
-            : bal?.topupMode === 'demo'
-              ? 'Doładuj (demo)'
-              : 'Płatności wyłączone'
-        }}
-      </button>
-      <p class="mt-2 text-xs text-muted">
-        {{
-          bal?.topupMode === 'demo'
-            ? 'Tryb demo: środki dopisywane bez płatności (BILLING_DEMO_TOPUP).'
-            : bal?.topupMode === 'disabled'
-              ? 'Płatności online nie są włączone. Środki przyznaje operator platformy (np. w ramach pilotażu).'
-              : 'Stripe Checkout; saldo po webhooku z weryfikacją podpisu.'
-        }}
-      </p>
-      <ErrorNote :error="error" class="mt-3" />
-      <div v-if="info" class="mt-3 text-sm text-emerald-300">{{ info }}</div>
-    </div>
-    <div class="card lg:col-span-2">
-      <h2 class="mb-3 font-semibold">Ledger (ostatnie wpisy)</h2>
-      <div class="max-h-96 overflow-auto">
+      <div class="max-h-[440px] overflow-auto">
         <table class="tbl">
           <thead>
             <tr>
@@ -153,41 +223,66 @@ const kindLabel: Record<string, string> = {
           </thead>
           <tbody>
             <tr v-for="e in entries" :key="e.id">
-              <td class="text-muted">{{ fmtDate(e.at) }}</td>
-              <td>{{ kindLabel[e.kind] ?? e.kind }}</td>
-              <td class="mono">{{ e.account }}</td>
-              <td class="mono">{{ e.capability ?? '' }}</td>
+              <td class="whitespace-nowrap text-muted">{{ fmtDate(e.at) }}</td>
+              <td>
+                <span :class="kindChip[e.kind] ?? 'badge'">{{ kindLabel[e.kind] ?? e.kind }}</span>
+              </td>
+              <td class="font-mono text-xs">{{ e.account }}</td>
+              <td class="font-mono text-xs">{{ e.capability ?? '' }}</td>
               <td
-                class="text-right tabular-nums"
-                :class="e.amount.startsWith('-') ? 'text-rose-300' : 'text-emerald-300'"
+                class="text-right font-mono text-[12.5px] tabular-nums"
+                :class="e.amount.startsWith('-') ? 'text-fg' : 'text-ok-fg'"
               >
                 {{ e.amount }}
               </td>
+            </tr>
+            <tr v-if="!entries.length">
+              <td colspan="5" class="text-muted">Brak wpisów.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-  </div>
-  <div v-if="invoices.length" class="card mt-5">
-    <h2 class="mb-3 font-semibold">Faktury (postpaid)</h2>
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th>Okres</th>
-          <th>Kwota</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="i in invoices" :key="i.id">
-          <td>{{ i.periodStart.slice(0, 7) }}</td>
-          <td>{{ i.amount }}</td>
-          <td>
-            <span class="badge">{{ i.status }}</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="card flex flex-col !p-0">
+      <div class="card-head"><h2 class="card-title">Faktury (postpaid)</h2></div>
+      <table v-if="invoices.length" class="tbl">
+        <thead>
+          <tr>
+            <th>Okres</th>
+            <th class="text-right">Kwota</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="i in invoices" :key="i.id">
+            <td>{{ i.periodStart.slice(0, 7) }}</td>
+            <td class="text-right font-mono text-[12.5px]">{{ i.amount }}</td>
+            <td>
+              <span :class="i.status === 'paid' ? 'chip-ok' : 'badge'">{{ i.status }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div
+        v-else
+        class="m-5 mt-0 flex flex-1 flex-col items-center justify-center gap-2.5 border border-dashed border-line2 p-5 text-center"
+      >
+        <svg
+          width="36"
+          height="36"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#555a62"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M6 3h9l3 3v15H6z M9 10h6 M9 14h6 M9 18h4" />
+        </svg>
+        <div class="text-sm">Brak faktur</div>
+        <div class="text-[12.5px] leading-normal text-muted">
+          Faktury pojawiają się w trybie postpaid z limitem kredytowym.
+        </div>
+      </div>
+    </div>
   </div>
 </template>

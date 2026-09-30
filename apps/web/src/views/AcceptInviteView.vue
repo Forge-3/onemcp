@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import AuthLayout from '../components/AuthLayout.vue';
 import ErrorNote from '../components/ErrorNote.vue';
 import { get, post } from '../lib/api';
 
@@ -43,6 +44,29 @@ const roleLabel: Record<string, string> = {
   billing: 'rozliczenia',
 };
 
+const benefits = [
+  {
+    mark: 'bg-cat-sky',
+    title: 'Wspólne saldo',
+    text: 'Wywołania Twoich agentów obciążają saldo organizacji, nie Twoją kartę.',
+  },
+  {
+    mark: 'bg-cat-lilac',
+    title: 'Polityki organizacji',
+    text: 'Dozwolone źródła i limity ustawia administrator. Działają dla każdego klucza.',
+  },
+  {
+    mark: 'bg-cat-amber',
+    title: 'Własne klucze API',
+    text: 'Tworzysz klucze dla swoich agentów, z zakresem ograniczonym do potrzebnych capabilities.',
+  },
+  {
+    mark: 'bg-cat-pink',
+    title: 'Pełny audyt',
+    text: 'Każda zmiana kluczy, polityk i płatności trafia do dziennika append-only.',
+  },
+];
+
 async function submit() {
   if (!preview.value) return;
   if (preview.value.needsPassword && password.value.length < 8) {
@@ -67,48 +91,95 @@ async function submit() {
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
-    <h1 class="mb-1 text-2xl font-bold">Zaproszenie do onemcp</h1>
+  <AuthLayout panel="dark">
+    <div>
+      <div class="eyebrow">Zaproszenie do onemcp</div>
+      <h1 class="mt-2.5 text-[44px] leading-[1.05] font-normal tracking-[-0.03em]">
+        {{
+          done
+            ? 'Gotowe'
+            : preview
+              ? `Dołącz do ${preview.orgName}`
+              : loaded
+                ? 'Link nie działa'
+                : 'Sprawdzam zaproszenie…'
+        }}
+      </h1>
+    </div>
 
-    <div v-if="!loaded" class="text-sm text-muted">Sprawdzam zaproszenie…</div>
+    <template v-if="!loaded" />
 
     <template v-else-if="done">
-      <div class="card space-y-3">
-        <p class="font-medium">
+      <div class="flex items-start gap-3.5 border border-line bg-panel p-5">
+        <span
+          class="flex h-8 w-8 shrink-0 items-center justify-center bg-ok-bg text-ok-fg"
+          aria-hidden="true"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <path d="M5 12l5 5 9-10" />
+          </svg>
+        </span>
+        <p class="text-[15px] leading-normal">
           {{
             done === 'created'
               ? 'Konto utworzone i zaproszenie przyjęte.'
               : 'Zaproszenie przyjęte, jesteś już w organizacji.'
           }}
         </p>
-        <router-link
-          class="btn justify-center"
-          :to="{ path: '/login', query: { email: preview?.email } }"
-        >
-          Przejdź do logowania
-        </router-link>
       </div>
+      <router-link
+        class="btn h-[50px] justify-center text-[15.5px]"
+        :to="{ path: '/login', query: { email: preview?.email } }"
+      >
+        Przejdź do logowania →
+      </router-link>
     </template>
 
     <template v-else-if="preview">
-      <p class="mb-4 text-sm text-muted">
-        Dołączasz do organizacji <b class="text-slate-200">{{ preview.orgName }}</b> jako
-        <b class="text-slate-200">{{ roleLabel[preview.role] ?? preview.role }}</b
-        >, adres: <span class="mono">{{ preview.email }}</span
-        >.
-      </p>
-      <form class="card space-y-4" @submit.prevent="submit">
+      <dl class="grid grid-cols-1 border border-line bg-panel sm:grid-cols-3">
+        <div class="border-b border-hair px-4 py-3.5 sm:border-r sm:border-b-0">
+          <dt class="text-xs text-muted">Organizacja</dt>
+          <dd class="mt-1 text-[14.5px] font-medium">{{ preview.orgName }}</dd>
+        </div>
+        <div class="border-b border-hair px-4 py-3.5 sm:border-r sm:border-b-0">
+          <dt class="text-xs text-muted">Rola</dt>
+          <dd class="mt-1 flex items-center gap-2 text-[14.5px] font-medium">
+            <span class="mark bg-cat-lilac" />{{ roleLabel[preview.role] ?? preview.role }}
+          </dd>
+        </div>
+        <div class="px-4 py-3.5">
+          <dt class="text-xs text-muted">Adres</dt>
+          <dd class="mt-1 truncate font-mono text-[13px]">{{ preview.email }}</dd>
+        </div>
+      </dl>
+      <form class="flex flex-col gap-4" @submit.prevent="submit">
         <template v-if="preview.needsPassword">
           <div>
-            <label class="label" for="inv-name">Imię i nazwisko (opcjonalnie)</label>
-            <input id="inv-name" v-model="name" class="input" autocomplete="name" />
+            <label class="mb-1.5 block text-[13px] font-medium" for="inv-name"
+              >Imię i nazwisko <span class="font-normal text-muted">(opcjonalnie)</span></label
+            >
+            <input
+              id="inv-name"
+              v-model="name"
+              class="input h-12 text-[15px]"
+              autocomplete="name"
+            />
           </div>
           <div>
-            <label class="label" for="inv-pass">Hasło (min. 8 znaków)</label>
+            <label class="mb-1.5 block text-[13px] font-medium" for="inv-pass"
+              >Hasło <span class="font-normal text-muted">(min. 8 znaków)</span></label
+            >
             <input
               id="inv-pass"
               v-model="password"
-              class="input"
+              class="input h-12 text-[15px]"
               type="password"
               required
               minlength="8"
@@ -116,25 +187,45 @@ async function submit() {
             />
           </div>
         </template>
-        <p v-else class="text-sm text-muted">
+        <p v-else class="border border-line bg-panel2 px-4 py-3.5 text-sm text-fg2">
           Masz już konto na ten adres, więc wystarczy potwierdzić.
         </p>
         <ErrorNote :error="error" />
-        <button class="btn w-full justify-center" :disabled="busy">
-          {{ preview.needsPassword ? 'Utwórz konto i dołącz' : 'Dołącz do organizacji' }}
+        <button class="btn h-[50px] w-full justify-center text-[15.5px]" :disabled="busy">
+          {{ preview.needsPassword ? 'Utwórz konto i dołącz' : 'Dołącz do organizacji' }} →
         </button>
+        <p class="text-[12.5px] text-muted">Link działa jednorazowo i wygasa po 7 dniach.</p>
       </form>
     </template>
 
     <template v-else>
-      <div class="card space-y-3">
-        <ErrorNote :error="error ?? 'To zaproszenie jest nieprawidłowe lub wygasło.'" />
-        <p class="text-sm text-muted">
-          Poproś administratora organizacji o nowe zaproszenie. Każdy link działa jednorazowo i
-          wygasa po 7 dniach.
-        </p>
-        <router-link class="btn-ghost justify-center" to="/login">Przejdź do logowania</router-link>
+      <ErrorNote :error="error ?? 'To zaproszenie jest nieprawidłowe lub wygasło.'" />
+      <p class="text-sm text-fg2">
+        Poproś administratora organizacji o nowe zaproszenie. Każdy link działa jednorazowo i wygasa
+        po 7 dniach.
+      </p>
+      <router-link class="btn-ghost h-12 justify-center" to="/login"
+        >Przejdź do logowania</router-link
+      >
+    </template>
+
+    <template #panel>
+      <div class="eyebrow !text-ink-muted">Co zobaczysz po dołączeniu</div>
+      <div class="grid grid-cols-2 gap-1">
+        <div
+          v-for="b in benefits"
+          :key="b.title"
+          class="flex min-h-[170px] flex-col gap-2.5 bg-ink2 p-6"
+        >
+          <span class="mark !h-3.5 !w-2" :class="b.mark" />
+          <span class="text-lg">{{ b.title }}</span>
+          <span class="text-[13.5px] leading-normal text-[#c9cdd3]">{{ b.text }}</span>
+        </div>
+      </div>
+      <div class="mt-auto flex gap-8 border-t border-ink-line pt-4 text-[13.5px] text-ink-muted">
+        <span>link jednorazowy</span><span>ważny 7 dni</span
+        ><span>rola nadana przez administratora</span>
       </div>
     </template>
-  </div>
+  </AuthLayout>
 </template>

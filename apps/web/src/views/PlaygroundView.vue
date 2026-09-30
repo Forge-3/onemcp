@@ -137,6 +137,10 @@ async function call(next = false) {
   }
 }
 
+/** Cost label → chip colour: free, bring-your-own-key, paid. */
+const costChip = (cost: string) =>
+  cost === 'free' ? 'chip-ok' : cost.startsWith('byok') ? 'chip-info' : 'chip-warn';
+
 const meta = computed(
   () => (result.value?.body as { meta?: Record<string, unknown> } | undefined)?.meta ?? null,
 );
@@ -152,23 +156,43 @@ const errBody = computed(() =>
     title="Playground"
     subtitle="To samo, co widzi agent: search → describe → call. Każde wywołanie idzie przez gateway, z rozliczeniem i limitami Twojej organizacji."
   >
-    <div class="card !py-2 text-sm">
-      Saldo: <b class="tabular-nums">{{ balance || '…' }}</b>
+    <div class="border border-line bg-panel px-3.5 py-2 text-sm">
+      Saldo: <b class="font-medium tabular-nums">{{ balance || '…' }}</b>
     </div>
   </PageHeader>
 
-  <div v-if="ctx" class="card mb-5 flex flex-wrap items-center gap-6 !py-3 text-sm">
-    <div>
-      <span class="text-muted">Kontekst agenta z onemcp:</span>
-      <b class="text-emerald-300">~{{ ctx.meta }} tokenów</b> (4 narzędzia)
+  <div
+    v-if="ctx"
+    class="mb-5 grid gap-5 bg-ink px-6 py-5 text-[#f2f3f5] md:grid-cols-[1fr_1fr_auto] md:items-end"
+  >
+    <div class="flex flex-col gap-2">
+      <div class="flex justify-between text-[13px]">
+        <span class="text-ink-muted">Kontekst agenta z onemcp (4 narzędzia)</span>
+        <b class="font-mono font-normal text-cat-sky">~{{ ctx.meta }} tok</b>
+      </div>
+      <div class="h-2.5 bg-ink-line">
+        <div
+          class="h-2.5 bg-cat-sky"
+          :style="{ width: `${Math.max(1, (ctx.meta / ctx.classic) * 100)}%` }"
+        />
+      </div>
     </div>
-    <div>
-      <span class="text-muted">Bez onemcp ({{ ctx.caps }} narzędzi z pełnymi schematami):</span>
-      <b class="text-rose-300">~{{ ctx.classic.toLocaleString('pl-PL') }} tokenów</b>
+    <div class="flex flex-col gap-2">
+      <div class="flex justify-between text-[13px]">
+        <span class="text-ink-muted"
+          >Bez onemcp ({{ ctx.caps }} narzędzi z pełnymi schematami)</span
+        >
+        <b class="font-mono font-normal text-cat-amber"
+          >~{{ ctx.classic.toLocaleString('pl-PL') }} tok</b
+        >
+      </div>
+      <div class="h-2.5 bg-cat-amber" />
     </div>
-    <div class="text-muted">
-      Oszczędność: <b class="text-white">{{ Math.round((1 - ctx.meta / ctx.classic) * 100) }}%</b> i
-      rośnie z każdym źródłem.
+    <div class="text-right">
+      <div class="text-[40px] leading-none font-light tracking-[-0.03em]">
+        {{ Math.round((1 - ctx.meta / ctx.classic) * 100) }}%
+      </div>
+      <div class="mt-1 text-xs text-ink-muted">mniej tokenów w kontekście</div>
     </div>
   </div>
 
@@ -185,7 +209,12 @@ const errBody = computed(() =>
         <button class="btn" :disabled="busy">Szukaj</button>
       </form>
       <div class="mt-2 flex flex-wrap gap-1.5">
-        <button v-for="e in examples" :key="e" class="badge hover:bg-line" @click="search(e)">
+        <button
+          v-for="e in examples"
+          :key="e"
+          class="btn-soft !px-2.5 !py-1 !text-xs"
+          @click="search(e)"
+        >
           {{ e }}
         </button>
       </div>
@@ -196,28 +225,20 @@ const errBody = computed(() =>
         <button
           v-for="c in cards"
           :key="c.id"
-          class="block w-full rounded-lg border border-line bg-ink p-3 text-left hover:border-accent"
-          :class="selected?.id === c.id ? '!border-accent' : ''"
+          class="block w-full border bg-panel p-3.5 text-left hover:border-accent"
+          :class="
+            selected?.id === c.id ? 'border-accent shadow-[inset_0_0_0_1px_#1738c9]' : 'border-line'
+          "
           @click="pick(c)"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="mono text-accent2">{{ c.id }}</span>
-            <span
-              class="badge"
-              :class="
-                c.cost === 'free'
-                  ? '!text-emerald-300'
-                  : c.cost.startsWith('byok')
-                    ? '!text-amber-300'
-                    : ''
-              "
-              >{{ c.cost }}</span
-            >
+            <span class="font-mono text-[13px] text-fg">{{ c.id }}</span>
+            <span :class="costChip(c.cost)">{{ c.cost }}</span>
           </div>
-          <div class="mt-1 text-sm text-slate-300">{{ c.summary }}</div>
+          <div class="mt-1 text-sm text-fg2">{{ c.summary }}</div>
           <div class="mt-1 text-xs text-muted">
             args: {{ c.args || '-' }}<span v-if="c.latency"> · {{ c.latency }}</span
-            ><span v-if="c.status" class="text-amber-300"> · {{ c.status }}</span>
+            ><span v-if="c.status" class="text-warn"> · {{ c.status }}</span>
           </div>
         </button>
       </div>
@@ -230,13 +251,13 @@ const errBody = computed(() =>
       <template v-else>
         <div class="flex items-start justify-between gap-3">
           <div>
-            <div class="mono text-accent2">{{ selected.id }}</div>
-            <div class="mt-1 text-sm text-slate-300">{{ selected.summary }}</div>
+            <div class="font-mono text-[15px]">{{ selected.id }}</div>
+            <div class="mt-1 text-sm text-fg2">{{ selected.summary }}</div>
             <div v-if="selected.output_hint" class="mt-1 text-xs text-muted">
               zwraca: <span class="mono">{{ selected.output_hint }}</span>
             </div>
           </div>
-          <span class="badge">{{ selected.cost }}</span>
+          <span :class="costChip(selected.cost)">{{ selected.cost }}</span>
         </div>
         <div class="mt-4 grid gap-3 md:grid-cols-2">
           <div>
@@ -244,7 +265,7 @@ const errBody = computed(() =>
             <textarea v-model="argsText" rows="7" class="input mono" spellcheck="false" />
             <div class="mt-1 space-y-0.5 text-xs text-muted">
               <div v-for="(p, k) in selected.input_schema.properties" :key="k">
-                <span class="mono text-slate-300"
+                <span class="mono text-fg2"
                   >{{ k }}{{ selected.input_schema.required?.includes(String(k)) ? '' : '?' }}</span
                 >
                 - {{ p.description ?? p.type }}
@@ -268,11 +289,11 @@ const errBody = computed(() =>
                 min="50"
                 max="5000"
                 step="50"
-                class="w-full accent-[#6d5efc]"
+                class="w-full accent-[#1738c9]"
               />
             </div>
             <div class="flex gap-2">
-              <button class="btn" :disabled="busy" @click="call(false)">▶ onemcp_call</button>
+              <button class="btn" :disabled="busy" @click="call(false)">Wywołaj onemcp_call</button>
               <button v-if="cursor" class="btn-ghost" :disabled="busy" @click="call(true)">
                 Następna strona →
               </button>
@@ -281,10 +302,7 @@ const errBody = computed(() =>
         </div>
 
         <div v-if="result" class="mt-5">
-          <div
-            v-if="errBody"
-            class="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm"
-          >
+          <div v-if="errBody" class="notice-err mb-2">
             <b class="mono">{{ errBody.code }}</b
             >: {{ errBody.message }}
           </div>
@@ -294,12 +312,10 @@ const errBody = computed(() =>
             <span class="badge">źródło {{ meta.source }}</span>
             <span class="badge">{{ meta.latency_ms }} ms</span>
             <span class="badge">~{{ tokens(result.bytes) }} tokenów</span>
-            <span v-if="meta.truncated" class="badge !text-amber-300">przycięte do max_tokens</span>
-            <span class="badge !text-amber-200">untrusted: dane z zewnątrz</span>
+            <span v-if="meta.truncated" class="chip-warn">przycięte do max_tokens</span>
+            <span class="chip-warn">untrusted: dane z zewnątrz</span>
           </div>
-          <pre
-            class="mono max-h-[480px] overflow-auto rounded-lg border border-line bg-ink p-3 text-slate-200"
-            >{{ pretty(result.body) }}</pre>
+          <pre class="code-dark max-h-[480px] !text-xs">{{ pretty(result.body) }}</pre>
         </div>
       </template>
     </section>

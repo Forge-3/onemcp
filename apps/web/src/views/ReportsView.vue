@@ -78,16 +78,16 @@ async function submitGrant() {
     title="Raporty operatora"
     subtitle="Marża per dostawca, organizacje, integralność ledgera i audytu."
   >
-    <button class="btn-ghost" @click="run('/v1/admin/audit/verify')">
+    <button class="btn-soft !px-4 !py-2" @click="run('/v1/admin/audit/verify')">
       Weryfikuj łańcuch audytu
     </button>
-    <button class="btn-ghost" @click="run('/v1/admin/jobs/reconcile')">
+    <button class="btn-soft !px-4 !py-2" @click="run('/v1/admin/jobs/reconcile')">
       Rekoncyliacja Redis ↔ ledger
     </button>
   </PageHeader>
-  <pre v-if="job" class="mono card mb-5">{{ pretty(job) }}</pre>
-  <div class="card mb-5">
-    <h2 class="mb-3 font-semibold">Marża (30 dni)</h2>
+  <pre v-if="job" class="code-dark mb-4 !text-xs">{{ pretty(job) }}</pre>
+  <div class="card mb-4 overflow-x-auto !p-0">
+    <div class="card-head"><h2 class="card-title">Marża (30 dni)</h2></div>
     <table class="tbl">
       <thead>
         <tr>
@@ -102,11 +102,11 @@ async function submitGrant() {
       <tbody>
         <tr v-for="m in margin" :key="m.provider">
           <td>{{ m.provider }}</td>
-          <td class="text-right">{{ m.calls }}</td>
-          <td class="text-right">{{ m.billed }}</td>
-          <td class="text-right">{{ m.upstreamCost }}</td>
-          <td class="text-right">{{ m.margin }}</td>
-          <td class="text-right">{{ m.marginPct ?? '-' }}</td>
+          <td class="text-right font-mono text-[12.5px] tabular-nums">{{ m.calls }}</td>
+          <td class="text-right font-mono text-[12.5px] tabular-nums">{{ m.billed }}</td>
+          <td class="text-right font-mono text-[12.5px] tabular-nums">{{ m.upstreamCost }}</td>
+          <td class="text-right font-mono text-[12.5px] tabular-nums">{{ m.margin }}</td>
+          <td class="text-right font-mono text-[12.5px] tabular-nums">{{ m.marginPct ?? '-' }}</td>
         </tr>
         <tr v-if="!margin.length">
           <td colspan="6" class="text-muted">Brak płatnych wywołań.</td>
@@ -114,8 +114,8 @@ async function submitGrant() {
       </tbody>
     </table>
   </div>
-  <div class="card">
-    <h2 class="mb-3 font-semibold">Organizacje</h2>
+  <div class="card overflow-x-auto !p-0">
+    <div class="card-head"><h2 class="card-title">Organizacje</h2></div>
     <table class="tbl">
       <thead>
         <tr>
@@ -131,19 +131,34 @@ async function submitGrant() {
       <tbody>
         <tr v-for="o in orgs" :key="o.id">
           <td>{{ o.name }}</td>
-          <td class="mono">{{ o.slug }}</td>
+          <td class="font-mono text-xs">{{ o.slug }}</td>
           <td>{{ o.billingMode }}</td>
-          <td>{{ o.status }}</td>
+          <td>
+            <span
+              :class="
+                o.status === 'active'
+                  ? 'chip-ok'
+                  : o.status === 'suspended'
+                    ? 'chip-err'
+                    : 'chip-warn'
+              "
+              >{{ o.status }}</span
+            >
+          </td>
           <td>{{ o.members }}</td>
           <td>{{ o.keys }}</td>
           <td class="text-right">
-            <button class="btn-ghost" @click="openGrant(o)">Przyznaj środki</button>
+            <button class="btn-soft" @click="openGrant(o)">Przyznaj środki</button>
           </td>
         </tr>
       </tbody>
     </table>
-    <form v-if="grantOrg" class="mt-4 grid gap-3 md:grid-cols-4" @submit.prevent="submitGrant">
-      <div class="md:col-span-4 font-semibold">Przyznaj środki: {{ grantOrg.name }}</div>
+    <form
+      v-if="grantOrg"
+      class="grid gap-3 border-t border-line bg-panel2 p-5 md:grid-cols-4"
+      @submit.prevent="submitGrant"
+    >
+      <div class="card-title md:col-span-4">Przyznaj środki: {{ grantOrg.name }}</div>
       <input
         v-model="grantAmount"
         class="input"

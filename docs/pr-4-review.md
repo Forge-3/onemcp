@@ -18,7 +18,7 @@ PR: https://github.com/Forge-3/onemcp/pull/4. Przegląd wykonany przez agenta im
 
 ## Dowody i granice
 
-Pełna lokalna bramka format/lint/build/typecheck/test/search:eval przeszła po poprawce CI; 515 testów aplikacji, 90 przypadków wyszukiwania, recall@5 = 1,000. Dodatkowo 4 testy cyklu kontenerów CI i 5 testów konfiguracji/bootstrapu stagingu. MFA ma 12 e2e i trzy wykryte mutacje. Przeglądarka Chromium sprawdzała przepływ UI z atrapą API; testy API używają rzeczywistego Postgresa i Redis.
+Pełna lokalna bramka format/lint/build/typecheck/test/search:eval przeszła po poprawce CI; 415 testów aplikacji, 90 przypadków wyszukiwania, recall@5 = 1,000. Dodatkowo 4 testy cyklu kontenerów CI i 5 testów konfiguracji/bootstrapu stagingu. MFA ma 12 e2e i trzy wykryte mutacje. Przeglądarka Chromium sprawdzała przepływ UI z atrapą API; testy API używają rzeczywistego Postgresa i Redis.
 
 Pierwszy błąd CI: helper Docker Desktop nieosiągalny na Linux. Poprawka przeniosła start kontenerów do kroków z konfiguracją joba. Kolejna walidacja wykryła niedozwolony kontekst runner w env joba; rozwiązanie jest wykonywane w kroku z RUNNER_TEMP. Check i slo przeszły dla 5ed872a w [przebiegu 36695404701](https://github.com/Forge-3/onemcp/actions/runs/36695404701). Odbiór końcowego PR wymaga zielonych check i slo na aktualnym commicie; nie należy przenosić wyniku wcześniejszego commita na późniejszy.
 
