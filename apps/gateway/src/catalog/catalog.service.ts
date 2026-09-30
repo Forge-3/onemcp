@@ -11,7 +11,7 @@ import {
   type Pricing,
   type SearchDoc,
 } from '@onemcp/connector-sdk';
-import type { Db } from '@onemcp/db';
+import { withSystem, type Db } from '@onemcp/db';
 import { CHANNELS } from '@onemcp/shared';
 import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
@@ -28,6 +28,9 @@ export interface RuntimeCapability extends SearchDoc {
   manifestHash: string;
   pricing: Pricing;
   free: boolean;
+  /** null = platform connector; otherwise the org that owns this developer connector (OMCP-1201). */
+  ownerOrgId: string | null;
+  visibility: 'public' | 'private';
   byok: ConnectorManifest['auth']['byok'];
   authType: ConnectorManifest['auth']['type'];
   cacheTtlS: number;
@@ -42,6 +45,19 @@ interface Row {
   embeddingModel: string | null;
   manifest: unknown;
   manifestHash: string;
+  ownerOrgId: string | null;
+  visibility: 'public' | 'private';
+}
+
+/**
+ * A private connector is visible and callable only by the org that owns it; everything else is public.
+ * Every lookup that answers an agent goes through this (see `CatalogService.get`), never around it.
+ */
+export function isVisibleTo(
+  c: Pick<RuntimeCapability, 'visibility' | 'ownerOrgId'>,
+  orgId: string,
+): boolean {
+  return c.visibility === 'public' || c.ownerOrgId === orgId;
 }
 
 /** Short args signature for cards: required plain, optional with `?` (docs/meta-tools.md). */
@@ -104,8 +120,10 @@ export class CatalogService implements OnModuleInit {
     return this.index?.size ?? 0;
   }
 
-  get(id: string): RuntimeCapability | undefined {
-    return this.index?.get(id);
+  /** The capability, if `orgId` may see it. A private connector of another org answers exactly like a missing one. */
+  get(id: string, orgId: string): RuntimeCapability | undefined {
+    const c = this.index?.get(id);
+    return c && isVisibleTo(c, orgId) ? c : undefined;
   }
 
   searchIndex(): SearchIndex<RuntimeCapability> {
@@ -121,14 +139,20 @@ export class CatalogService implements OnModuleInit {
 
   private async doReload(): Promise<void> {
     const t0 = performance.now();
-    // Catalog tables are global (not tenant-scoped); read-only access.
-    const rows = await this.db.$queryRaw<Row[]>`
-      SELECT c."capabilityId", c."embedding"::text AS embedding, c."embeddingModel",
-             cv."manifest", cv."manifestHash"
-      FROM "Capability" c
-      JOIN "ConnectorVersion" cv ON cv."id" = c."connectorVersionId"
-      JOIN "Connector" cn ON cn."currentVersionId" = cv."id"
-      WHERE cv."status" = 'published'`;
+    // The index holds every published capability, private ones included (control-plane read, RLS bypass);
+    // who may see a private one is decided per request (`isVisibleTo`), never by what is loaded.
+    const rows = await withSystem(
+      this.db,
+      'gateway: load catalog',
+      (tx) =>
+        tx.$queryRaw<Row[]>`
+        SELECT c."capabilityId", c."embedding"::text AS embedding, c."embeddingModel",
+               cv."manifest", cv."manifestHash", cn."ownerOrgId", cn."visibility"::text AS visibility
+        FROM "Capability" c
+        JOIN "ConnectorVersion" cv ON cv."id" = c."connectorVersionId"
+        JOIN "Connector" cn ON cn."currentVersionId" = cv."id"
+        WHERE cv."status" = 'published'`,
+    );
     const manifests = new Map<string, ConnectorManifest | null>();
     const docs: RuntimeCapability[] = [];
     for (const r of rows) {
@@ -167,6 +191,8 @@ export class CatalogService implements OnModuleInit {
         manifestHash: r.manifestHash,
         pricing,
         free: isFreeCapability(pricing) && m.auth.byok !== 'required',
+        ownerOrgId: r.ownerOrgId,
+        visibility: r.visibility,
         byok: m.auth.byok,
         authType: m.auth.type,
         cacheTtlS: cap.cache_ttl_s ?? m.defaults.cache_ttl_s,

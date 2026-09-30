@@ -17,7 +17,7 @@ import type { Logger } from 'pino';
 import type { z } from 'zod';
 import type { AuthResult } from '../auth/auth.service.js';
 import { BudgetService } from '../billing/budget.service.js';
-import { CatalogService, type RuntimeCapability } from '../catalog/catalog.service.js';
+import { CatalogService, isVisibleTo, type RuntimeCapability } from '../catalog/catalog.service.js';
 import { EventsService } from '../events/events.service.js';
 import { CredentialsService } from '../execution/credentials.service.js';
 import { ExecutorService } from '../execution/executor.service.js';
@@ -102,6 +102,7 @@ export class MetaToolsService {
       index.queryDetailed(input.query, {
         limit: input.limit ?? 5,
         filter: (c) => {
+          if (!isVisibleTo(c, ctx.orgId)) return false;
           if (!isAllowedByPolicy(org, c.id)) return false;
           if (this.mcp.isBlocked(c.id)) return false;
           if (providers && !providers.has(c.providerSlug)) return false;
@@ -177,7 +178,7 @@ export class MetaToolsService {
     const out: unknown[] = [];
     const missing: string[] = [];
     for (const id of input.ids) {
-      const c = this.catalog.get(id);
+      const c = this.catalog.get(id, ctx.orgId);
       if (!c || !isAllowedByPolicy(org, id)) {
         missing.push(id);
         continue;
