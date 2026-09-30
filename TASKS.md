@@ -14,7 +14,7 @@
 - [~] OMCP-002 Git i CI
   - DoD: repo na GitLab/GitHub, `.github/workflows/ci.yml` uruchamia `pnpm i --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`. Branch protection na `main`.
   - Stan: `.github/workflows/ci.yml` działa na runnerze self-hosted `[self-hosted, Linux, X64]`; testy same stawiają Postgres i Redis w Dockerze, gdy ich brak. Pełniejszy wariant (build, bramka wyszukiwania, walidacja manifestów) w infra/ci/github-ci.yml, do przeniesienia ręcznie (sesja agenta bez uprawnienia `workflow`); branch protection do ustawienia ręcznie.
-  - Stan 2026-09-30: `.github/workflows/ci.yml` uruchamia teraz format, lint, build, typecheck, testy, `search:eval`, walidację manifestów i `pnpm audit --prod --audit-level high` (blokuje przy wysokich i krytycznych) oraz osobny job SLO; cotygodniowy job `audit` sprawdza wszystkie poziomy. Dependabot (`.github/dependabot.yml`: npm, github-actions, docker; majory NestJS i Prismy wyłączone z rutynowych PR). Wcześniejszy `infra/ci/github-ci.yml` usunięty jako zastąpiony. **Nie uruchomione jeszcze na GitHubie** (workflow zmienia się dopiero po pushu; wymaga uprawnienia `workflow`). Nadal ręcznie: branch protection na `main` z wymaganymi checkami `check` i `slo`.
+  - Stan 2026-09-30: `.github/workflows/ci.yml` uruchamia teraz format, lint, build, typecheck, testy, `search:eval`, walidację manifestów i `pnpm audit --prod --audit-level high` (blokuje przy wysokich i krytycznych) oraz osobny job SLO; cotygodniowy job `audit` sprawdza wszystkie poziomy. Dependabot (`.github/dependabot.yml`: npm, github-actions, docker; majory NestJS i Prismy wyłączone z rutynowych PR). Wcześniejszy `infra/ci/github-ci.yml` usunięty jako zastąpiony. Pierwszy przebieg GitHub dla PR #4 zatrzymał się na brakującym `docker-credential-desktop.exe` przed uruchomieniem kroków. Poprawka: jawne kontenery per job, osobny `DOCKER_CONFIG`, dynamiczne porty, inicjalizacja roli RLS i sprzątanie tylko po etykiecie danego joba; testy cyklu życia w `infra/ci/services.test.mjs`. Wynik kolejnego przebiegu do potwierdzenia. Nadal ręcznie: branch protection na `main` z wymaganymi checkami `check` i `slo`.
 - [x] OMCP-003 `packages/shared`
   - DoD: pakiet ESM z buildem (`tsc`), eksportuje `Money` (BigInt micro-units, `fromUsd`, `toUsdString`, bez float), `OnemcpError` (kody z docs/meta-tools.md), typy `RequestContext`. Testy Vitest dla `Money`.
 - [x] OMCP-004 Scaffold `apps/gateway`
@@ -218,6 +218,9 @@
 - [x] OMCP-1106 Smoke test konektorów na żywo (`pnpm connectors:smoke`), wynik jako raport; część OMCP-1001
   - Stan: każda z 43 capabilities ma przykład w manifeście (zgodny ze schematem wejścia); `onemcp-connector smoke` wywołuje je przez `SafeHttpClient` i raportuje tylko metadane (status, czas, rozmiar, kształt).
   - Wynik na żywo (2026-09-28): **36/36 capabilities bez klucza OK** (HTTP 200, odpowiedź parsuje się, `select` zwraca dane), CoinGecko, DefiLlama, Ethereum RPC, Frankfurter, GLEIF, KRS, NBP, Open-Meteo, Wikipedia. 7 pominiętych czeka na klucze: Etherscan (5) i CoinGecko Pro (2); uruchomić z `CREDENTIAL_ETHERSCAN` / `CREDENTIAL_COINGECKO_PRO`.
+
+- [~] OMCP-1108 🔒 Staging i odbiór operacyjny
+  - DoD: wzór `deploy/.env.staging.example`, walidacja bez ujawniania sekretów, izolowana nazwa projektu Compose, instrukcja migracji/bootstrapu dwóch operatorów, weryfikacja MFA/SMTP/Vault i backup/restore. Odbiór środowiska wymaga dostępu i rzeczywistych danych ENV oraz czynności operatorów; bez nich zadanie pozostaje częściowe.
 
 ## F12, Więcej źródeł i marketplace deweloperów
 
