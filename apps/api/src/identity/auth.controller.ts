@@ -242,8 +242,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const b = parseBody(MfaEnable, body);
-    const { recoveryCodes, mfaVersion } = await this.mfa.enable(s.userId, b.code);
-    await withSystem(this.db, 'mfa: audit enable', (tx) =>
+    const { recoveryCodes, mfaVersion } = await this.mfa.enable(s.userId, b.code, (tx) =>
       auditAction(tx, s, 'user.mfa_enabled', s.userId, {}),
     );
     const r = await this.issue(s.userId, s.email, s.admin, s.orgId, true, mfaVersion);
@@ -265,8 +264,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const b = parseBody(MfaChallenge, body);
-    await this.mfa.disable(s.userId, b);
-    await withSystem(this.db, 'mfa: audit disable', (tx) =>
+    await this.mfa.disable(s.userId, b, (tx) =>
       auditAction(tx, s, 'user.mfa_disabled', s.userId, {}),
     );
     const r = await this.issue(s.userId, s.email, s.admin, s.orgId, false);

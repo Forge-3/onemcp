@@ -101,9 +101,7 @@ export class AdminController {
   async resetMfa(@Session() s: SessionClaims, @Param('userId') userId: string) {
     if (userId === s.userId)
       throw new ApiError('FORBIDDEN', 'Use the recovery flow for your own account.');
-    const removed = await this.mfa.reset(userId);
-    if (!removed) throw new ApiError('NOT_FOUND', 'That user has no second factor.');
-    await withSystem(this.db, 'admin mfa reset audit', (tx) =>
+    const removed = await this.mfa.reset(userId, (tx) =>
       appendAudit(tx, {
         orgId: null,
         actor: `user:${s.userId}`,
@@ -112,6 +110,7 @@ export class AdminController {
         payload: {},
       }),
     );
+    if (!removed) throw new ApiError('NOT_FOUND', 'That user has no second factor.');
     return { ok: true };
   }
 

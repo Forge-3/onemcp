@@ -178,7 +178,7 @@
 - [~] OMCP-903 🔒 Pentest zewnętrzny i ASVS L2 checklist
   - Stan: samoocena ASVS L2 (docs/asvs-l2.md); pentest zewnętrzny, otwarte.
 - [~] OMCP-904 🔒 MFA administratorów, SSO (SAML/OIDC), SCIM
-  - DoD części MFA: TOTP z KMS, jednorazowe recovery, limity prób, rozdzielenie tokenów, MFA wymagane dla operatora na produkcji, UI konfiguracji i drugiego kroku, reset z audytem, migracja KMS, testy negatywne i wyścigów.
+  - DoD części MFA: TOTP z KMS, jednorazowe recovery, limity prób, rozdzielenie tokenów, MFA wymagane dla operatora na produkcji, UI konfiguracji i drugiego kroku, reset z audytem, atomowość audytu zmian czynnika, migracja KMS, testy negatywne i wyścigów.
   - Stan: MFA TOTP wdrożone w kodzie (API i web), wymóg w produkcji bez możliwości wyłączenia, zaszyfrowane sekrety, CAS kroku i atomowe recovery, sesje powiązane z czynnikiem (reset odbiera dostęp starym sesjom), konfiguracja i jednorazowy pokaz kodów w `/security`; `kms-rewrap` obejmuje UserMfa. Testy e2e i kontrole mutacyjne, procedura awaryjna w `docs/mfa.md`, ADR-0016. SSO SAML/OIDC i SCIM pozostają otwarte.
 - [~] OMCP-905 Helm chart, obrazy distroless, tryb air-gapped
   - Stan: Dockerfile (runtime + web/nginx), compose z profilem `app`; distroless, Helm, air-gapped, otwarte (embeddingi działają offline).

@@ -4,6 +4,7 @@ import { createDb, withSystem } from '@onemcp/db';
 import { stepOf, totpAt, type KmsProvider } from '@onemcp/shared';
 import type { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { MfaService } from '../src/identity/mfa.service.js';
 import { JwtService } from '../src/identity/jwt.service.js';
 import { KMS, REDIS } from '../src/infra/tokens.js';
 import { http, startStack, type Stack } from './helpers.js';
@@ -75,6 +76,38 @@ afterAll(async () => {
 });
 
 describe('MFA (OMCP-904)', () => {
+  it('rolls back enable, disable and reset when their audit fails', async () => {
+    const user = await account();
+    const setup = await call('mfa/setup', {}, user.token);
+    expect(setup.status).toBe(201);
+    const service = stack.api.get(MfaService);
+    const failAudit = async () => {
+      throw new Error('injected audit failure');
+    };
+    const code = totpAt(setup.body.secret as string, stepOf(Date.now()));
+    await expect(service.enable(user.id, code, failAudit)).rejects.toThrow(
+      'injected audit failure',
+    );
+    const row = () =>
+      withSystem(db, 'test MFA audit rollback', (tx) =>
+        tx.userMfa.findUniqueOrThrow({ where: { userId: user.id } }),
+      );
+    expect((await row()).enabledAt).toBeNull();
+    expect((await row()).lastStep).toBeNull();
+    const enabled = await call('mfa/enable', { code }, user.token);
+    expect(enabled.status).toBe(201);
+    await expect(
+      service.disable(
+        user.id,
+        { recoveryCode: enabled.body.recoveryCodes[0] as string },
+        failAudit,
+      ),
+    ).rejects.toThrow('injected audit failure');
+    expect((await row()).enabledAt).not.toBeNull();
+    await expect(service.reset(user.id, failAudit)).rejects.toThrow('injected audit failure');
+    expect((await row()).enabledAt).not.toBeNull();
+  });
+
   it('enrols, encrypts the secret, shows hashed recovery codes once and upgrades the session', async () => {
     const a = await enrolled(true);
     expect(a.codes).toHaveLength(10);
