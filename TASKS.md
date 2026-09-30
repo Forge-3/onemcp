@@ -124,9 +124,9 @@
   - Stan 2026-09-30: adapter **Vault Transit** (`KMS_PROVIDER=vault`; KEK nie opuszcza Vaulta, rotacja klucza transit nie psuje danych), `FallbackKms` (Vault + stary klucz lokalny = migracja bez przestoju), narzędzie `pnpm kms:rewrap` (idempotentne, wznawialne, `--dry-run`, zapis dopiero po sprawdzeniu, że nowy szyfrogram się odszyfrowuje, bez materiału kluczy w komunikatach i audycie), produkcja **odmawia startu** z `aws-kms`/`gcp-kms`/nieznanym dostawcą oraz z Vaultem bez `https://` i silnego tokenu. 66 testów w `shared` (fałszywy Vault w procesie, rotacja, awarie, mutacje: 4 z 4 wykryte) i test e2e migracji na bazie. Sprawdzone też ręcznie na żywym Postgresie i fałszywym Vaulcie. **Nie zrobione:** adaptery AWS/GCP KMS oraz uwierzytelnianie AppRole/Kubernetes (dziś token statyczny, wymagany okresowy albo Vault Agent). ADR-0015.
 - [x] OMCP-506 💰 Cennik i marża
   - DoD: `pricing` w manifeście (`upstream_per_call_micros`, `per_unit`, `markup_bps`), `estimate` przed wywołaniem, `actual` po nim, raport marży per provider.
-- [~] OMCP-507 Limity wydatków i alerty
+- [x] OMCP-507 Limity wydatków i alerty
   - DoD: limity dzienne i miesięczne per org i klucz, błąd `BUDGET_EXCEEDED`, e-mail przy niskim saldzie.
-  - Stan: limity dzienne/miesięczne org i klucza + `BUDGET_EXCEEDED`; alert niskiego salda przez log i webhook, e-mail poza MVP.
+  - Stan: limity dzienne/miesięczne org i klucza + `BUDGET_EXCEEDED`; alert niskiego salda przez log, webhook i SMTP na `Policy.alertEmail`. Krótka dzierżawa Redis wyklucza równoległą wysyłkę; po sukcesie deduplikacja per dzień UTC, błędy SMTP ponawiane. Testy z prawdziwym SMTP: ledger zamiast lustra, równoległa rekoncyliacja, próg i brak konfiguracji, prepaid/postpaid, retry i kontynuacja dla kolejnej org. Ograniczenia dostawy SMTP opisane w docs/billing.md.
 - [x] OMCP-508 `onemcp_balance`
   - DoD: saldo, zużycie dziś i w tym miesiącu, limity; odpowiedź < 60 tokenów.
 
@@ -184,6 +184,9 @@
   - Stan: Dockerfile (runtime + web/nginx), compose z profilem `app`; distroless, Helm, air-gapped, otwarte (embeddingi działają offline).
 - [~] OMCP-906 Dokumentacja zgodności: DORA, NIS2, KNF, RODO
   - Stan: szkic docs/compliance.md; przegląd prawny, otwarte.
+
+- [x] OMCP-907 Przegląd gotowości produkcyjnej
+  - DoD: `docs/production-readiness.md` rozdziela gotowe funkcje kodu od wymagań ludzi/infrastruktury; wskazuje pentest, DPA/przegląd prawny, CI/branch protection, HA DB/Redis, KMS/rotację, Stripe live, monitoring/dyżury i domenę/SMTP. Bez deklarowania niewykonanych odbiorów.
 
 ## F10, Po demo (propozycje)
 

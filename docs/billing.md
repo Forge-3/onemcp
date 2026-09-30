@@ -61,7 +61,13 @@
 - Skrypty Lua (`packages/shared/src/redis-billing.ts`): `reserve` (sprawdza środki i limity dzienne/miesięczne org i klucza), `capture`, `release`, `credit` (idempotentny po `txKey`), `rate_limit` (token bucket).
 - Outbox: te same skrypty robią `XADD omcp:stream:billing`, worker api księguje do ledgera (idempotentnie) i utrzymuje tabelę `Reservation` (ADR-0007).
 - Capture: `wallet|receivable(org) −total`, `upstream_cost +u`, `revenue_markup +(markup + opłata platformowa)`.
-- Sweep co 10 s zwalnia rezerwacje po TTL (alert), rekoncyliacja co minutę porównuje Redis z ledgerem, gdy outbox jest opróżniony (alert przy rozbieżności), alert niskiego salda raz dziennie (log + webhook `ALERT_WEBHOOK_URL`; e-mail poza MVP).
+- Sweep co 10 s zwalnia rezerwacje po TTL (alert), rekoncyliacja co minutę porównuje Redis z ledgerem, gdy outbox jest opróżniony (alert przy rozbieżności), alert niskiego salda raz na dzień UTC per org (log + webhook `ALERT_WEBHOOK_URL` + e-mail przez `MailerService` na `Policy.alertEmail`, jeśli ustawiony).
 - Doładowania: Stripe Checkout (`STRIPE_SECRET_KEY`) albo tryb demo `BILLING_DEMO_TOPUP=true` (zakazany w production). Webhook: `checkout.session.completed`, `charge.refunded` (także częściowe), `charge.dispute.created` (org → `restricted`: tylko darmowe/BYOK), `invoice.paid`.
 - Postpaid: `InvoicingService.runMonthly()` (codziennie, idempotentnie per org i okres) agreguje obciążenia `receivable` z capture poprzedniego miesiąca, tworzy fakturę (i Stripe Invoice, jeśli skonfigurowany).
 - Testy: `apps/api/test/acceptance.e2e.test.ts` (100 płatnych wywołań = ledger = usage co do micro-unit, chaos), `stripe.e2e.test.ts`, `invoicing.e2e.test.ts`, `packages/db/test/ledger.test.ts` (property-based), wyścigi w `apps/gateway/test/gateway.e2e.test.ts`.
+
+## Alert niskiego salda (OMCP-507)
+
+Rekoncyliacja sprawdza wyłącznie organizacje prepaid z lustrem salda w Redis i skonfigurowanym `Policy.lowBalanceAlertMicros`. Źródłem kwoty jest ledger, nie lustro. Alert wysyłamy, gdy saldo jest **ściśle poniżej** progu. `Policy.alertEmail` jest opcjonalnym odbiorcą SMTP (`MAIL_TRANSPORT`, `SMTP_URL`, `MAIL_FROM`); brak adresu oznacza tylko dotychczasowy log/webhook. Postpaid nie ma tego alertu.
+
+Deduplikacja per org i dzień UTC jest w Redis: dzierżawa 120 s obejmuje równoległe uruchomienia, a po udanym przekazaniu wiadomości SMTP klucz zachowujemy na 24 h. Błąd SMTP usuwa tylko własną dzierżawę i jest ponawiany przy kolejnej rekoncyliacji; awaria jednej organizacji nie zatrzymuje następnych. Bez Redis odmawiamy, zamiast wysyłać bez deduplikacji. Przy SMTP nie da się zapewnić dokładnie jednej dostawy: przerwanie procesu po przyjęciu wiadomości przez serwer, lecz przed potwierdzeniem w Redis może dać duplikat. Utrata Redis zeruje deduplikację. SMTP acceptance nie potwierdza dostarczenia do skrzynki; bounce/monitoring są pracą operatora.

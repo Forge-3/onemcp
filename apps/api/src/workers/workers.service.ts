@@ -11,7 +11,6 @@ import {
   CONSUMER_GROUPS,
   LUA_RELEASE,
   LUA_REPAIR_WALLET,
-  Money,
   SEARCH_RETENTION_DAYS,
   STREAMS,
   type AuditEventMessage,
@@ -406,7 +405,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
         select: {
           id: true,
           billingMode: true,
-          policy: { select: { lowBalanceAlertMicros: true } },
+          policy: { select: { lowBalanceAlertMicros: true, alertEmail: true } },
         },
       }),
     );
@@ -476,14 +475,7 @@ export class WorkersService implements OnApplicationBootstrap, OnApplicationShut
       }
       const low = org.policy?.lowBalanceAlertMicros;
       if (org.billingMode === 'prepaid' && low !== null && low !== undefined && ledger < low) {
-        const key = `omcp:alert:lowbal:${org.id}:${new Date().toISOString().slice(0, 10)}`;
-        if (await this.redis.set(key, '1', 'EX', 86_400, 'NX')) {
-          await this.alerts.send(
-            'low_balance',
-            `Org ${org.id} balance ${Money.toUsdString(ledger)} below ${Money.toUsdString(low)}`,
-            { orgId: org.id },
-          );
-        }
+        await this.alerts.lowBalance(org.id, ledger, low, org.policy?.alertEmail ?? null);
       }
     }
     return { checked, mismatches, repaired };
