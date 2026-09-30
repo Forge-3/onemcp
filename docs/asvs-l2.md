@@ -7,7 +7,7 @@ Legenda: ✔ spełnione w kodzie i pokryte testem · ◐ częściowo · ✘ brak
 | V2 Uwierzytelnianie  | hasła min. 8 znaków, bezpieczny KDF        | ✔    | scrypt N=2^15, `packages/shared/src/crypto.ts`                                                        |
 | V2                   | ochrona przed brute force                  | ✔    | throttling logowania/rejestracji per IP+e-mail, limit błędów auth w gatewayu                          |
 | V2                   | MFA dla administratorów                    | ✘    | SSO/OIDC w F9 (OMCP-904)                                                                              |
-| V3 Sesje             | tokeny z krótkim TTL, podpisane            | ◐    | JWT HS256 12 h w `localStorage` → migracja do ciasteczka `httpOnly` (ADR-0009)                        |
+| V3 Sesje             | tokeny z krótkim TTL, podpisane            | ✔    | ciasteczko `httpOnly` `__Host-omcp_session` + CSRF, unieważnianie `jti` w Redis (OMCP-808)            |
 | V4 Kontrola dostępu  | izolacja tenantów w DB                     | ✔    | Postgres RLS + `withOrg`, testy `packages/db/test/rls.test.ts`, `apps/api/test/isolation.e2e.test.ts` |
 | V4                   | role i scopes                              | ✔    | role org, scopes kluczy (`call:<glob>`), testy e2e gatewaya                                           |
 | V5 Walidacja         | walidacja wejścia po stronie serwera       | ✔    | zod (API, meta-narzędzia), ajv (argumenty capabilities)                                               |

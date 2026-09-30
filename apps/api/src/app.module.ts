@@ -18,9 +18,12 @@ import { CredentialsController } from './credentials/credentials.controller.js';
 import { HealthController } from './health/health.controller.js';
 import { ApiKeysController } from './identity/api-keys.controller.js';
 import { AuthController } from './identity/auth.controller.js';
+import { InvitationsController } from './identity/invitations.controller.js';
+import { InvitationsService } from './identity/invitations.service.js';
 import { JwtService } from './identity/jwt.service.js';
 import { OrgController } from './identity/org.controller.js';
 import { InfraModule } from './infra/infra.module.js';
+import { MailerService } from './mail/mailer.service.js';
 import { OAuthController } from './oauth/oauth.controller.js';
 import { PoliciesController } from './policies/policies.controller.js';
 import { UsageController } from './usage/usage.controller.js';
@@ -34,6 +37,7 @@ import { WorkersService } from './workers/workers.service.js';
     HealthController,
     AuthController,
     OrgController,
+    InvitationsController,
     ApiKeysController,
     CredentialsController,
     PoliciesController,
@@ -49,6 +53,8 @@ import { WorkersService } from './workers/workers.service.js';
   ],
   providers: [
     JwtService,
+    InvitationsService,
+    MailerService,
     LedgerService,
     StripeService,
     CatalogAdminService,

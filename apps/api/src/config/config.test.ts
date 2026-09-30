@@ -12,6 +12,9 @@ const prodEnv = (): NodeJS.ProcessEnv => ({
   API_PUBLIC_URL: 'https://api.example.com',
   WEB_PUBLIC_URL: 'https://app.example.com',
   GATEWAY_PUBLIC_URL: 'https://mcp.example.com',
+  MAIL_TRANSPORT: 'smtp',
+  SMTP_URL: 'smtps://user:pass@smtp.example.com:465',
+  MAIL_FROM: 'onemcp <no-reply@example.com>',
 });
 
 describe('api production config', () => {
@@ -38,13 +41,25 @@ describe('api production config', () => {
     );
   });
 
+  it('needs real outgoing mail: the log transport would leak invitation links', () => {
+    expect(() => loadConfig({ ...prodEnv(), MAIL_TRANSPORT: 'log' })).toThrow(/MAIL_TRANSPORT/);
+    expect(() => loadConfig({ ...prodEnv(), SMTP_URL: '' })).toThrow(/SMTP_URL: required/);
+    expect(() => loadConfig({ ...prodEnv(), MAIL_FROM: 'onemcp <no-reply@localhost>' })).toThrow(
+      /MAIL_FROM/,
+    );
+    expect(() => loadConfig({ ...prodEnv(), MAIL_FROM: 'nobody' })).toThrow(/MAIL_FROM/);
+  });
+
   it('keeps development permissive', () => {
     const env = {
       ...prodEnv(),
       NODE_ENV: 'development',
       AUTH_JWT_SECRET: 'dev-only-secret-change-me-dev-only-secret',
       API_PUBLIC_URL: 'http://localhost:4100',
+      MAIL_TRANSPORT: 'log',
     };
-    expect(loadConfig(env).NODE_ENV).toBe('development');
+    const c = loadConfig(env);
+    expect(c.NODE_ENV).toBe('development');
+    expect(c.MAIL_TRANSPORT).toBe('log');
   });
 });
