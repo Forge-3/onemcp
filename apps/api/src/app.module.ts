@@ -19,6 +19,7 @@ import { HealthController } from './health/health.controller.js';
 import { ApiKeysController } from './identity/api-keys.controller.js';
 import { AuthController } from './identity/auth.controller.js';
 import { InvitationsController } from './identity/invitations.controller.js';
+import { MfaService } from './identity/mfa.service.js';
 import { InvitationsService } from './identity/invitations.service.js';
 import { JwtService } from './identity/jwt.service.js';
 import { OrgController } from './identity/org.controller.js';
@@ -54,6 +55,7 @@ import { WorkersService } from './workers/workers.service.js';
   providers: [
     JwtService,
     InvitationsService,
+    MfaService,
     MailerService,
     LedgerService,
     StripeService,

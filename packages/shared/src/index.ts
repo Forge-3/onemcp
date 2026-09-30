@@ -12,3 +12,5 @@ export * from './totp.js';
 export * from './redis-billing.js';
 export * from './prod-config.js';
 export * from './scrub.js';
+
+export * from './mfa.js';

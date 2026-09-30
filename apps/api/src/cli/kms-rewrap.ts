@@ -75,6 +75,60 @@ export async function rewrapCredentials(
   return result;
 }
 
+/** Includes enabled and pending TOTP factors; `userIds` scopes tests and staged migrations. */
+export async function rewrapMfa(
+  db: Db,
+  kms: KmsProvider,
+  opts: { dryRun?: boolean; userIds?: string[] } = {},
+): Promise<RewrapResult> {
+  const originalKeys = new Map<string, Uint8Array>();
+  async function* rows(): AsyncGenerator<StoredWrappedKey> {
+    let after: string | undefined;
+    for (;;) {
+      const page = await withSystem(db, 'kms rewrap: read mfa', (tx) =>
+        tx.userMfa.findMany({
+          ...(opts.userIds ? { where: { userId: { in: opts.userIds } } } : {}),
+          select: { userId: true, kmsProvider: true, kmsKeyId: true, dekWrapped: true },
+          orderBy: { userId: 'asc' },
+          take: BATCH,
+          ...(after ? { cursor: { userId: after }, skip: 1 } : {}),
+        }),
+      );
+      if (!page.length) return;
+      for (const row of page) {
+        originalKeys.set(row.userId, row.dekWrapped);
+        yield { ...row, id: row.userId };
+        originalKeys.delete(row.userId);
+      }
+      after = page[page.length - 1]!.userId;
+    }
+  }
+  const result = await rewrapSecrets({
+    kms,
+    rows: rows(),
+    dryRun: opts.dryRun ?? false,
+    save: (userId, next) =>
+      withSystem(db, 'kms rewrap: save mfa', async (tx) => {
+        const result = await tx.userMfa.updateMany({
+          where: { userId, dekWrapped: new Uint8Array(originalKeys.get(userId)!) },
+          data: { ...next, dekWrapped: new Uint8Array(next.dekWrapped) },
+        });
+        if (result.count !== 1) throw new Error('Factor changed during rewrap');
+      }),
+  });
+  if (!opts.dryRun && result.rewrapped > 0)
+    await withSystem(db, 'kms rewrap: audit mfa', (tx) =>
+      appendAudit(tx, {
+        orgId: null,
+        actor: 'system',
+        action: 'kms.mfa_rewrapped',
+        target: kms.keyId,
+        payload: { rewrapped: result.rewrapped, failed: result.failed.length },
+      }),
+    );
+  return result;
+}
+
 async function main(): Promise<number> {
   const dryRun = process.argv.includes('--dry-run');
   const url = process.env.DATABASE_URL;
@@ -86,9 +140,11 @@ async function main(): Promise<number> {
     );
   const db = createDb({ url, max: 2 });
   try {
-    const result = await rewrapCredentials(db, kms, { dryRun });
+    const credentials = await rewrapCredentials(db, kms, { dryRun });
+    const mfa = await rewrapMfa(db, kms, { dryRun });
+    const result = { credentials, mfa };
     console.log(JSON.stringify({ target: `${kms.name}:${kms.keyId}`, dryRun, ...result }, null, 2));
-    return result.failed.length ? 1 : 0;
+    return credentials.failed.length || mfa.failed.length ? 1 : 0;
   } finally {
     await db.$disconnect();
   }

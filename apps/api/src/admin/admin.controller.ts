@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Inject, Param, Post, Put, Query, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+  Res,
+} from '@nestjs/common';
 import { appendAudit, verifyAuditChain, withOrg, withSystem, type Db } from '@onemcp/db';
 import { Money } from '@onemcp/shared';
 import type { FastifyReply } from 'fastify';
@@ -8,6 +19,7 @@ import { PlatformAdmin, Roles, Session } from '../common/auth.guard.js';
 import { ApiError } from '../common/http-error.js';
 import { parseBody } from '../common/zod.js';
 import type { SessionClaims } from '../identity/jwt.service.js';
+import { MfaService } from '../identity/mfa.service.js';
 import { DB } from '../infra/tokens.js';
 import { InvoicingService } from '../workers/invoicing.service.js';
 import { WorkersService } from '../workers/workers.service.js';
@@ -32,6 +44,7 @@ export class AdminController {
     @Inject(WorkersService) private readonly workers: WorkersService,
     @Inject(InvoicingService) private readonly invoicing: InvoicingService,
     @Inject(LedgerService) private readonly ledger: LedgerService,
+    @Inject(MfaService) private readonly mfa: MfaService,
   ) {}
 
   /**
@@ -77,6 +90,29 @@ export class AdminController {
       duplicate: !result.created,
       balance: usd(balance.ledgerMicros),
     };
+  }
+
+  /**
+   * Removes a user's second factor (lost device and recovery codes). Audited; an operator cannot reset their
+   * own factor here, so one compromised admin session cannot quietly downgrade itself.
+   */
+  @PlatformAdmin()
+  @Delete('admin/users/:userId/mfa')
+  async resetMfa(@Session() s: SessionClaims, @Param('userId') userId: string) {
+    if (userId === s.userId)
+      throw new ApiError('FORBIDDEN', 'Use the recovery flow for your own account.');
+    const removed = await this.mfa.reset(userId);
+    if (!removed) throw new ApiError('NOT_FOUND', 'That user has no second factor.');
+    await withSystem(this.db, 'admin mfa reset audit', (tx) =>
+      appendAudit(tx, {
+        orgId: null,
+        actor: `user:${s.userId}`,
+        action: 'user.mfa_reset',
+        target: userId,
+        payload: {},
+      }),
+    );
+    return { ok: true };
   }
 
   /**

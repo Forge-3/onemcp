@@ -18,6 +18,7 @@ const nav = [
   { to: '/keys', label: 'Klucze API', icon: '⚿' },
   { to: '/credentials', label: 'Własne klucze (BYOK)', icon: '🔒' },
   { to: '/policies', label: 'Polityki i limity', icon: '⛨' },
+  { to: '/security', label: 'Bezpieczeństwo konta', icon: '⛨' },
   { to: '/audit', label: 'Audyt', icon: '⎙' },
 ];
 // API owners (org owner/admin) see how agents find their own capabilities.

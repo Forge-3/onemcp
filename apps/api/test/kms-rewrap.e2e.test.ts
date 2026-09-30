@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http';
 import { createDb, withSystem } from '@onemcp/db';
 import { createKms, decryptSecret, encryptSecret, LocalKms } from '@onemcp/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { rewrapCredentials } from '../src/cli/kms-rewrap.js';
+import { rewrapCredentials, rewrapMfa } from '../src/cli/kms-rewrap.js';
 
 const db = createDb({ url: process.env.DATABASE_URL!, max: 2 });
 const TOKEN = `hvs.${randomBytes(24).toString('base64url')}`;
@@ -173,6 +173,84 @@ describe('kms rewrap (OMCP-505)', () => {
       expect(await decryptSecret(legacy, row)).toBe('sk-denied-999');
     } finally {
       await withSystem(db, 't', (tx) => tx.credential.deleteMany({ where: { name } }));
+    }
+  });
+});
+
+describe('MFA KMS migration (OMCP-904)', () => {
+  it('migrates enabled and pending secrets, supports dry-run, rejects bad keys and resumes safely', async () => {
+    const userIds: string[] = [];
+    const originals: Uint8Array[] = [];
+    for (const enabled of [true, false]) {
+      const encrypted = await encryptSecret(legacy, 'JBSWY3DPEHPK3PXP');
+      const user = await withSystem(db, 'mfa rewrap test', async (tx) => {
+        const u = await tx.user.create({
+          data: {
+            email: `mfa-rewrap-${randomBytes(12).toString('hex')}@test.dev`,
+            passwordHash: 'unused',
+          },
+        });
+        await tx.userMfa.create({
+          data: {
+            userId: u.id,
+            ...encrypted,
+            ciphertext: new Uint8Array(encrypted.ciphertext),
+            iv: new Uint8Array(encrypted.iv),
+            authTag: new Uint8Array(encrypted.authTag),
+            dekWrapped: new Uint8Array(encrypted.dekWrapped),
+            enabledAt: enabled ? new Date() : null,
+            lastStep: enabled ? 123n : null,
+            recoveryHashes: ['hash'],
+          },
+        });
+        return u;
+      });
+      userIds.push(user.id);
+      originals.push(encrypted.ciphertext);
+    }
+    const rows = () =>
+      withSystem(db, 'mfa rewrap test', (tx) =>
+        tx.userMfa.findMany({ where: { userId: { in: userIds } } }),
+      );
+    try {
+      const dry = await rewrapMfa(db, migrating(), { userIds, dryRun: true });
+      expect(dry.rewrapped).toBe(2);
+      expect((await rows()).every((r) => r.kmsProvider === 'local')).toBe(true);
+      const bad = createKms({
+        KMS_PROVIDER: 'vault',
+        VAULT_ADDR: addr,
+        VAULT_TOKEN: 'hvs.wrong',
+        KMS_LOCAL_MASTER_KEY: localKey,
+      });
+      expect((await rewrapMfa(db, bad, { userIds })).failed).toHaveLength(2);
+      expect((await rows()).every((r) => r.kmsProvider === 'local')).toBe(true);
+      const moved = await rewrapMfa(db, migrating(), { userIds });
+      expect(moved.failed).toEqual([]);
+      expect(moved.rewrapped).toBe(2);
+      const vault = createKms({ KMS_PROVIDER: 'vault', VAULT_ADDR: addr, VAULT_TOKEN: TOKEN });
+      for (const r of await rows()) {
+        expect(r.kmsProvider).toBe('vault');
+        expect(await decryptSecret(vault, r)).toBe('JBSWY3DPEHPK3PXP');
+        expect(Buffer.from(r.ciphertext)).toEqual(
+          Buffer.from(originals[userIds.indexOf(r.userId)]!),
+        );
+        expect(r.recoveryHashes).toEqual(['hash']);
+      }
+      expect(await rewrapMfa(db, migrating(), { userIds })).toMatchObject({
+        rewrapped: 0,
+        alreadyCurrent: 2,
+      });
+      const audit = await withSystem(db, 'mfa rewrap test', (tx) =>
+        tx.auditEvent.findFirst({
+          where: { action: 'kms.mfa_rewrapped' },
+          orderBy: { seq: 'desc' },
+        }),
+      );
+      expect(audit?.payload).toEqual({ rewrapped: 2, failed: 0 });
+    } finally {
+      await withSystem(db, 'mfa rewrap test cleanup', (tx) =>
+        tx.user.deleteMany({ where: { id: { in: userIds } } }),
+      );
     }
   });
 });

@@ -29,6 +29,8 @@ x-app-env: &app-env
   VAULT_TRANSIT_KEY: ${VAULT_TRANSIT_KEY:-}
   VAULT_TRANSIT_MOUNT: ${VAULT_TRANSIT_MOUNT:-}
   VAULT_NAMESPACE: ${VAULT_NAMESPACE:-}
+  ADMIN_MFA_REQUIRED: ${ADMIN_MFA_REQUIRED:-true}
+  MFA_THROTTLE_MAX: ${MFA_THROTTLE_MAX:-5}
   ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
   # Invitations are sent by e-mail (OMCP-809); production refuses the log transport.
   MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}

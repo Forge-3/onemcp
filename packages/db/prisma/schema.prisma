@@ -58,6 +58,25 @@ model User {
   createdAt       DateTime @default(now())
 
   memberships Membership[]
+  mfa         UserMfa?
+}
+
+/// TOTP second factor (OMCP-904). The secret is envelope-encrypted like a Credential; `enabledAt` stays null
+/// until the first valid code proves the authenticator app has it. `lastStep` blocks replay of a used code.
+model UserMfa {
+  userId         String    @id
+  ciphertext     Bytes
+  iv             Bytes
+  authTag        Bytes
+  dekWrapped     Bytes
+  kmsProvider    String
+  kmsKeyId       String
+  enabledAt      DateTime?
+  lastStep       BigInt?
+  recoveryHashes String[] // sha256 of normalised single-use codes; a used one is removed
+  createdAt      DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum Role {
