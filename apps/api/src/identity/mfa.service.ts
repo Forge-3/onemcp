@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { withSystem, type Db } from '@onemcp/db';
+import { withSystem, type Db, type Tx } from '@onemcp/db';
 import {
   decryptSecret,
   encryptSecret,
@@ -19,6 +19,9 @@ import { DB, KMS, REDIS } from '../infra/tokens.js';
 
 export const RECOVERY_CODES = 10;
 const ISSUER = 'onemcp';
+
+// Required callback keeps the security change and its audit in one database transaction.
+type MfaAudit = (tx: Tx) => Promise<unknown>;
 
 const recoveryHash = (c: string) => sha256Hex(`onemcp:mfa-recovery:${normalizeRecoveryCode(c)}`);
 
@@ -161,6 +164,7 @@ export class MfaService {
   async enable(
     userId: string,
     code: string,
+    audit: MfaAudit,
   ): Promise<{ recoveryCodes: string[]; mfaVersion: string }> {
     await this.throttle(userId);
     const r = await this.row(userId);
@@ -171,10 +175,12 @@ export class MfaService {
     const { codes, hashes } = this.newRecoveryCodes();
     const done = await withSystem(this.db, 'mfa: enable', async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
-      return tx.userMfa.updateMany({
+      const updated = await tx.userMfa.updateMany({
         where: { userId, enabledAt: null, ciphertext: r.ciphertext },
         data: { enabledAt: new Date(), lastStep: BigInt(v.step!), recoveryHashes: hashes },
       });
+      if (updated.count === 1) await audit(tx);
+      return updated;
     });
     if (done.count !== 1)
       throw new ApiError('CONFLICT', 'Two-factor authentication is already on.');
@@ -199,22 +205,26 @@ export class MfaService {
   }
 
   /** Turns the factor off; needs a current code, so a stolen session alone cannot do it. */
-  async disable(userId: string, input: MfaCode): Promise<void> {
+  async disable(userId: string, input: MfaCode, audit: MfaAudit): Promise<void> {
     const version = await this.verify(userId, input);
     const r = await this.row(userId);
     if (!r || sha256Hex(Buffer.from(r.ciphertext)) !== version)
       throw new ApiError('UNAUTHENTICATED', 'Factor changed.');
-    const removed = await withSystem(this.db, 'mfa: disable', (tx) =>
-      tx.userMfa.deleteMany({ where: { userId, ciphertext: r.ciphertext } }),
-    );
+    const removed = await withSystem(this.db, 'mfa: disable', async (tx) => {
+      const result = await tx.userMfa.deleteMany({ where: { userId, ciphertext: r.ciphertext } });
+      if (result.count === 1) await audit(tx);
+      return result;
+    });
     if (removed.count !== 1) throw new ApiError('UNAUTHENTICATED', 'Factor changed.');
   }
 
-  /** Operator reset for a user who lost the device and the recovery codes. The caller audits it. */
-  async reset(userId: string): Promise<boolean> {
-    const r = await withSystem(this.db, 'mfa: operator reset', (tx) =>
-      tx.userMfa.deleteMany({ where: { userId } }),
-    );
+  /** Operator reset; audit failure rolls back the factor removal. */
+  async reset(userId: string, audit: MfaAudit): Promise<boolean> {
+    const r = await withSystem(this.db, 'mfa: operator reset', async (tx) => {
+      const removed = await tx.userMfa.deleteMany({ where: { userId } });
+      if (removed.count > 0) await audit(tx);
+      return removed;
+    });
     return r.count > 0;
   }
 }
