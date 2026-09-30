@@ -147,6 +147,7 @@ services:
     environment:
       ONEMCP_API_URL: https://api.${ONEMCP_DOMAIN}
       ONEMCP_GATEWAY_URL: https://mcp.${ONEMCP_DOMAIN}
+      ONEMCP_WEB_URL: https://app.${ONEMCP_DOMAIN}
       ONEMCP_DEMO: 'false'
     networks: [internal]
 
