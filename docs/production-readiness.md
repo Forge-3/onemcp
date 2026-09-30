@@ -15,7 +15,7 @@ Stan kodu: 2026-09-30. Ten dokument jest przeglądem repozytorium, nie potwierdz
 | Stripe               | Checkout, podpisane webhooki, zwroty, chargeback i invoicing, testy lokalne (OMCP-503/504)                                | Stripe live, webhook, klucze restricted oraz VAT/podatki wymagają realnego konta i odbioru                               |
 | Alert niskiego salda | MailerService z SMTP, próg i adres z Policy, deduplikacja dzienna i ponawianie błędów wysyłki (OMCP-507)                  | Dostarczalność, SPF/DKIM/DMARC i obsługa odbić zależą od domeny oraz SMTP                                                |
 | Audyt                | Hash-chain, append-only, weryfikacja i eksport SIEM (OMCP-901)                                                            | Dostępność i retencja eksportów wymagają procesu operacyjnego                                                            |
-| Testy i zależności   | Bramka format/lint/build/typecheck/test/search:eval, blokujący audit w CI, przypięte zależności                           | CI na GitHubie i branch protection trzeba uruchomić i egzekwować                                                         |
+| Testy i zależności   | Bramka format/lint/build/typecheck/test/search:eval, blokujący audit w CI, przypięte zależności                           | CI check/slo przeszło na GitHubie dla 5ed872a; branch protection wymaga wyższego planu repo (API 403)                    |
 | Wydajność            | Lokalny k6: p95 search 2,91 ms, 0% błędów, 1001/1001 sprawdzeń przy 50 req/s (OMCP-902)                                   | Nie jest to produkcyjny test SLA; call nie jest częścią bramki CI z żywym upstreamem                                     |
 | Wdrożenie            | Obrazy runtime/web, Compose, reverse proxy, readiness, metryki i procedury backup/restore                                 | Jedna VM nie daje HA; Helm/distroless/air-gapped pozostają otwarte                                                       |
 
@@ -48,3 +48,7 @@ Nie ma tu potwierdzenia, że którekolwiek z tych działań zostało wykonane po
 Kod nadaje się do dalszej weryfikacji na kontrolowanym środowisku pilota. Uruchomienie dla klientów regulowanych albo zobowiązanie do SLA wymaga odbioru warunków z powyższej tabeli. Repo nie jest dowodem przejścia security review klienta ani zgodności prawnej.
 
 Procedury wdrożenia i odtworzenia: [deploy.md](deploy.md). MFA i reset awaryjny: [mfa.md](mfa.md). Zagrożenia: [threat-model.md](threat-model.md). Samoocena: [asvs-l2.md](asvs-l2.md). Zadania i bramki: [TASKS.md](../TASKS.md).
+
+## Materiały do następnych kroków
+
+Staging: [konfiguracja i protokół odbioru](staging.md). Walidacja rynku: [kandydaci, rozmowy i oferta pilota](b2b-validation.md). Oba procesy pozostają nieodebrane; same materiały nie potwierdzają wdrożenia ani popytu.

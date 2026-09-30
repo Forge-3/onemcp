@@ -68,8 +68,9 @@ export class AlertsService {
         body: JSON.stringify({ text: `[onemcp:${kind}] ${text}` }),
         signal: AbortSignal.timeout(5000),
       });
-    } catch (e) {
-      this.log.error({ err: (e as Error).message }, 'alert webhook failed');
+    } catch {
+      // A transport error may include the webhook URL or credentials.
+      this.log.error({ alert: kind }, 'alert webhook failed');
     }
   }
 }

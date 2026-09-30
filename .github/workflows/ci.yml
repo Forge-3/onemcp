@@ -40,7 +40,7 @@ jobs:
       - name: Isolated Postgres and Redis (RLS enabled)
         run: bash infra/ci/services.sh start
       - name: CI container lifecycle tests
-        run: node --test infra/ci/services.test.mjs
+        run: node --test infra/ci/services.test.mjs deploy/staging.test.mjs
       - run: pnpm format:check
       - run: pnpm build
       - run: pnpm -r lint

@@ -14,7 +14,7 @@
 - [~] OMCP-002 Git i CI
   - DoD: repo na GitLab/GitHub, `.github/workflows/ci.yml` uruchamia `pnpm i --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`. Branch protection na `main`.
   - Stan: `.github/workflows/ci.yml` działa na runnerze self-hosted `[self-hosted, Linux, X64]`; testy same stawiają Postgres i Redis w Dockerze, gdy ich brak. Pełniejszy wariant (build, bramka wyszukiwania, walidacja manifestów) w infra/ci/github-ci.yml, do przeniesienia ręcznie (sesja agenta bez uprawnienia `workflow`); branch protection do ustawienia ręcznie.
-  - Stan 2026-09-30: `.github/workflows/ci.yml` uruchamia teraz format, lint, build, typecheck, testy, `search:eval`, walidację manifestów i `pnpm audit --prod --audit-level high` (blokuje przy wysokich i krytycznych) oraz osobny job SLO; cotygodniowy job `audit` sprawdza wszystkie poziomy. Dependabot (`.github/dependabot.yml`: npm, github-actions, docker; majory NestJS i Prismy wyłączone z rutynowych PR). Wcześniejszy `infra/ci/github-ci.yml` usunięty jako zastąpiony. Pierwszy przebieg GitHub dla PR #4 zatrzymał się na brakującym `docker-credential-desktop.exe` przed uruchomieniem kroków. Poprawka: jawne kontenery per job, osobny `DOCKER_CONFIG`, dynamiczne porty, inicjalizacja roli RLS i sprzątanie tylko po etykiecie danego joba; testy cyklu życia w `infra/ci/services.test.mjs`. Wynik kolejnego przebiegu do potwierdzenia. Nadal ręcznie: branch protection na `main` z wymaganymi checkami `check` i `slo`.
+  - Stan 2026-09-30: `.github/workflows/ci.yml` uruchamia teraz format, lint, build, typecheck, testy, `search:eval`, walidację manifestów i `pnpm audit --prod --audit-level high` (blokuje przy wysokich i krytycznych) oraz osobny job SLO; cotygodniowy job `audit` sprawdza wszystkie poziomy. Dependabot (`.github/dependabot.yml`: npm, github-actions, docker; majory NestJS i Prismy wyłączone z rutynowych PR). Wcześniejszy `infra/ci/github-ci.yml` usunięty jako zastąpiony. Pierwszy przebieg GitHub dla PR #4 zatrzymał się na brakującym `docker-credential-desktop.exe` przed uruchomieniem kroków. Poprawka: jawne kontenery per job, osobny `DOCKER_CONFIG`, dynamiczne porty, inicjalizacja roli RLS i sprzątanie tylko po etykiecie danego joba; testy cyklu życia w `infra/ci/services.test.mjs`. Przebieg GitHub [36695404701](https://github.com/Forge-3/onemcp/actions/runs/36695404701) dla 5ed872a: `check` i `slo` zielone. Branch protection z checkami `check` i `slo` nadal otwarte: API zwraca 403, wymaga wyższego planu dla prywatnego repo.
 - [x] OMCP-003 `packages/shared`
   - DoD: pakiet ESM z buildem (`tsc`), eksportuje `Money` (BigInt micro-units, `fromUsd`, `toUsdString`, bez float), `OnemcpError` (kody z docs/meta-tools.md), typy `RequestContext`. Testy Vitest dla `Money`.
 - [x] OMCP-004 Scaffold `apps/gateway`
@@ -172,9 +172,9 @@
 ## F9, Hardening i enterprise
 
 - [x] OMCP-901 🔒 Audit log z łańcuchem hashy, weryfikator, eksport SIEM
-- [~] OMCP-902 k6 w CI pod SLO
-  - Stan: skrypt k6 (infra/k6/gateway.js) z progami SLO; uruchamianie w CI, otwarte.
-  - Stan 2026-09-30: `infra/k6/run-slo.sh` startuje prawdziwy gateway na zmigrowanej bazie z opublikowanymi konektorami, robi wywołanie próbne (czytelny błąd konfiguracji zamiast tysiąca porażek) i uruchamia scenariusz `search` z progami p95 < 50 ms, błędy < 1%, checks > 99%. Uruchomione lokalnie: **p95 = 2,91 ms, 0% błędów, 1001 z 1001 sprawdzeń przy 50 żądaniach/s**. Job `slo` w CI gotowy, jeszcze nie uruchomiony na GitHubie. Scenariusz `call` celowo poza CI (żywy upstream uzależniłby bramkę od cudzej dostępności).
+- [x] OMCP-902 k6 w CI pod SLO
+  - Stan: skrypt k6 (infra/k6/gateway.js) z progami SLO; uruchamianie w CI potwierdzone.
+  - Stan 2026-09-30: `infra/k6/run-slo.sh` startuje prawdziwy gateway na zmigrowanej bazie z opublikowanymi konektorami, robi wywołanie próbne (czytelny błąd konfiguracji zamiast tysiąca porażek) i uruchamia scenariusz `search` z progami p95 < 50 ms, błędy < 1%, checks > 99%. Uruchomione lokalnie: **p95 = 2,91 ms, 0% błędów, 1001 z 1001 sprawdzeń przy 50 żądaniach/s**. Job `slo` przeszedł na GitHubie dla 5ed872a w przebiegu [36695404701](https://github.com/Forge-3/onemcp/actions/runs/36695404701). Scenariusz `call` celowo poza CI (żywy upstream uzależniłby bramkę od cudzej dostępności).
 - [~] OMCP-903 🔒 Pentest zewnętrzny i ASVS L2 checklist
   - Stan: samoocena ASVS L2 (docs/asvs-l2.md); pentest zewnętrzny, otwarte.
 - [~] OMCP-904 🔒 MFA administratorów, SSO (SAML/OIDC), SCIM
@@ -221,6 +221,7 @@
 
 - [~] OMCP-1108 🔒 Staging i odbiór operacyjny
   - DoD: wzór `deploy/.env.staging.example`, walidacja bez ujawniania sekretów, izolowana nazwa projektu Compose, instrukcja migracji/bootstrapu dwóch operatorów, weryfikacja MFA/SMTP/Vault i backup/restore. Odbiór środowiska wymaga dostępu i rzeczywistych danych ENV oraz czynności operatorów; bez nich zadanie pozostaje częściowe.
+  - Stan: `deploy/staging.mjs init|check|bootstrap`, osobna nakładka Compose, 5 testów negatywnych i instrukcja `docs/staging.md`. Brak rzeczywistego ENV i odbioru operatorów; staging nie jest wdrożony.
 
 ## F12, Więcej źródeł i marketplace deweloperów
 
@@ -299,9 +300,10 @@
 
 ### B0, walidacja i fundament
 
-- [ ] OMCP-1401 Walidacja B2B z ludźmi (zadanie bez kodu, wykonuje człowiek z pomocą agenta)
+- [~] OMCP-1401 Walidacja B2B z ludźmi (zadanie bez kodu, wykonuje człowiek z pomocą agenta)
   - Kontekst: cała F14 stoi na założeniu, że firmy mają realny ból „agenci mają dostęp do narzędzi, a nikt tego nie kontroluje”. Repo tego nie dowodzi. Zadanie agenta: przygotować materiały i po rozmowach zsyntetyzować wyniki, **nie zmyślać wyników rozmów**.
   - DoD: (a) `docs/b2b-validation.md` ze skryptem rozmowy (ile narzędzi/MCP mają podpięte do agentów, kto to dziś kontroluje, co ich zabolało, budżet, jak rozwiązują to dziś i czym by nas zastąpili: własny proxy, Cloudflare, Kong), (b) jednostronicowa oferta pilota 30 dni z LOI na cenę po pilocie (bez dat i cen, które nie zostały ustalone z founderem: zostaw pola do uzupełnienia), (c) tabela wyników z rozmów (firma, rola, ból 0–3, budżet tak/nie, gotowość do pilota, cytat), (d) wniosek względem bramki B0 wprost: przechodzi / nie przechodzi.
+  - Stan: przygotowane `docs/b2b-validation.md`: lista czterech kandydatów ze źródłami, skrypt, oferta 30 dni, szkic LOI i tabela. Brak rozmów: 0 potwierdzonych firm i 0 pilotów; bramka B0 nie przechodzi z braku danych. Rozmowy i uzgodnienie warunków prowadzi człowiek.
   - Opcjonalny eksperyment równoległy (resale): mail do 10 płatnych dostawców danych o umowie partnerskiej. Sukces: ≥ 2 pisemne zgody z rabatem hurtowym dającym marżę ≥ 15%. Jeśli nikt się nie zgodzi, model marży od płatnych źródeł jest martwy, odnotuj to w wynikach.
   - Sukces: liczby z bramki B0 (≥ 4 firmy z bólem i budżetem, ≥ 2 na pilot). Czas: 2 tygodnie, koszt < 200 USD.
 - [ ] OMCP-1402 ADR-0014 „Pozycjonowanie B2B (kontrolowany dostęp agentów) i model licencji” plus przepisanie dokumentów
