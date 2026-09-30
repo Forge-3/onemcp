@@ -22,10 +22,10 @@ describe('fmtTrend', () => {
 
 describe('trendTone', () => {
   it('reads growth as good for usage and as a warning for gaps', () => {
-    expect(trendTone(20)).toBe('text-emerald-300');
-    expect(trendTone(-20)).toBe('text-amber-300');
-    expect(trendTone(20, true)).toBe('text-amber-300');
-    expect(trendTone(-20, true)).toBe('text-emerald-300');
+    expect(trendTone(20)).toBe('text-ok');
+    expect(trendTone(-20)).toBe('text-warn');
+    expect(trendTone(20, true)).toBe('text-warn');
+    expect(trendTone(-20, true)).toBe('text-ok');
     expect(trendTone(0)).toBe('text-muted');
   });
 });
