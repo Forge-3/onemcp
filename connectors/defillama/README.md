@@ -2,7 +2,7 @@
 
 # DefiLlama
 
-DeFi analytics — TVL of protocols and chains, stablecoins, token prices.
+DeFi analytics, TVL of protocols and chains, stablecoins, token prices.
 
 - Provider: `defillama` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `api.llama.fi`, `coins.llama.fi`, `stablecoins.llama.fi`

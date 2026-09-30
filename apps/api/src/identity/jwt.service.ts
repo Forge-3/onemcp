@@ -18,6 +18,9 @@ export interface SessionClaims {
   role: Role;
   admin: boolean;
   email: string;
+  /** The sign-in passed a second factor (TOTP or recovery code). */
+  mfa?: boolean;
+  mfaVersion?: string;
   /** Session id (JWT `jti`), used to revoke the session on sign-out. */
   sid?: string;
   /** Expiry (epoch seconds). */
@@ -26,6 +29,7 @@ export interface SessionClaims {
 
 const ED25519_PKCS8_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
 const SESSION_AUD = 'onemcp-dashboard';
+const MFA_AUD = 'onemcp-mfa-pending';
 
 /**
  * Dashboard sessions: HS256 (secret shared only with this process).
@@ -60,7 +64,14 @@ export class JwtService {
   }
 
   async signSession(c: SessionClaims, ttl = `${SESSION_TTL_S}s`): Promise<string> {
-    return new SignJWT({ org: c.orgId, role: c.role, adm: c.admin, email: c.email })
+    return new SignJWT({
+      org: c.orgId,
+      role: c.role,
+      adm: c.admin,
+      email: c.email,
+      mfa: c.mfa === true,
+      ...(c.mfaVersion ? { mfaVersion: c.mfaVersion } : {}),
+    })
       .setProtectedHeader({ alg: 'HS256' })
       .setSubject(c.userId)
       .setIssuer(this.issuer)
@@ -83,8 +94,37 @@ export class JwtService {
       role: payload.role as Role,
       admin: payload.adm === true,
       email: String(payload.email ?? ''),
+      mfa: payload.mfa === true,
+      ...(typeof payload.mfaVersion === 'string' ? { mfaVersion: payload.mfaVersion } : {}),
       ...(payload.jti ? { sid: payload.jti } : {}),
       ...(payload.exp ? { exp: payload.exp } : {}),
+    };
+  }
+
+  /**
+   * Proof that the password step passed, valid for the MFA step only (own audience, so it can never be used
+   * as a session). Carries the org the user asked for.
+   */
+  async signMfaPending(userId: string, orgId: string | undefined, ttl = '300s'): Promise<string> {
+    return new SignJWT({ ...(orgId ? { org: orgId } : {}) })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(userId)
+      .setIssuer(this.issuer)
+      .setAudience(MFA_AUD)
+      .setIssuedAt()
+      .setExpirationTime(ttl)
+      .sign(this.hmacKey);
+  }
+
+  async verifyMfaPending(token: string): Promise<{ userId: string; orgId?: string }> {
+    const { payload } = await jwtVerify(token, this.hmacKey, {
+      issuer: this.issuer,
+      audience: MFA_AUD,
+      algorithms: ['HS256'],
+    });
+    return {
+      userId: String(payload.sub),
+      ...(typeof payload.org === 'string' ? { orgId: payload.org } : {}),
     };
   }
 

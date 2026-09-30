@@ -2,7 +2,7 @@
 
 # World Bank Open Data
 
-Macroeconomic indicators by country — GDP, inflation, population, unemployment and more.
+Macroeconomic indicators by country, GDP, inflation, population, unemployment and more.
 
 - Provider: `world_bank` (verified), adapter `http-manifest`
 - Hosty (egress allowlist): `api.worldbank.org`
@@ -14,7 +14,7 @@ Macroeconomic indicators by country — GDP, inflation, population, unemployment
 | Capability | Opis | Koszt / wywołanie |
 | --- | --- | --- |
 | `world_bank.indicator.series` | Yearly values of a World Bank indicator for a country, e.g. GDP (NY.GDP.MKTP.CD) or inflation (FP.CPI.TOTL.ZG). | $0.0001 |
-| `world_bank.country.info` | World Bank profile of a country — region, income level, capital city. | $0.0001 |
+| `world_bank.country.info` | World Bank profile of a country, region, income level, capital city. | $0.0001 |
 
 ## Status prawny
 

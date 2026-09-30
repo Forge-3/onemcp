@@ -75,7 +75,7 @@ const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost
 <template>
   <PageHeader
     title="Agent (demo)"
-    subtitle="Model językowy z dostępem wyłącznie do 4 meta-narzędzi onemcp. Każde wywołanie idzie przez gateway z rozliczeniem Twojej organizacji — widać cały ślad."
+    subtitle="Model językowy z dostępem wyłącznie do 4 meta-narzędzi onemcp. Każde wywołanie idzie przez gateway z rozliczeniem Twojej organizacji, widać cały ślad."
   >
     <span v-if="status?.enabled" class="badge">{{ status.model }}</span>
   </PageHeader>
@@ -90,7 +90,7 @@ const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost
       <div v-if="!turns.length" class="grid h-full place-items-center">
         <div class="max-w-xl text-center">
           <p class="mb-4 text-muted">
-            Zadaj pytanie o dane — agent sam znajdzie źródło przez onemcp_search i wywoła je.
+            Zadaj pytanie o dane, agent sam znajdzie źródło przez onemcp_search i wywoła je.
           </p>
           <div class="flex flex-wrap justify-center gap-2">
             <button v-for="e in examples" :key="e" class="badge hover:bg-line" @click="send(e)">

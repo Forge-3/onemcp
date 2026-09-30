@@ -61,13 +61,6 @@ describe('productionConfigIssues', () => {
     expect(paths(e)).toEqual(['KMS_LOCAL_MASTER_KEY']);
   });
 
-  it('does not require a local key for an external KMS provider', () => {
-    const e = good();
-    e.kmsProvider = 'gcp';
-    e.kmsLocalMasterKey = undefined;
-    expect(productionConfigIssues(e)).toEqual([]);
-  });
-
   it('accepts many random secrets (no false positives from the placeholder markers)', () => {
     for (let i = 0; i < 2000; i++) {
       const e = good();
@@ -80,5 +73,39 @@ describe('productionConfigIssues', () => {
     e.secrets.API_KEY_PEPPER = 'change-me-super-secret-value-123456789';
     const text = JSON.stringify(productionConfigIssues(e));
     expect(text).not.toContain('super-secret');
+  });
+
+  describe('KMS provider', () => {
+    const vault = (over: Partial<NonNullable<ProductionEnv['vault']>> = {}): ProductionEnv => ({
+      ...good(),
+      kmsProvider: 'vault',
+      kmsLocalMasterKey: undefined,
+      vault: {
+        addr: 'https://vault.internal:8200',
+        token: `hvs.${randomBytes(32).toString('base64url')}`,
+        ...over,
+      },
+    });
+
+    it('accepts vault with an https address and a strong token, and needs no local key', () => {
+      expect(productionConfigIssues(vault())).toEqual([]);
+    });
+
+    it('vault needs its address and token, and the address must be https', () => {
+      expect(paths(vault({ addr: undefined }))).toEqual(['VAULT_ADDR']);
+      expect(paths(vault({ token: undefined }))).toEqual(['VAULT_TOKEN']);
+      expect(paths(vault({ addr: 'http://vault:8200' }))).toEqual(['VAULT_ADDR']);
+      expect(paths(vault({ token: 'change-me-change-me-change-me-change-me' }))).toEqual([
+        'VAULT_TOKEN',
+      ]);
+      expect(paths({ ...vault(), vault: undefined })).toEqual(['VAULT_ADDR', 'VAULT_TOKEN']);
+    });
+
+    it.each(['aws-kms', 'gcp-kms', 'something-else'])(
+      'refuses %s at startup: no adapter in this build',
+      (kmsProvider) => {
+        expect(paths({ ...good(), kmsProvider })).toEqual(['KMS_PROVIDER']);
+      },
+    );
   });
 });

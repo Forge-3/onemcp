@@ -5,7 +5,7 @@ provider:
   name: GLEIF (LEI registry)
   homepage: https://www.gleif.org
   trust_tier: verified
-  description: Global Legal Entity Identifier registry — legal entities, LEI codes and ownership (KYC).
+  description: Global Legal Entity Identifier registry, legal entities, LEI codes and ownership (KYC).
 
 adapter: http-manifest
 
@@ -47,7 +47,7 @@ capabilities:
 
   - id: gleif.lei.get
     title: Legal entity by LEI
-    summary: Full LEI record of a legal entity — legal name, addresses, jurisdiction, status — by 20-char LEI code.
+    summary: Full LEI record of a legal entity, legal name, addresses, jurisdiction, status, by 20-char LEI code.
     tags: [company, entity, legal, lei, kyc, registry]
     request:
       method: GET

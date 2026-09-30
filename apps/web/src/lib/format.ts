@@ -1,5 +1,5 @@
 export function fmtDate(d: string | Date | null | undefined): string {
-  if (!d) return '—';
+  if (!d) return '-';
   const x = new Date(d);
   return x.toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
 }

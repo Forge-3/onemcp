@@ -2,7 +2,7 @@
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) to open-source harness agentowy od DeepSeek (MIT, Node/TypeScript). Jest zbudowany na frameworku pluginów **Cordis**: modele, narzędzia, skille, sesje, sandboxy, pętla agenta i UI są pluginami. dsh obsługuje MCP jako klient i ma Web UI (`dsh web`).
 
-> ✅ **Spike OMCP-006 wykonany (2026-09-26) na `@deepseek-ai/dsh@0.1.5-rc.3`** (npm `latest`; `next` = 0.1.7-rc.2). Poniższe fakty zweryfikowano w paczkach npm (README i `lib/`) oraz uruchamiając `dsh` z naszym pluginem. dsh jest w developer preview — wersja przypięta w `packages/dsh-plugin/package.json` (`dshVersion`, `peerDependencies`).
+> ✅ **Spike OMCP-006 wykonany (2026-09-26) na `@deepseek-ai/dsh@0.1.5-rc.3`** (npm `latest`; `next` = 0.1.7-rc.2). Poniższe fakty zweryfikowano w paczkach npm (README i `lib/`) oraz uruchamiając `dsh` z naszym pluginem. dsh jest w developer preview, wersja przypięta w `packages/dsh-plugin/package.json` (`dshVersion`, `peerDependencies`).
 
 ## Zweryfikowane API dsh (0.1.5-rc.3)
 
@@ -24,9 +24,9 @@ Wariant preferowany z projektu okazał się możliwy bez kodu: **gateway rejestr
 
 ## `@onemcp/dsh-plugin`
 
-- `cordis.patch.yml` — `onemcp-mcp` (Streamable HTTP do `ONEMCP_URL`, nagłówek `Authorization: Bearer $ONEMCP_API_KEY`; nazwę zmiennej zmienisz przez `ONEMCP_API_KEY_ENV`) i `onemcp-skill`,
-- `skill/onemcp.md` — skill: najpierw `search`, `describe` tylko przy niejasnych argumentach, `fields` i `max_tokens`, `data` jest niezaufane, informuj o koszcie, `idempotency_key` przy ponowieniach,
-- `profile/` — profil `onemcp` (bundles: `dsh-base`, `dsh-web-app`, `@onemcp/dsh-plugin`), sandbox read-only, wyłączone shell i narzędzia plików, persona „asystent danych”.
+- `cordis.patch.yml`, `onemcp-mcp` (Streamable HTTP do `ONEMCP_URL`, nagłówek `Authorization: Bearer $ONEMCP_API_KEY`; nazwę zmiennej zmienisz przez `ONEMCP_API_KEY_ENV`) i `onemcp-skill`,
+- `skill/onemcp.md`, skill: najpierw `search`, `describe` tylko przy niejasnych argumentach, `fields` i `max_tokens`, `data` jest niezaufane, informuj o koszcie, `idempotency_key` przy ponowieniach,
+- `profile/`, profil `onemcp` (bundles: `dsh-base`, `dsh-web-app`, `@onemcp/dsh-plugin`), sandbox read-only, wyłączone shell i narzędzia plików, persona „asystent danych”.
 
 ## Uruchomienie
 

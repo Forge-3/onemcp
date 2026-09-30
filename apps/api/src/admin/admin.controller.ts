@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Inject, Param, Post, Query, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+  Res,
+} from '@nestjs/common';
 import { appendAudit, verifyAuditChain, withOrg, withSystem, type Db } from '@onemcp/db';
 import { Money } from '@onemcp/shared';
 import type { FastifyReply } from 'fastify';
@@ -8,6 +19,7 @@ import { PlatformAdmin, Roles, Session } from '../common/auth.guard.js';
 import { ApiError } from '../common/http-error.js';
 import { parseBody } from '../common/zod.js';
 import type { SessionClaims } from '../identity/jwt.service.js';
+import { MfaService } from '../identity/mfa.service.js';
 import { DB } from '../infra/tokens.js';
 import { InvoicingService } from '../workers/invoicing.service.js';
 import { WorkersService } from '../workers/workers.service.js';
@@ -32,6 +44,7 @@ export class AdminController {
     @Inject(WorkersService) private readonly workers: WorkersService,
     @Inject(InvoicingService) private readonly invoicing: InvoicingService,
     @Inject(LedgerService) private readonly ledger: LedgerService,
+    @Inject(MfaService) private readonly mfa: MfaService,
   ) {}
 
   /**
@@ -77,6 +90,65 @@ export class AdminController {
       duplicate: !result.created,
       balance: usd(balance.ledgerMicros),
     };
+  }
+
+  /**
+   * Removes a user's second factor (lost device and recovery codes). Audited; an operator cannot reset their
+   * own factor here, so one compromised admin session cannot quietly downgrade itself.
+   */
+  @PlatformAdmin()
+  @Delete('admin/users/:userId/mfa')
+  async resetMfa(@Session() s: SessionClaims, @Param('userId') userId: string) {
+    if (userId === s.userId)
+      throw new ApiError('FORBIDDEN', 'Use the recovery flow for your own account.');
+    const removed = await this.mfa.reset(userId, (tx) =>
+      appendAudit(tx, {
+        orgId: null,
+        actor: `user:${s.userId}`,
+        action: 'user.mfa_reset',
+        target: userId,
+        payload: {},
+      }),
+    );
+    if (!removed) throw new ApiError('NOT_FOUND', 'That user has no second factor.');
+    return { ok: true };
+  }
+
+  /**
+   * Per-org opt-out of search TEXT analytics (OMCP-1302), e.g. for regulated customers. Turning it off also
+   * erases the text and hash already stored for the org; counters and relevance signals stay. The gateway
+   * caches org settings for up to 30 s.
+   */
+  @PlatformAdmin()
+  @Put('admin/orgs/:orgId/search-analytics')
+  async setSearchAnalytics(
+    @Session() s: SessionClaims,
+    @Param('orgId') orgId: string,
+    @Body() body: unknown,
+  ) {
+    const b = parseBody(z.object({ enabled: z.boolean() }), body);
+    return withSystem(this.db, 'admin search analytics opt-out', async (tx) => {
+      const org = await tx.org.findUnique({ where: { id: orgId } });
+      if (!org) throw new ApiError('NOT_FOUND', 'Organization not found.');
+      await tx.org.update({ where: { id: orgId }, data: { searchTextAnalytics: b.enabled } });
+      let erased = 0;
+      if (!b.enabled) {
+        erased = (
+          await tx.searchEvent.updateMany({
+            where: { orgId, OR: [{ queryNorm: { not: null } }, { queryHash: { not: null } }] },
+            data: { queryNorm: null, queryHash: null },
+          })
+        ).count;
+      }
+      await appendAudit(tx, {
+        orgId,
+        actor: `user:${s.userId}`,
+        action: 'org.search_analytics_changed',
+        target: orgId,
+        payload: { enabled: b.enabled, erased },
+      });
+      return { enabled: b.enabled, erased };
+    });
   }
 
   /** Margin report per provider from capture transactions (OMCP-506). */

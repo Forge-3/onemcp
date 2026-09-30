@@ -23,4 +23,4 @@ Official PLN exchange rates and gold prices published by the National Bank of Po
 
 - `resale_approved`: **false**
 - ToS: https://api.nbp.pl
-- Uwagi: Dane publiczne NBP, bez opłat. Brak odsprzedaży — udostępniamy bezpłatnie.
+- Uwagi: Dane publiczne NBP, bez opłat. Brak odsprzedaży, udostępniamy bezpłatnie.

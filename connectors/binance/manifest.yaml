@@ -5,7 +5,7 @@ provider:
   name: Binance (market data)
   homepage: https://www.binance.com
   trust_tier: community
-  description: Binance spot exchange public market data — prices, 24h stats, candles, order book. Read-only.
+  description: Binance spot exchange public market data, prices, 24h stats, candles, order book. Read-only.
 
 adapter: http-manifest
 

@@ -2,7 +2,7 @@
 
 # CoinPaprika
 
-Cryptocurrency market data — coin tickers, rankings, global market overview.
+Cryptocurrency market data, coin tickers, rankings, global market overview.
 
 - Provider: `coinpaprika` (community), adapter `http-manifest`
 - Hosty (egress allowlist): `api.coinpaprika.com`
@@ -14,7 +14,7 @@ Cryptocurrency market data — coin tickers, rankings, global market overview.
 | Capability | Opis | Koszt / wywołanie |
 | --- | --- | --- |
 | `coinpaprika.coin.ticker` | Price, market cap, volume, rank and price changes of a coin by CoinPaprika id, e.g. btc-bitcoin. | $0.0001 |
-| `coinpaprika.market.global` | Global cryptocurrency market overview — total market cap, 24h volume, Bitcoin dominance. | $0.0001 |
+| `coinpaprika.market.global` | Global cryptocurrency market overview, total market cap, 24h volume, Bitcoin dominance. | $0.0001 |
 | `coinpaprika.coin.search` | Find CoinPaprika coin ids by name or symbol, e.g. to look up a ticker. | $0.0001 |
 
 ## Status prawny

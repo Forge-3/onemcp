@@ -30,7 +30,7 @@ pricing:
   currency: USD
   upstream_per_call_micros: 0
   markup_bps: 0
-  platform_fee_micros: 100 # $0.0001 per call — our fee, no resale of upstream access
+  platform_fee_micros: 100 # $0.0001 per call, our fee, no resale of upstream access
 
 legal:
   resale_approved: false
@@ -143,7 +143,7 @@ capabilities:
 
   - id: coingecko.market.global
     title: Global crypto market
-    summary: Global cryptocurrency market overview — total market cap, 24h volume and BTC/ETH dominance.
+    summary: Global cryptocurrency market overview, total market cap, 24h volume and BTC/ETH dominance.
     tags: [crypto, market, global, dominance, market_cap]
     request: { method: GET, path: /global }
     input_schema: { type: object, properties: {} }

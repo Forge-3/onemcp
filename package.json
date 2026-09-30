@@ -2,7 +2,7 @@
   "name": "onemcp",
   "private": true,
   "type": "module",
-  "description": "onemcp — search engine and unified billing layer for AI tools (MCP, APIs, websites)",
+  "description": "onemcp, search engine and unified billing layer for AI tools (MCP, APIs, websites)",
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
@@ -25,7 +25,9 @@
     "demo:start": "node scripts/start.mjs",
     "demo:agent": "node packages/cli/dist/demo-agent.js",
     "bench": "pnpm --filter @onemcp/gateway bench",
-    "connectors:smoke": "pnpm --filter @onemcp/connector-sdk cli smoke --all ../../connectors --report ../../connectors-smoke-report.json"
+    "connectors:smoke": "pnpm --filter @onemcp/connector-sdk cli smoke --all ../../connectors --report ../../connectors-smoke-report.json",
+    "search:calibrate": "pnpm --filter @onemcp/connector-sdk calibrate",
+    "kms:rewrap": "pnpm --filter @onemcp/api kms:rewrap"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

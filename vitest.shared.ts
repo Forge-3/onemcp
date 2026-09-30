@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 
 /** Shared Vitest config: SWC for decorator metadata (NestJS DI), source condition for workspace packages. */
 export function vitestConfig(
-  opts: { setupFiles?: string[]; testTimeout?: number; db?: boolean } = {},
+  opts: { setupFiles?: string[]; testTimeout?: number; hookTimeout?: number; db?: boolean } = {},
 ) {
   return defineConfig({
     plugins: [swc.vite({ module: { type: 'es6' } })],
@@ -20,7 +20,7 @@ export function vitestConfig(
       setupFiles: opts.setupFiles ?? [],
       globalSetup: opts.db ? [new URL('./test/db-global-setup.ts', import.meta.url).pathname] : [],
       testTimeout: opts.testTimeout ?? 15_000,
-      hookTimeout: 30_000,
+      hookTimeout: opts.hookTimeout ?? 30_000,
       pool: 'forks',
       // DB-backed suites share one test database (catalog, streams): run files sequentially.
       fileParallelism: !opts.db,

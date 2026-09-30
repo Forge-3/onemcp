@@ -26,7 +26,8 @@
     "cli": "node dist/cli/main.js",
     "schema:export": "node dist/cli/main.js schema --out schema/connector-manifest.schema.json",
     "eval": "node dist/cli/main.js eval",
-    "bench:embed": "node dist/cli/main.js bench-embed"
+    "bench:embed": "node dist/cli/main.js bench-embed",
+    "calibrate": "node dist/cli/main.js calibrate"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.1",

@@ -18,10 +18,19 @@ const nav = [
   { to: '/keys', label: 'Klucze API', icon: '⚿' },
   { to: '/credentials', label: 'Własne klucze (BYOK)', icon: '🔒' },
   { to: '/policies', label: 'Polityki i limity', icon: '⛨' },
+  { to: '/security', label: 'Bezpieczeństwo konta', icon: '⛨' },
   { to: '/audit', label: 'Audyt', icon: '⎙' },
 ];
+// API owners (org owner/admin) see how agents find their own capabilities.
+const ownerNav = computed(() =>
+  ['owner', 'admin'].includes(session.org?.role ?? '')
+    ? [{ to: '/developer/console', label: 'Konsola API', icon: '◧' }]
+    : [],
+);
 const adminNav = [
   { to: '/admin/studio', label: 'Connector Studio', icon: '✎' },
+  { to: '/admin/analytics', label: 'Analityka', icon: '◔' },
+  { to: '/admin/console', label: 'Konsola agentów', icon: '◧' },
   { to: '/admin/reports', label: 'Raporty operatora', icon: '∑' },
 ];
 
@@ -58,6 +67,16 @@ async function signOut() {
           class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-300 hover:bg-panel2"
           active-class="!bg-panel2 !text-white"
           exact-active-class="!bg-panel2 !text-white"
+        >
+          <span class="w-4 text-center text-muted">{{ n.icon }}</span
+          >{{ n.label }}
+        </router-link>
+        <router-link
+          v-for="n in ownerNav"
+          :key="n.to"
+          :to="n.to"
+          class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-300 hover:bg-panel2"
+          active-class="!bg-panel2 !text-white"
         >
           <span class="w-4 text-center text-muted">{{ n.icon }}</span
           >{{ n.label }}

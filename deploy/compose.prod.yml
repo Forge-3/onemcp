@@ -20,9 +20,22 @@ x-app-env: &app-env
   WEB_PUBLIC_URL: https://app.${ONEMCP_DOMAIN}
   AUTH_JWT_SECRET: ${AUTH_JWT_SECRET}
   API_KEY_PEPPER: ${API_KEY_PEPPER}
-  KMS_PROVIDER: local
-  KMS_LOCAL_MASTER_KEY: ${KMS_LOCAL_MASTER_KEY}
+  # local (KEK in .env) or vault (HashiCorp Vault Transit, the KEK never leaves Vault). With vault, keeping
+  # KMS_LOCAL_MASTER_KEY set means "migrating": old credentials still decrypt (docs/deploy.md).
+  KMS_PROVIDER: ${KMS_PROVIDER:-local}
+  KMS_LOCAL_MASTER_KEY: ${KMS_LOCAL_MASTER_KEY:-}
+  VAULT_ADDR: ${VAULT_ADDR:-}
+  VAULT_TOKEN: ${VAULT_TOKEN:-}
+  VAULT_TRANSIT_KEY: ${VAULT_TRANSIT_KEY:-}
+  VAULT_TRANSIT_MOUNT: ${VAULT_TRANSIT_MOUNT:-}
+  VAULT_NAMESPACE: ${VAULT_NAMESPACE:-}
+  ADMIN_MFA_REQUIRED: ${ADMIN_MFA_REQUIRED:-true}
+  MFA_THROTTLE_MAX: ${MFA_THROTTLE_MAX:-5}
   ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+  # Invitations are sent by e-mail (OMCP-809); production refuses the log transport.
+  MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}
+  SMTP_URL: ${SMTP_URL:-}
+  MAIL_FROM: ${MAIL_FROM:-}
   STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
   STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
   # Hashing embedder: no model download at runtime, recall@5 = 1.0 on the eval set (ADR-0010).

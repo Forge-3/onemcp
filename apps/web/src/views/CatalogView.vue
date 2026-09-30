@@ -53,7 +53,7 @@ const total = computed(() => connectors.value.reduce((a, c) => a + c.capabilitie
 <template>
   <PageHeader
     title="Katalog źródeł"
-    :subtitle="`${connectors.length} dostawców, ${total} capabilities. Agent znajduje je przez onemcp_search — nie musi znać ich z góry.`"
+    :subtitle="`${connectors.length} dostawców, ${total} capabilities. Agent znajduje je przez onemcp_search, nie musi znać ich z góry.`"
   >
     <label class="flex items-center gap-2 text-sm text-muted"
       ><input v-model="onlyFree" type="checkbox" /> tylko darmowe</label

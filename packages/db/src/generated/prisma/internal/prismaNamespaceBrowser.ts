@@ -53,7 +53,9 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Org: 'Org',
   User: 'User',
+  UserMfa: 'UserMfa',
   Membership: 'Membership',
+  Invitation: 'Invitation',
   ApiKey: 'ApiKey',
   Provider: 'Provider',
   Connector: 'Connector',
@@ -66,6 +68,9 @@ export const ModelName = {
   LedgerEntry: 'LedgerEntry',
   Reservation: 'Reservation',
   UsageEvent: 'UsageEvent',
+  SearchEvent: 'SearchEvent',
+  SearchClick: 'SearchClick',
+  CatalogGap: 'CatalogGap',
   TopUp: 'TopUp',
   Invoice: 'Invoice',
   ProcessedStripeEvent: 'ProcessedStripeEvent',
@@ -100,6 +105,7 @@ export const OrgScalarFieldEnum = {
   region: 'region',
   status: 'status',
   stripeCustomerId: 'stripeCustomerId',
+  searchTextAnalytics: 'searchTextAnalytics',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -119,6 +125,23 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const UserMfaScalarFieldEnum = {
+  userId: 'userId',
+  ciphertext: 'ciphertext',
+  iv: 'iv',
+  authTag: 'authTag',
+  dekWrapped: 'dekWrapped',
+  kmsProvider: 'kmsProvider',
+  kmsKeyId: 'kmsKeyId',
+  enabledAt: 'enabledAt',
+  lastStep: 'lastStep',
+  recoveryHashes: 'recoveryHashes',
+  createdAt: 'createdAt'
+} as const
+
+export type UserMfaScalarFieldEnum = (typeof UserMfaScalarFieldEnum)[keyof typeof UserMfaScalarFieldEnum]
+
+
 export const MembershipScalarFieldEnum = {
   id: 'id',
   orgId: 'orgId',
@@ -128,6 +151,22 @@ export const MembershipScalarFieldEnum = {
 } as const
 
 export type MembershipScalarFieldEnum = (typeof MembershipScalarFieldEnum)[keyof typeof MembershipScalarFieldEnum]
+
+
+export const InvitationScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  email: 'email',
+  role: 'role',
+  tokenHash: 'tokenHash',
+  invitedBy: 'invitedBy',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
 
 
 export const ApiKeyScalarFieldEnum = {
@@ -169,6 +208,9 @@ export const ConnectorScalarFieldEnum = {
   slug: 'slug',
   adapter: 'adapter',
   currentVersionId: 'currentVersionId',
+  ownerOrgId: 'ownerOrgId',
+  visibility: 'visibility',
+  revenueShareBps: 'revenueShareBps',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -323,6 +365,55 @@ export const UsageEventScalarFieldEnum = {
 } as const
 
 export type UsageEventScalarFieldEnum = (typeof UsageEventScalarFieldEnum)[keyof typeof UsageEventScalarFieldEnum]
+
+
+export const SearchEventScalarFieldEnum = {
+  id: 'id',
+  orgId: 'orgId',
+  keyId: 'keyId',
+  queryNorm: 'queryNorm',
+  queryHash: 'queryHash',
+  resultCount: 'resultCount',
+  results: 'results',
+  topId: 'topId',
+  topBm25: 'topBm25',
+  topCosine: 'topCosine',
+  lexicalHits: 'lexicalHits',
+  filtered: 'filtered',
+  weak: 'weak',
+  latencyMs: 'latencyMs',
+  model: 'model',
+  createdAt: 'createdAt'
+} as const
+
+export type SearchEventScalarFieldEnum = (typeof SearchEventScalarFieldEnum)[keyof typeof SearchEventScalarFieldEnum]
+
+
+export const SearchClickScalarFieldEnum = {
+  id: 'id',
+  searchEventId: 'searchEventId',
+  orgId: 'orgId',
+  capabilityId: 'capabilityId',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type SearchClickScalarFieldEnum = (typeof SearchClickScalarFieldEnum)[keyof typeof SearchClickScalarFieldEnum]
+
+
+export const CatalogGapScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  label: 'label',
+  status: 'status',
+  taskRef: 'taskRef',
+  note: 'note',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type CatalogGapScalarFieldEnum = (typeof CatalogGapScalarFieldEnum)[keyof typeof CatalogGapScalarFieldEnum]
 
 
 export const TopUpScalarFieldEnum = {

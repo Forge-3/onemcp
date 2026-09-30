@@ -1,13 +1,32 @@
+# CI (OMCP-002, OMCP-902). Runs on the organization's self-hosted Linux runner; job-scoped containers use
+# an isolated Docker config instead of the host's credential helpers. Gates: format, lint, build, typecheck, tests, search quality, connector manifests, dependency audit and
+# the gateway SLO (k6). Weekly and on demand it also audits every dependency level.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
     runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 30
+    env:
+      CI_SERVICE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}-check
+      API_KEY_PEPPER: ci-pepper-ci-pepper-ci-pepper-0000
+      AUTH_JWT_SECRET: ci-jwt-secret-ci-jwt-secret-000000
+      EMBEDDINGS_PROVIDER: hash
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -16,7 +35,75 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Select job Docker configuration
+        run: echo "DOCKER_CONFIG=$RUNNER_TEMP/onemcp-docker-$CI_SERVICE_TAG" >> "$GITHUB_ENV"
+      - name: Isolated Postgres and Redis (RLS enabled)
+        run: bash infra/ci/services.sh start
+      - name: CI container lifecycle tests
+        run: node --test infra/ci/services.test.mjs deploy/staging.test.mjs
       - run: pnpm format:check
+      - run: pnpm build
       - run: pnpm -r lint
       - run: pnpm -r typecheck
-      - run: pnpm -r test
+      - run: pnpm test
+      - name: Search quality gate (recall@5 >= 0.9)
+        run: pnpm search:eval
+      - name: Connector manifests
+        run: pnpm connector:validate
+      - name: Dependency audit (production, high and critical fail the build)
+        run: pnpm audit --prod --audit-level high
+      - name: Remove only this job's service containers
+        if: always()
+        run: bash infra/ci/services.sh stop
+
+  # OMCP-902: a real gateway on a migrated database with the published connectors, under k6 load. The search
+  # scenario only: a `call` reaches a live upstream and would tie the gate to somebody else's uptime.
+  slo:
+    needs: check
+    if: github.event_name != 'schedule'
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 15
+    env:
+      CI_SERVICE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}-slo
+      API_KEY_PEPPER: ci-pepper-ci-pepper-ci-pepper-0000
+      AUTH_JWT_SECRET: ci-jwt-secret-ci-jwt-secret-000000
+      EMBEDDINGS_PROVIDER: hash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Select job Docker configuration
+        run: echo "DOCKER_CONFIG=$RUNNER_TEMP/onemcp-docker-$CI_SERVICE_TAG" >> "$GITHUB_ENV"
+      - name: Isolated Postgres and Redis (RLS enabled)
+        run: bash infra/ci/services.sh start
+      - run: pnpm build
+      - name: Migrate and publish connectors
+        run: |
+          pnpm --filter @onemcp/db exec prisma migrate deploy
+          node packages/connector-sdk/dist/cli/main.js publish --all connectors --approve
+      - uses: grafana/setup-k6-action@v1
+      - name: Gateway SLO (search p95 < 50 ms, errors < 1%)
+        run: DURATION=30s SCENARIOS=search infra/k6/run-slo.sh
+      - name: Remove only this job's service containers
+        if: always()
+        run: bash infra/ci/services.sh stop
+
+  # Weekly and on demand: every severity, dev dependencies included. New advisories appear without any change
+  # of ours, so this must not block unrelated pull requests; it turns the run red so somebody looks.
+  audit:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level low

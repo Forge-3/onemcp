@@ -1,37 +1,60 @@
-// k6 load test for the gateway SLOs (OMCP-902). Run against a stack with a mock or real upstream:
+// k6 load test for the gateway SLOs (OMCP-902). Run against a stack:
 //   k6 run -e ONEMCP_URL=http://localhost:4000/mcp -e ONEMCP_API_KEY=$(cat .data/demo-api-key) infra/k6/gateway.js
+//
+// Environment:
+//   SCENARIOS  comma list of `search`, `call` (default both). CI runs `search` only: a call reaches a real
+//              upstream and would make the gate depend on somebody else's uptime.
+//   DURATION   per scenario, e.g. 30s (default 1m).
+//   CAPABILITY capability id for the `call` scenario.
+//
+// SLOs (docs/architecture): search p95 < 50 ms, error rate < 1%, checks > 99%. The numbers are client
+// observed, so they include the local HTTP round trip and MCP JSON-RPC framing (see `pnpm bench`).
 import http from 'k6/http';
 import { check } from 'k6';
 
 const url = __ENV.ONEMCP_URL || 'http://localhost:4000/mcp';
 const key = __ENV.ONEMCP_API_KEY;
 const capability = __ENV.CAPABILITY || 'ethereum_rpc.block.latest';
+const duration = __ENV.DURATION || '1m';
+const enabled = (__ENV.SCENARIOS || 'search,call').split(',').map((s) => s.trim());
 
-export const options = {
-  scenarios: {
-    search: {
-      executor: 'constant-arrival-rate',
-      rate: 50,
-      timeUnit: '1s',
-      duration: '1m',
-      preAllocatedVUs: 20,
-      exec: 'search',
-    },
-    call: {
-      executor: 'constant-arrival-rate',
-      rate: 20,
-      timeUnit: '1s',
-      duration: '1m',
-      preAllocatedVUs: 20,
-      exec: 'call',
-    },
+const all = {
+  search: {
+    executor: 'constant-arrival-rate',
+    rate: 50,
+    timeUnit: '1s',
+    duration,
+    preAllocatedVUs: 20,
+    exec: 'search',
   },
-  thresholds: {
-    'http_req_duration{scenario:search}': ['p(95)<50'],
-    'http_req_failed{scenario:search}': ['rate<0.01'],
-    checks: ['rate>0.99'],
+  call: {
+    executor: 'constant-arrival-rate',
+    rate: 20,
+    timeUnit: '1s',
+    duration,
+    preAllocatedVUs: 20,
+    exec: 'call',
   },
 };
+
+const scenarios = Object.fromEntries(
+  Object.entries(all).filter(([name]) => enabled.includes(name)),
+);
+if (Object.keys(scenarios).length === 0)
+  throw new Error(`SCENARIOS selects nothing: ${__ENV.SCENARIOS}`);
+if (!key) throw new Error('ONEMCP_API_KEY is required');
+
+const thresholds = {
+  checks: ['rate>0.99'],
+  // A threshold on a scenario that does not run would pass vacuously; only declare what runs.
+  ...(scenarios.search && {
+    'http_req_duration{scenario:search}': ['p(95)<50'],
+    'http_req_failed{scenario:search}': ['rate<0.01'],
+  }),
+  ...(scenarios.call && { 'http_req_failed{scenario:call}': ['rate<0.05'] }),
+};
+
+export const options = { scenarios, thresholds };
 
 const headers = {
   authorization: `Bearer ${key}`,

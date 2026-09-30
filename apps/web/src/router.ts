@@ -5,7 +5,13 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/login', component: () => import('./views/LoginView.vue'), meta: { public: true } },
+    {
+      path: '/accept-invite',
+      component: () => import('./views/AcceptInviteView.vue'),
+      meta: { public: true },
+    },
     { path: '/', component: () => import('./views/OverviewView.vue') },
+    { path: '/security', component: () => import('./views/SecurityView.vue') },
     { path: '/connect', component: () => import('./views/ConnectView.vue') },
     { path: '/agent', component: () => import('./views/AgentView.vue') },
     { path: '/playground', component: () => import('./views/PlaygroundView.vue') },
@@ -22,6 +28,22 @@ export const router = createRouter({
       meta: { admin: true },
     },
     {
+      path: '/admin/analytics',
+      component: () => import('./views/AnalyticsView.vue'),
+      meta: { admin: true },
+    },
+    {
+      path: '/admin/console',
+      component: () => import('./views/ConsoleView.vue'),
+      props: { scope: 'admin' },
+      meta: { admin: true },
+    },
+    {
+      path: '/developer/console',
+      component: () => import('./views/ConsoleView.vue'),
+      props: { scope: 'developer' },
+    },
+    {
       path: '/admin/reports',
       component: () => import('./views/ReportsView.vue'),
       meta: { admin: true },
@@ -33,5 +55,6 @@ router.beforeEach(async (to) => {
   await restoreSession();
   if (!to.meta.public && !session.user) return { path: '/login', query: { next: to.fullPath } };
   if (to.meta.admin && !session.user?.isPlatformAdmin) return '/';
+  if (to.meta.admin && session.user?.mfaRequired && !session.user.mfa) return '/security';
   return true;
 });

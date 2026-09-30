@@ -1,13 +1,11 @@
-import { randomBytes } from 'node:crypto';
-import { Body, Controller, Get, Inject, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post } from '@nestjs/common';
 import { withOrg, withSystem, type Db } from '@onemcp/db';
-import { hashPassword } from '@onemcp/shared';
 import { z } from 'zod';
 import { auditAction } from '../audit/audit.js';
 import { Roles, Session } from '../common/auth.guard.js';
-import { ApiError } from '../common/http-error.js';
 import { parseBody } from '../common/zod.js';
 import { DB } from '../infra/tokens.js';
+import { InvitationsService } from './invitations.service.js';
 import type { SessionClaims } from './jwt.service.js';
 
 const UpdateOrg = z.object({ name: z.string().min(2).max(100) });
@@ -18,7 +16,10 @@ const AddMember = z.object({
 
 @Controller('v1/org')
 export class OrgController {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(InvitationsService) private readonly invitations: InvitationsService,
+  ) {}
 
   @Get()
   async get(@Session() s: SessionClaims) {
@@ -66,30 +67,26 @@ export class OrgController {
     }));
   }
 
-  /** Adds a member; an unknown email gets an account with a one-time temporary password (dev/demo flow). */
+  /**
+   * Invites an e-mail address (OMCP-809). Nobody is added until they accept the one-time link sent by e-mail:
+   * the API never returns a password or a token. Ownership cannot be granted this way.
+   */
   @Post('members')
   @Roles('owner', 'admin')
-  async addMember(@Session() s: SessionClaims, @Body() body: unknown) {
-    const b = parseBody(AddMember, body);
-    let tempPassword: string | null = null;
-    await withSystem(this.db, 'org add member (cross-tenant user lookup)', async (tx) => {
-      let user = await tx.user.findUnique({ where: { email: b.email } });
-      if (!user) {
-        tempPassword = randomBytes(9).toString('base64url');
-        user = await tx.user.create({
-          data: { email: b.email, passwordHash: await hashPassword(tempPassword) },
-        });
-      }
-      if (
-        await tx.membership.findUnique({
-          where: { orgId_userId: { orgId: s.orgId, userId: user.id } },
-        })
-      ) {
-        throw new ApiError('CONFLICT', 'Already a member.');
-      }
-      await tx.membership.create({ data: { orgId: s.orgId, userId: user.id, role: b.role } });
-      await auditAction(tx, s, 'org.member_added', user.id, { role: b.role });
-    });
-    return { email: b.email, role: b.role, ...(tempPassword ? { tempPassword } : {}) };
+  addMember(@Session() s: SessionClaims, @Body() body: unknown) {
+    return this.invitations.invite(s, parseBody(AddMember, body));
+  }
+
+  @Get('invitations')
+  @Roles('owner', 'admin')
+  pendingInvitations(@Session() s: SessionClaims) {
+    return this.invitations.list(s.orgId);
+  }
+
+  @Delete('invitations/:id')
+  @Roles('owner', 'admin')
+  async revokeInvitation(@Session() s: SessionClaims, @Param('id') id: string) {
+    await this.invitations.revoke(s, id);
+    return { revoked: true };
   }
 }

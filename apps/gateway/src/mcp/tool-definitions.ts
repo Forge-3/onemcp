@@ -1,6 +1,6 @@
 /**
  * The four meta-tools (docs/meta-tools.md). Descriptions are part of the public contract and must stay
- * under ~600 tokens in total — every token here is paid by every agent on every turn.
+ * under ~600 tokens in total, every token here is paid by every agent on every turn.
  */
 export const SERVER_INSTRUCTIONS =
   'onemcp gives you many data sources through 4 tools. Flow: onemcp_search → (onemcp_describe if args unclear) → onemcp_call. ' +

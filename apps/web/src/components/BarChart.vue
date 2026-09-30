@@ -6,6 +6,7 @@ const props = defineProps<{
   data: { label: string; value: number; sub?: string }[];
   height?: number;
   unit?: string;
+  label?: string;
 }>();
 const H = computed(() => props.height ?? 180);
 const max = computed(() => Math.max(1, ...props.data.map((d) => d.value)));
@@ -19,7 +20,12 @@ const ticks = computed(() => [0, Math.round(max.value / 2), max.value]);
 
 <template>
   <div class="relative">
-    <svg :viewBox="`0 0 ${W} ${H}`" class="w-full" role="img" aria-label="Wywołania dziennie">
+    <svg
+      :viewBox="`0 0 ${W} ${H}`"
+      class="w-full"
+      role="img"
+      :aria-label="label ?? 'Wywołania dziennie'"
+    >
       <g v-for="t in ticks" :key="t">
         <line :x1="0" :x2="W" :y1="y(t)" :y2="y(t)" stroke="#26305a" stroke-width="1" />
         <text :x="2" :y="y(t) - 3" fill="#8f98b8" font-size="10">{{ t }}</text>
