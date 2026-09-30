@@ -192,7 +192,8 @@
   - Uwaga 2026-09-30: `pnpm audit --prod` czysty (naprawione 9 podatności: fastify, OpenTelemetry, mysql2 i deepmerge-ts z narzędzi Prismy; override'y w `pnpm-workspace.yaml`, fastify wymuszony na >= 5.12.5, bo NestJS 11 przypina 5.11.3, a poprawka jest tylko w NestJS 12).
 - [ ] OMCP-1002 Publikacja paczek `@onemcp/cli` i `@onemcp/dsh-plugin` na npm (provenance)
 - [ ] OMCP-1003 Konektor `deepwiki` (mcp-upstream) wygenerowany `import-mcp` i zatwierdzony w Studio
-- [ ] OMCP-1004 Redis HA (replika + AOF) i test utraty Redis vs outbox (ADR-0007)
+- [~] OMCP-1004 Redis HA (replika + AOF) i test utraty Redis vs outbox (ADR-0007)
+  - Stan 2026-09-30: test utraty Redisa na prawdziwym stosie (`FLUSHDB` w trakcie działania): wywołania nie stają (NOINIT → odbudowa z ledgera), wywołanie w locie rozliczone dokładnie raz, a **znaleziony i naprawiony dryf lustra** (odbudowa lustra przed zaksięgowaniem capture zawyżała saldo o kwotę tego capture; rekoncyliacja tylko alarmowała). Naprawa: ta sama rozbieżność w dwóch kolejnych przebiegach + atomowy compare-and-set w stronę ledgera, audyt `billing.mirror_repaired`, alert. 7 testów, 4 mutanty wykryte (bez potwierdzenia dwuprzebiegowego, bez porównania sygnatury, bez CAS, bez audytu). ADR-0007 uzupełniony. **Nie zrobione:** replikacja/HA Redisa (decyzja infrastrukturalna, potrzebna przed SLA) oraz odtwarzanie liczników limitów wydatków po utracie (zerują się).
 - [ ] OMCP-1005 Dashboard: edycja limitów kluczy, zakres dat w zużyciu, eksport CSV
 
 ## F11, Produkcja MVP (pilotaż u klientów, ADR-0011)
