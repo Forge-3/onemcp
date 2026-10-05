@@ -107,8 +107,8 @@ importers:
         specifier: ^7.8.0
         version: 7.8.2
       stripe:
-        specifier: ^19.0.0
-        version: 19.3.1(@types/node@22.20.4)
+        specifier: ^23.0.0
+        version: 23.0.0(@types/node@22.20.4)
       zod:
         specifier: ^4.1.0
         version: 4.6.5
@@ -3228,12 +3228,11 @@ packages:
     resolution: {integrity: sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig==}
     engines: {node: '>=8'}
 
-  stripe@19.3.1:
-    resolution: {integrity: sha512-5NXhLxTZ+4uO1wnsmNysILVuyeZ1Xia7niz/8ykBkGJkCcrY2WyQZwcfYuWZmZEJtWr2+0j49JXwNC6y9CHL7Q==}
-    engines: {node: '>=16'}
-    deprecated: This version has a major bug where the Files API times out. See issue 2538
+  stripe@23.0.0:
+    resolution: {integrity: sha512-MDE2A5ZVVluYURORaZEVghSmnLJc3w6aHAlZSxDQMsOjOb3V0O6ro/CiaeFlJS4N7uIVmsg98ocRsPmUK6YfyA==}
+    engines: {node: '>=20'}
     peerDependencies:
-      '@types/node': '>=16'
+      '@types/node': '>=20'
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6468,9 +6467,7 @@ snapshots:
 
   strip-json-comments@3.1.1: {}
 
-  stripe@19.3.1(@types/node@22.20.4):
-    dependencies:
-      qs: 6.16.0
+  stripe@23.0.0(@types/node@22.20.4):
     optionalDependencies:
       '@types/node': 22.20.4
 
