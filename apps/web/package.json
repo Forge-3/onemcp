@@ -17,7 +17,7 @@
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@onemcp/shared": "workspace:*",
     "vue": "^3.5.0",
-    "vue-router": "^4.5.0"
+    "vue-router": "^5.3.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
