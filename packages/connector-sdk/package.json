@@ -30,7 +30,7 @@
     "calibrate": "node dist/cli/main.js calibrate"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.30.1",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "@onemcp/db": "workspace:*",
     "@onemcp/shared": "workspace:*",
     "ajv": "^8.17.0",
