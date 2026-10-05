@@ -34,7 +34,7 @@
     "@swc/core": "^1.16.0",
     "@types/node": "^22.19.0",
     "@types/pg": "^8.23.1",
-    "eslint": "^9.39.0",
+    "eslint": "^10.11.0",
     "pg": "^8.23.0",
     "prettier": "^3.6.0",
     "typescript": "^5.9.0",
