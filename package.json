@@ -32,7 +32,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.0",
     "@swc/core": "^1.16.0",
-    "@types/node": "^22.19.0",
+    "@types/node": "^26.6.4",
     "@types/pg": "^8.23.1",
     "eslint": "^9.39.0",
     "pg": "^8.23.0",
