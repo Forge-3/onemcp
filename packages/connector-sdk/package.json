@@ -35,7 +35,7 @@
     "@onemcp/shared": "workspace:*",
     "ajv": "^8.17.0",
     "ajv-formats": "^3.0.1",
-    "commander": "^14.0.0",
+    "commander": "^15.0.0",
     "ioredis": "^5.8.0",
     "undici": "^7.30.0",
     "yaml": "^2.8.0",
