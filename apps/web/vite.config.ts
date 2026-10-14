@@ -22,6 +22,8 @@ function publicUrl(): Plugin {
 }
 
 export default defineConfig({
+  // WEB_BASE serves the console under a path (Cloudflare: /app/ next to the site); the container keeps /.
+  base: process.env.WEB_BASE ?? '/',
   plugins: [vue(), tailwindcss(), publicUrl()],
   server: { host: true },
 });

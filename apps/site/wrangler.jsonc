@@ -1,0 +1,26 @@
+// onemcp.org as one Cloudflare Worker: the landing page (this app) at / and the console (apps/web)
+// under /app/. worker/index.ts adds /app/config.js, the SPA fallback and security headers.
+// Deploy: pnpm --filter @onemcp/site deploy:cf
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "onemcp-web",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true,
+  },
+  // Public URLs of the control plane and gateway (same as ONEMCP_* in the nginx image).
+  "vars": {
+    "ONEMCP_API_URL": "",
+    "ONEMCP_GATEWAY_URL": "",
+    "ONEMCP_DEMO": "false",
+  },
+  "routes": [
+    { "pattern": "onemcp.org", "custom_domain": true },
+    { "pattern": "www.onemcp.org", "custom_domain": true },
+  ],
+  "observability": { "enabled": true },
+}

@@ -31,3 +31,4 @@ src/generated/
 deploy/backups/
 connectors-smoke-report.json
 !deploy/.env.staging.example
+.wrangler/
