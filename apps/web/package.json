@@ -21,9 +21,9 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
-    "@vitejs/plugin-vue": "^6.0.0",
-    "playwright-core": "~1.56.1",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "playwright-core": "~1.64.0",
     "tailwindcss": "^4.1.0",
-    "vue-tsc": "^3.0.0"
+    "vue-tsc": "^3.3.13"
   }
 }
