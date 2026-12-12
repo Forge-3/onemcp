@@ -21,6 +21,11 @@ overrides:
   fastify: '>=5.12.5'
   mysql2: '>=3.24.5'
   deepmerge-ts: '>=8.0.2'
+  # Prisma's config loader pins effect 3.20 (high severity); patched in 3.22.1, same major.
+  effect: '>=3.22.1 <4'
+  # undici advisories fixed in 7.30.1 (gateway) and 8.12.2 (DeepSeek Harness HTTP proxy): stay in each major.
+  'undici@>=7 <7.30.1': '>=7.30.1 <8'
+  'undici@>=8 <8.12.2': '>=8.12.2 <9'
 
 # DB-backed test suites share one test database and Redis: run recursive scripts one package at a time.
 workspaceConcurrency: 1

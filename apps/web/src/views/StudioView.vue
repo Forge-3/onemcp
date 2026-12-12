@@ -240,8 +240,7 @@ const statusChip = (status: string) =>
           @click="open(v)"
         >
           <div class="flex justify-between">
-            <b class="font-medium">{{ v.provider }}</b
-            ><span :class="statusChip(v.status)"
+            <b class="font-medium">{{ v.provider }}</b><span :class="statusChip(v.status)"
               >{{ v.status }}{{ v.isCurrent ? ' · current' : '' }}</span
             >
           </div>

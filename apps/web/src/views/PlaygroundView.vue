@@ -307,8 +307,7 @@ const errBody = computed(() =>
 
         <div v-if="result" class="mt-5">
           <div v-if="errBody" class="notice-err mb-2">
-            <b class="mono">{{ errBody.code }}</b
-            >: {{ errBody.message }}
+            <b class="mono">{{ errBody.code }}</b>: {{ errBody.message }}
           </div>
           <div v-if="meta" class="mb-2 flex flex-wrap gap-2 text-xs">
             <span class="badge">cost {{ meta.cost }}</span>
