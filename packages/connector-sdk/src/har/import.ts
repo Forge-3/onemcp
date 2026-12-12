@@ -104,13 +104,12 @@ export function importHar(har: unknown, opts: HarImportOptions): HarImportResult
   for (const g of groups.values()) {
     const staticSegs = g.segs.filter((s) => s !== '{id}');
     const group = snake(staticSegs[0] ?? 'api').slice(0, 24);
-    let action = snake(
+    const action = snake(
       `${g.method === 'GET' ? '' : `${g.method}_`}${staticSegs.slice(1).join('_') || 'get'}`,
     );
     let id = `${opts.provider}.${group}.${action}`;
     for (let n = 2; ids.has(id); n++) id = `${opts.provider}.${group}.${action}_${n}`;
     ids.add(id);
-    action = id.split('.')[2]!;
 
     const properties: Record<string, unknown> = {};
     const required: string[] = [];

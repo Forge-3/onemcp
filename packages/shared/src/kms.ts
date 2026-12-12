@@ -127,7 +127,9 @@ export class VaultTransitKms implements KmsProvider {
       });
     } catch (e) {
       const timedOut = (e as Error).name === 'TimeoutError' || (e as Error).name === 'AbortError';
-      throw new Error(`Vault transit ${op} ${timedOut ? 'timed out' : 'unreachable'}`);
+      throw new Error(`Vault transit ${op} ${timedOut ? 'timed out' : 'unreachable'}`, {
+        cause: e,
+      });
     }
     let json: { data?: Record<string, unknown>; errors?: unknown } = {};
     try {
