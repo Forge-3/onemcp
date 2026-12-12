@@ -6,3 +6,7 @@ docs/DEMO.md export-ignore
 docs/DEMO-*.md export-ignore
 docs/b2b-validation.md export-ignore
 docs/pr-4-review.md export-ignore
+
+# Release tooling for the private repository only.
+.gitattributes export-ignore
+scripts/export-public.sh export-ignore
