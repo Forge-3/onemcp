@@ -5,22 +5,29 @@ import ErrorNote from '../components/ErrorNote.vue';
 import PageHeader from '../components/PageHeader.vue';
 import { GATEWAY_URL, post } from '../lib/api';
 
-const key = ref('omcp_live_…');
-const hasKey = computed(() => !key.value.startsWith('omcp_live_…'));
+/** Shown in the config snippets until a real key is generated. */
+const KEY_PLACEHOLDER = 'omcp_live_…';
+const key = ref(KEY_PLACEHOLDER);
+const hasKey = computed(() => key.value !== KEY_PLACEHOLDER);
 const copied = ref<string | null>(null);
-async function copy(v: string) {
-  await navigator.clipboard.writeText(v);
-  copied.value = v;
-  setTimeout(() => (copied.value = null), 1500);
-}
 const error = ref<string | null>(null);
 const mcpUrl = `${GATEWAY_URL}/mcp`;
+
+async function copy(v: string) {
+  try {
+    await navigator.clipboard.writeText(v);
+    copied.value = v;
+    setTimeout(() => (copied.value = null), 1500);
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
+}
 
 async function createKey() {
   error.value = null;
   try {
     const r = await post<{ key: string }>('/v1/api-keys', {
-      name: `Agent ${new Date().toLocaleDateString('pl-PL')}`,
+      name: `Agent ${new Date().toLocaleDateString('en-US')}`,
     });
     key.value = r.key;
   } catch (e) {
@@ -75,7 +82,7 @@ const clients = computed(() => [
   {
     id: 'cc' as const,
     label: 'Claude Code',
-    hint: 'Dodaj onemcp jako serwer HTTP poleceniem albo plikiem .mcp.json w repo (nie commituj klucza).',
+    hint: 'Add onemcp as an HTTP server with a command or a .mcp.json file in your repo (do not commit the key).',
     blocks: [
       { title: 'terminal', code: claudeCli.value },
       { title: '.mcp.json', code: claudeCode.value },
@@ -84,19 +91,19 @@ const clients = computed(() => [
   {
     id: 'desktop' as const,
     label: 'Claude Desktop',
-    hint: 'Claude Desktop mówi stdio. Most @onemcp/cli tłumaczy to na HTTP.',
+    hint: 'Claude Desktop speaks stdio. The @onemcp/cli bridge translates it to HTTP.',
     blocks: [{ title: 'claude_desktop_config.json', code: desktop.value }],
   },
   {
     id: 'cursor' as const,
     label: 'Cursor',
-    hint: 'Wklej do ~/.cursor/mcp.json i zrestartuj edytor.',
+    hint: 'Paste into ~/.cursor/mcp.json and restart the editor.',
     blocks: [{ title: '~/.cursor/mcp.json', code: cursor.value }],
   },
   {
     id: 'dsh' as const,
     label: 'DeepSeek Harness',
-    hint: 'Plugin dokłada czat, skill i profil. Logika zostaje w gateway.',
+    hint: 'The plugin adds a chat, a skill and a profile. The logic stays in the gateway.',
     blocks: [{ title: 'terminal', code: dsh.value }],
   },
 ]);
@@ -105,22 +112,22 @@ const tools = [
   {
     name: 'onemcp_search',
     mark: 'bg-cat-sky',
-    text: '„cena ETH” → krótkie karty: id, argumenty, koszt',
+    text: '"ETH price" → short cards: id, args, cost',
   },
   {
     name: 'onemcp_describe',
     mark: 'bg-cat-lilac',
-    text: 'pełny schemat, tylko gdy argumenty są niejasne',
+    text: 'full schema, only when the args are unclear',
   },
-  { name: 'onemcp_call', mark: 'bg-cat-amber', text: 'wywołanie z fields i max_tokens' },
-  { name: 'onemcp_balance', mark: 'bg-cat-pink', text: 'saldo i limity organizacji' },
+  { name: 'onemcp_call', mark: 'bg-cat-amber', text: 'call with fields and max_tokens' },
+  { name: 'onemcp_balance', mark: 'bg-cat-pink', text: 'organization balance and limits' },
 ];
 </script>
 
 <template>
   <PageHeader
-    title="Podłącz agenta"
-    subtitle="Jeden serwer MCP zamiast dziesiątek. Agent widzi 4 narzędzia (~550 tokenów) zamiast setek schematów."
+    title="Connect agent"
+    subtitle="One MCP server instead of dozens. The agent sees 4 tools (~550 tokens) instead of hundreds of schemas."
   />
   <ErrorNote :error="error" class="mb-4" />
 
@@ -130,39 +137,37 @@ const tools = [
       <div class="flex items-center gap-2.5">
         <span class="min-w-0 flex-1 truncate font-mono text-[15px]">{{ mcpUrl }}</span>
         <button class="btn-soft" @click="copy(mcpUrl)">
-          {{ copied === mcpUrl ? 'Skopiowano' : 'Kopiuj' }}
+          {{ copied === mcpUrl ? 'Copied' : 'Copy' }}
         </button>
       </div>
     </div>
     <div class="card flex flex-col gap-2 !py-4">
-      <div class="eyebrow">Klucz API</div>
+      <div class="eyebrow">API key</div>
       <div class="flex items-center gap-2.5">
         <span
           class="min-w-0 flex-1 truncate font-mono text-[15px]"
           :class="hasKey ? '' : 'text-muted'"
-          >{{ hasKey ? key : 'jeszcze nie wygenerowany' }}</span
+          >{{ hasKey ? key : 'not generated yet' }}</span
         >
-        <button v-if="!hasKey" class="btn" @click="createKey">Wygeneruj klucz</button>
+        <button v-if="!hasKey" class="btn" @click="createKey">Generate key</button>
         <button v-else class="btn-soft" @click="copy(key)">
-          {{ copied === key ? 'Skopiowano' : 'Kopiuj' }}
+          {{ copied === key ? 'Copied' : 'Copy' }}
         </button>
       </div>
     </div>
   </div>
   <p v-if="!hasKey" class="mt-3 text-sm text-muted">
-    Wygeneruj klucz, a wklei się do konfiguracji poniżej. Klucz pokazujemy tylko raz. Klienci z
-    OAuth (np. Claude.ai, MCP Inspector) mogą też zalogować się bez klucza: wystarczy URL endpointu.
+    Generate a key and it is filled into the config below. The key is shown only once. OAuth clients
+    (e.g. Claude.ai, MCP Inspector) can also sign in without a key: the endpoint URL is enough.
   </p>
-  <div v-else class="notice-ok mt-3">
-    Klucz utworzony. Skopiuj go teraz, nie pokażemy go ponownie.
-  </div>
+  <div v-else class="notice-ok mt-3">Key created. Copy it now, it will not be shown again.</div>
 
   <div class="mt-5 grid border border-line bg-panel xl:grid-cols-[minmax(0,1fr)_320px]">
     <div class="min-w-0">
       <div
         class="flex overflow-x-auto border-b border-line bg-panel2"
         role="tablist"
-        aria-label="Klient MCP"
+        aria-label="MCP client"
       >
         <button
           v-for="c in clients"
@@ -189,7 +194,7 @@ const tools = [
     <aside
       class="flex flex-col gap-3.5 border-t border-line bg-panel2 p-6 xl:border-t-0 xl:border-l"
     >
-      <div class="eyebrow">Agent zobaczy</div>
+      <div class="eyebrow">What the agent sees</div>
       <div v-for="t in tools" :key="t.name" class="flex flex-col gap-0.5">
         <span class="flex items-center gap-2 font-mono text-[13px]"
           ><span class="mark" :class="t.mark" />{{ t.name }}</span
@@ -197,9 +202,9 @@ const tools = [
         <span class="pl-3.5 text-[12.5px] text-fg2">{{ t.text }}</span>
       </div>
       <p class="mt-auto border-t border-line pt-3.5 text-[13px] leading-normal text-fg2">
-        Odpowiedź <span class="font-mono text-xs">onemcp_call</span> to
-        <span class="font-mono text-xs">{data, meta:{cost, cached}, untrusted:true}</span>. Dane z
-        zewnątrz są zawsze oznaczone jako niezaufane.
+        An <span class="font-mono text-xs">onemcp_call</span> response is
+        <span class="font-mono text-xs">{data, meta:{cost, cached}, untrusted:true}</span>. External
+        data is always marked as untrusted.
       </p>
     </aside>
   </div>

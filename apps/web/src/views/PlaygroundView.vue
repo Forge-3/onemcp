@@ -27,16 +27,17 @@ interface Described {
 }
 
 const examples = [
-  'jaka jest cena ETH w USD?',
-  'ostatni blok ethereum',
-  'kurs EUR NBP',
-  'pogoda w Krakowie',
-  'firma po numerze KRS',
+  'What is the ETH price in USD?',
+  'latest Ethereum block',
+  'EUR exchange rate from NBP',
+  'weather in Krakow',
+  'company by KRS number',
   'company LEI lookup',
-  'TVL aave',
+  'aave TVL',
+  // Kept in Polish on purpose: shows that search works in any language.
   'cena złota',
 ];
-const query = ref('jaka jest cena ETH w USD?');
+const query = ref(examples[0]!);
 const cards = ref<Card[]>([]);
 const searchRes = ref<ToolResult | null>(null);
 const selected = ref<Described | null>(null);
@@ -98,15 +99,21 @@ async function pick(c: Card) {
   error.value = null;
   result.value = null;
   cursor.value = null;
-  const r = await callTool('onemcp_describe', { ids: [c.id] });
-  if (r.isError) {
-    error.value = pretty(r.body);
-    return;
+  try {
+    const r = await callTool('onemcp_describe', { ids: [c.id] });
+    if (r.isError) {
+      error.value = pretty(r.body);
+      return;
+    }
+    selected.value = (r.body as { capabilities: Described[] }).capabilities[0] ?? null;
+    if (selected.value)
+      argsText.value = pretty(
+        argsSkeleton(selected.value.input_schema, selected.value.example_args),
+      );
+    fields.value = '';
+  } catch (e) {
+    error.value = (e as Error).message;
   }
-  selected.value = (r.body as { capabilities: Described[] }).capabilities[0] ?? null;
-  if (selected.value)
-    argsText.value = pretty(argsSkeleton(selected.value.input_schema, selected.value.example_args));
-  fields.value = '';
 }
 
 async function call(next = false) {
@@ -130,8 +137,7 @@ async function call(next = false) {
       (result.value.body as { meta?: { next_cursor?: string | null } }).meta?.next_cursor ?? null;
     await refreshBalance();
   } catch (e) {
-    error.value =
-      e instanceof SyntaxError ? 'Argumenty muszą być poprawnym JSON.' : (e as Error).message;
+    error.value = e instanceof SyntaxError ? 'Args must be valid JSON.' : (e as Error).message;
   } finally {
     busy.value = false;
   }
@@ -154,10 +160,10 @@ const errBody = computed(() =>
 <template>
   <PageHeader
     title="Playground"
-    subtitle="To samo, co widzi agent: search → describe → call. Każde wywołanie idzie przez gateway, z rozliczeniem i limitami Twojej organizacji."
+    subtitle="Exactly what an agent sees: search → describe → call. Every call goes through the gateway, with your organization's billing and limits."
   >
     <div class="border border-line bg-panel px-3.5 py-2 text-sm">
-      Saldo: <b class="font-medium tabular-nums">{{ balance || '…' }}</b>
+      Balance: <b class="font-medium tabular-nums">{{ balance || '…' }}</b>
     </div>
   </PageHeader>
 
@@ -167,7 +173,7 @@ const errBody = computed(() =>
   >
     <div class="flex flex-col gap-2">
       <div class="flex justify-between text-[13px]">
-        <span class="text-ink-muted">Kontekst agenta z onemcp (4 narzędzia)</span>
+        <span class="text-ink-muted">Agent context with onemcp (4 tools)</span>
         <b class="font-mono font-normal text-cat-sky">~{{ ctx.meta }} tok</b>
       </div>
       <div class="h-2.5 bg-ink-line">
@@ -179,11 +185,9 @@ const errBody = computed(() =>
     </div>
     <div class="flex flex-col gap-2">
       <div class="flex justify-between text-[13px]">
-        <span class="text-ink-muted"
-          >Bez onemcp ({{ ctx.caps }} narzędzi z pełnymi schematami)</span
-        >
+        <span class="text-ink-muted">Without onemcp ({{ ctx.caps }} tools with full schemas)</span>
         <b class="font-mono font-normal text-cat-amber"
-          >~{{ ctx.classic.toLocaleString('pl-PL') }} tok</b
+          >~{{ ctx.classic.toLocaleString('en-US') }} tok</b
         >
       </div>
       <div class="h-2.5 bg-cat-amber" />
@@ -192,7 +196,7 @@ const errBody = computed(() =>
       <div class="text-[40px] leading-none font-light tracking-[-0.03em]">
         {{ Math.round((1 - ctx.meta / ctx.classic) * 100) }}%
       </div>
-      <div class="mt-1 text-xs text-ink-muted">mniej tokenów w kontekście</div>
+      <div class="mt-1 text-xs text-ink-muted">fewer tokens in context</div>
     </div>
   </div>
 
@@ -204,9 +208,9 @@ const errBody = computed(() =>
         <input
           v-model="query"
           class="input"
-          placeholder="Czego potrzebuje agent? (dowolny język)"
+          placeholder="What does the agent need? (any language)"
         />
-        <button class="btn" :disabled="busy">Szukaj</button>
+        <button class="btn" :disabled="busy">Search</button>
       </form>
       <div class="mt-2 flex flex-wrap gap-1.5">
         <button
@@ -219,7 +223,7 @@ const errBody = computed(() =>
         </button>
       </div>
       <div v-if="searchRes" class="mt-3 text-xs text-muted">
-        onemcp_search · {{ searchRes.ms }} ms · odpowiedź ~{{ tokens(searchRes.bytes) }} tokenów
+        onemcp_search · {{ searchRes.ms }} ms · response ~{{ tokens(searchRes.bytes) }} tokens
       </div>
       <div class="mt-2 space-y-2">
         <button
@@ -246,7 +250,7 @@ const errBody = computed(() =>
 
     <section class="card xl:col-span-3">
       <div v-if="!selected" class="grid h-full place-items-center py-16 text-sm text-muted">
-        Wybierz capability z wyników wyszukiwania.
+        Pick a capability from the search results.
       </div>
       <template v-else>
         <div class="flex items-start justify-between gap-3">
@@ -254,7 +258,7 @@ const errBody = computed(() =>
             <div class="font-mono text-[15px]">{{ selected.id }}</div>
             <div class="mt-1 text-sm text-fg2">{{ selected.summary }}</div>
             <div v-if="selected.output_hint" class="mt-1 text-xs text-muted">
-              zwraca: <span class="mono">{{ selected.output_hint }}</span>
+              returns: <span class="mono">{{ selected.output_hint }}</span>
             </div>
           </div>
           <span :class="costChip(selected.cost)">{{ selected.cost }}</span>
@@ -274,11 +278,11 @@ const errBody = computed(() =>
           </div>
           <div class="space-y-3">
             <div>
-              <label class="label">fields (projekcja, po przecinku)</label>
+              <label class="label">fields (projection, comma-separated)</label>
               <input
                 v-model="fields"
                 class="input mono"
-                placeholder="np. ethereum.usd albo [*].name"
+                placeholder="e.g. ethereum.usd or [*].name"
               />
             </div>
             <div>
@@ -293,9 +297,9 @@ const errBody = computed(() =>
               />
             </div>
             <div class="flex gap-2">
-              <button class="btn" :disabled="busy" @click="call(false)">Wywołaj onemcp_call</button>
+              <button class="btn" :disabled="busy" @click="call(false)">Run onemcp_call</button>
               <button v-if="cursor" class="btn-ghost" :disabled="busy" @click="call(true)">
-                Następna strona →
+                Next page →
               </button>
             </div>
           </div>
@@ -307,13 +311,13 @@ const errBody = computed(() =>
             >: {{ errBody.message }}
           </div>
           <div v-if="meta" class="mb-2 flex flex-wrap gap-2 text-xs">
-            <span class="badge">koszt {{ meta.cost }}</span>
-            <span class="badge">{{ meta.cached ? 'z cache' : 'na żywo' }}</span>
-            <span class="badge">źródło {{ meta.source }}</span>
+            <span class="badge">cost {{ meta.cost }}</span>
+            <span class="badge">{{ meta.cached ? 'cached' : 'live' }}</span>
+            <span class="badge">source {{ meta.source }}</span>
             <span class="badge">{{ meta.latency_ms }} ms</span>
-            <span class="badge">~{{ tokens(result.bytes) }} tokenów</span>
-            <span v-if="meta.truncated" class="chip-warn">przycięte do max_tokens</span>
-            <span class="chip-warn">untrusted: dane z zewnątrz</span>
+            <span class="badge">~{{ tokens(result.bytes) }} tokens</span>
+            <span v-if="meta.truncated" class="chip-warn">truncated to max_tokens</span>
+            <span class="chip-warn">untrusted: external data</span>
           </div>
           <pre class="code-dark max-h-[480px] !text-xs">{{ pretty(result.body) }}</pre>
         </div>

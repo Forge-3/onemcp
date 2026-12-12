@@ -3,18 +3,18 @@
 export type GapStatus = 'open' | 'planned' | 'covered' | 'ignored';
 
 export const GAP_STATUS_LABEL: Record<GapStatus, string> = {
-  open: 'Otwarta',
-  planned: 'Zaplanowana',
-  covered: 'Pokryta',
-  ignored: 'Ignorowana',
+  open: 'Open',
+  planned: 'Planned',
+  covered: 'Covered',
+  ignored: 'Ignored',
 };
 
-/** "+12,5 %" / "−8 %" / "nowe" (no baseline) / "-" (nothing to compare). */
+/** "+12.5%" / "−8%" / "new" (no baseline) / "-" (nothing to compare). */
 export function fmtTrend(pct: number | null | undefined): string {
-  if (pct === null) return 'nowe';
+  if (pct === null) return 'new';
   if (pct === undefined || pct === 0) return '-';
-  const n = Math.abs(pct).toLocaleString('pl-PL', { maximumFractionDigits: 1 });
-  return `${pct > 0 ? '+' : '−'}${n} %`;
+  const n = Math.abs(pct).toLocaleString('en-US', { maximumFractionDigits: 1 });
+  return `${pct > 0 ? '+' : '−'}${n}%`;
 }
 
 /** Growth in a demand column is good news for an API but a warning for a gap: the caller picks the tone. */
@@ -26,15 +26,22 @@ export function trendTone(pct: number | null | undefined, risingIsBad = false): 
 }
 
 /** Coarse label of a gap priority so the ranking is readable at a glance (thresholds: docs/analytics.md). */
-export function priorityLevel(p: number): 'wysoki' | 'średni' | 'niski' {
-  if (p >= 15) return 'wysoki';
-  if (p >= 6) return 'średni';
-  return 'niski';
+export type PriorityLevel = 'high' | 'medium' | 'low';
+
+export function priorityLevel(p: number): PriorityLevel {
+  if (p >= 15) return 'high';
+  if (p >= 6) return 'medium';
+  return 'low';
 }
 
+const PRIORITY_TONE: Record<PriorityLevel, string> = {
+  high: 'text-err',
+  medium: 'text-warn',
+  low: 'text-muted',
+};
+
 export function priorityTone(p: number): string {
-  const l = priorityLevel(p);
-  return l === 'wysoki' ? 'text-err' : l === 'średni' ? 'text-warn' : 'text-muted';
+  return PRIORITY_TONE[priorityLevel(p)];
 }
 
 /** Pad the daily series returned by the API (days without events are missing) into a full window. */
@@ -58,10 +65,10 @@ export function parseTaskRef(input: string): { ok: true; value: string | null } 
   return /^OMCP-\d{3,5}$/.test(v) ? { ok: true, value: v } : { ok: false };
 }
 
-/** Average position in search results, one decimal ("1,3"); "-" when there is none. */
+/** Average position in search results, one decimal ("1.3"); "-" when there is none. */
 export function fmtPosition(p: number | null | undefined): string {
   if (p === null || p === undefined) return '-';
-  return p.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return p.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 /** Search console API base for a view scope: platform admin (everything) or API owner (own capabilities). */
@@ -69,8 +76,8 @@ export function consoleBase(scope: 'admin' | 'developer'): string {
   return `/v1/${scope}/console`;
 }
 
-/** Percentage with at most one decimal and a Polish decimal comma ("22,5 %"). */
+/** Percentage with at most one decimal ("22.5%"). */
 export function fmtPct(v: number | null | undefined): string {
   if (v === null || v === undefined) return '-';
-  return `${v.toLocaleString('pl-PL', { maximumFractionDigits: 1 })} %`;
+  return `${v.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
 }

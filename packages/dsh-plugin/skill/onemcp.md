@@ -27,7 +27,7 @@ company registries, encyclopedias, …) through the onemcp MCP server. Its tools
 ## Costs
 
 - `meta.cost` shows what a call cost (`free`, or e.g. `$0.0014`). When a call is paid, tell the user the
-  cost briefly at the end of your answer (e.g. "Źródła: CoinGecko, NBP · koszt $0.0003").
+  cost briefly at the end of your answer (e.g. "Sources: CoinGecko, NBP · cost $0.0003").
 - `byok` means the user must add their own API key in the onemcp dashboard.
 - `onemcp_balance` shows the balance and limits; use it when the user asks or after `INSUFFICIENT_FUNDS`.
 

@@ -17,14 +17,11 @@ import { CONFIG, type ApiConfig } from '../config/config.js';
 import { DB, LOGGER, REDIS } from '../infra/tokens.js';
 
 export const LEGAL_CHECKLIST = [
-  { id: 'tos_reviewed', label: 'ToS dostawcy przeczytane; użycie przez agentów AI dozwolone' },
-  { id: 'resale_or_byok', label: 'Płatne źródło: umowa resellerska albo tryb BYOK' },
-  { id: 'personal_data', label: 'Dane osobowe (RODO): minimalizacja, podstawa prawna' },
-  { id: 'database_rights', label: 'Prawo sui generis do baz danych / scraping przeanalizowane' },
-  {
-    id: 'descriptions_reviewed',
-    label: 'Opisy capabilities sprawdzone pod kątem prompt injection',
-  },
+  { id: 'tos_reviewed', label: "Provider's ToS reviewed; use by AI agents is permitted" },
+  { id: 'resale_or_byok', label: 'Paid source: reseller agreement or BYOK mode' },
+  { id: 'personal_data', label: 'Personal data (GDPR): minimization and legal basis' },
+  { id: 'database_rights', label: 'Sui generis database rights / scraping reviewed' },
+  { id: 'descriptions_reviewed', label: 'Capability descriptions checked for prompt injection' },
 ] as const;
 
 function costLabel(m: ConnectorManifest, c: ConnectorManifest['capabilities'][number]): string {
@@ -183,14 +180,13 @@ export class CatalogAdminService implements OnModuleInit {
         data: { legalChecklist: checklist, reviewNotes: notes },
       }),
     );
-    const r = await publishManifest(parsed.manifest, v.manifestHash, {
+    return publishManifest(parsed.manifest, v.manifestHash, {
       db: this.db,
       embedder: this.embedder!,
       approve: true,
       actor,
       bus: { publish: (ch, msg) => this.redis.publish(ch, msg) },
     });
-    return r;
   }
 
   async reject(id: string, actor: string, notes: string) {

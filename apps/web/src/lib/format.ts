@@ -1,16 +1,17 @@
 export function fmtDate(d: string | Date | null | undefined): string {
   if (!d) return '-';
-  const x = new Date(d);
-  return x.toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
+  return new Date(d).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' });
 }
 
-export function relTime(d: string | Date | null | undefined): string {
-  if (!d) return 'nigdy';
-  const s = Math.round((Date.now() - new Date(d).getTime()) / 1000);
-  if (s < 60) return `${s}s temu`;
-  if (s < 3600) return `${Math.round(s / 60)} min temu`;
-  if (s < 86400) return `${Math.round(s / 3600)} h temu`;
-  return `${Math.round(s / 86400)} dni temu`;
+/** Coarse "time ago" label: "45s ago", "3 min ago", "2 h ago", "1 day ago", "5 days ago". */
+export function relTime(d: string | Date | null | undefined, now = Date.now()): string {
+  if (!d) return 'never';
+  const s = Math.round((now - new Date(d).getTime()) / 1000);
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  const days = Math.round(s / 86400);
+  return `${days} ${days === 1 ? 'day' : 'days'} ago`;
 }
 
 export function pretty(v: unknown): string {

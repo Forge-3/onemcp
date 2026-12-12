@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import BarChart from '../components/BarChart.vue';
+import ErrorNote from '../components/ErrorNote.vue';
 import PageHeader from '../components/PageHeader.vue';
 import SegControl from '../components/SegControl.vue';
 import { get } from '../lib/api';
@@ -20,14 +21,20 @@ interface Usage {
 }
 
 const RANGES = [
-  { value: 7, label: '7 dni' },
-  { value: 30, label: '30 dni' },
-  { value: 90, label: '90 dni' },
+  { value: 7, label: '7 days' },
+  { value: 30, label: '30 days' },
+  { value: 90, label: '90 days' },
 ];
 const days = ref(30);
 const usage = ref<Usage | null>(null);
+const error = ref<string | null>(null);
 async function load() {
-  usage.value = await get<Usage>(`/v1/usage?days=${days.value}`);
+  error.value = null;
+  try {
+    usage.value = await get<Usage>(`/v1/usage?days=${days.value}`);
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
 }
 onMounted(load);
 watch(days, load);
@@ -36,17 +43,17 @@ const kpis = computed(() => {
   const u = usage.value;
   const cached = u?.daily.reduce((a, d) => a + d.cached, 0) ?? 0;
   return [
-    { label: 'Wywołania', value: u ? u.totals.calls.toLocaleString('pl-PL') : '…' },
-    { label: 'Błędy', value: u ? String(u.totals.errors) : '…' },
-    { label: 'Koszt', value: u?.totals.cost ?? '…' },
+    { label: 'Calls', value: u ? u.totals.calls.toLocaleString('en-US') : '…' },
+    { label: 'Errors', value: u ? String(u.totals.errors) : '…' },
+    { label: 'Cost', value: u?.totals.cost ?? '…' },
     {
-      label: 'Trafienia w cache',
+      label: 'Cache hit rate',
       value: u ? `${u.totals.calls ? Math.round((cached / u.totals.calls) * 100) : 0}%` : '…',
     },
   ];
 });
 
-/** Calls per provider as a share of all calls; small providers fold into „pozostałe”. */
+/** Calls per provider as a share of all calls; small providers fold into "other". */
 const PALETTE = [
   'bg-cat-sky',
   'bg-cat-amber',
@@ -68,7 +75,7 @@ const share = computed(() => {
   const pct = (n: number) => Math.round((n / total) * 1000) / 10;
   return [
     ...head.map(([name, n], i) => ({ name, pct: pct(n), color: PALETTE[i]! })),
-    ...(rest ? [{ name: 'pozostałe', pct: pct(rest), color: 'bg-line2' }] : []),
+    ...(rest ? [{ name: 'other', pct: pct(rest), color: 'bg-line2' }] : []),
   ];
 });
 
@@ -80,16 +87,17 @@ const chart = computed(() => {
     return {
       label: day,
       value: d?.calls ?? 0,
-      sub: d ? `błędy ${d.errors} · cache ${d.cached} · ${d.cost}` : undefined,
+      sub: d ? `errors ${d.errors} · cache ${d.cached} · ${d.cost}` : undefined,
     };
   });
 });
 </script>
 
 <template>
-  <PageHeader title="Zużycie" subtitle="Każde wywołanie agenta: koszt, latencja, cache, błędy.">
-    <SegControl v-model="days" label="Okno czasu" :options="RANGES" />
+  <PageHeader title="Usage" subtitle="Every agent call: cost, latency, cache and errors.">
+    <SegControl v-model="days" label="Time window" :options="RANGES" />
   </PageHeader>
+  <ErrorNote :error="error" class="mb-4" />
 
   <div class="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
     <div v-for="k in kpis" :key="k.label" class="bg-panel px-5 py-4">
@@ -99,37 +107,35 @@ const chart = computed(() => {
   </div>
 
   <div v-if="share.length" class="card mt-4 flex flex-col gap-3">
-    <div class="flex flex-wrap justify-between gap-2">
-      <h2 class="card-title">Udział dostawców w wywołaniach</h2>
-    </div>
+    <h2 class="card-title">Share of calls by provider</h2>
     <div class="flex h-7 gap-0.5" aria-hidden="true">
       <div v-for="p in share" :key="p.name" :class="p.color" :style="{ width: `${p.pct}%` }" />
     </div>
     <ul class="flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px]">
       <li v-for="p in share" :key="p.name" class="flex items-center gap-1.5">
         <span class="h-2.5 w-2.5" :class="p.color" />{{ p.name }}
-        <span class="text-muted tabular-nums">{{ p.pct.toLocaleString('pl-PL') }}%</span>
+        <span class="text-muted tabular-nums">{{ p.pct.toLocaleString('en-US') }}%</span>
       </li>
     </ul>
   </div>
 
   <div class="card mt-4">
-    <h2 class="card-title mb-3">Wywołania dziennie</h2>
-    <BarChart :data="chart" unit="wywołań" :height="200" />
+    <h2 class="card-title mb-3">Calls per day</h2>
+    <BarChart :data="chart" unit="calls" :height="200" />
   </div>
 
   <div class="card mt-4 overflow-x-auto !p-0">
-    <div class="card-head"><h2 class="card-title">Według capability</h2></div>
+    <div class="card-head"><h2 class="card-title">By capability</h2></div>
     <table class="tbl">
       <thead>
         <tr>
           <th>Capability</th>
-          <th>Dostawca</th>
-          <th class="text-right">Wywołania</th>
-          <th class="text-right">Błędy</th>
+          <th>Provider</th>
+          <th class="text-right">Calls</th>
+          <th class="text-right">Errors</th>
           <th class="text-right">p50</th>
           <th class="text-right">p95</th>
-          <th class="text-right">Koszt</th>
+          <th class="text-right">Cost</th>
         </tr>
       </thead>
       <tbody class="font-mono text-[12.5px]">
@@ -145,7 +151,7 @@ const chart = computed(() => {
           <td class="text-right tabular-nums">{{ c.cost }}</td>
         </tr>
         <tr v-if="usage && !usage.byCapability.length">
-          <td colspan="7" class="font-sans text-muted">Brak wywołań w tym oknie.</td>
+          <td colspan="7" class="font-sans text-muted">No calls in this window.</td>
         </tr>
       </tbody>
     </table>

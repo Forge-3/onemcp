@@ -39,7 +39,7 @@ const amount = ref('10');
 const error = ref<string | null>(null);
 const info = ref<string | null>(
   route.query.topup === 'success'
-    ? 'Płatność przyjęta, saldo zaktualizuje się po potwierdzeniu przez Stripe.'
+    ? 'Payment received. Your balance will update once Stripe confirms it.'
     : null,
 );
 
@@ -50,7 +50,13 @@ async function load() {
     get<Invoice[]>('/v1/billing/invoices'),
   ]);
 }
-onMounted(load);
+onMounted(async () => {
+  try {
+    await load();
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
+});
 
 async function topup() {
   error.value = null;
@@ -60,7 +66,7 @@ async function topup() {
     });
     if (r.url) location.href = r.url;
     else {
-      info.value = `Doładowano ${r.credited} (tryb demo, bez płatności).`;
+      info.value = `Topped up ${r.credited} (demo mode, no payment).`;
       await load();
     }
   } catch (e) {
@@ -69,32 +75,26 @@ async function topup() {
 }
 
 const PRESETS = [
-  { value: '10', sub: 'na próbę' },
-  { value: '25', sub: 'na start' },
-  { value: '100', sub: 'zespół' },
+  { value: '10', sub: 'to try it out' },
+  { value: '25', sub: 'to get started' },
+  { value: '100', sub: 'for a team' },
 ];
 const custom = computed(() => !PRESETS.some((p) => p.value === amount.value));
-const kindChip: Record<string, string> = {
-  topup: 'chip-ok',
-  capture: 'chip-warn',
-  refund: 'chip-ok',
-  dispute: 'chip-err',
-  invoice_paid: 'chip-info',
-};
 
-const kindLabel: Record<string, string> = {
-  topup: 'doładowanie',
-  capture: 'wywołanie',
-  refund: 'zwrot',
-  dispute: 'spór',
-  invoice_paid: 'faktura opłacona',
+/** Display label and chip style per ledger entry kind; unknown kinds fall back to the raw code. */
+const KIND: Record<string, { label: string; chip: string }> = {
+  topup: { label: 'top-up', chip: 'chip-ok' },
+  capture: { label: 'call', chip: 'chip-warn' },
+  refund: { label: 'refund', chip: 'chip-ok' },
+  dispute: { label: 'dispute', chip: 'chip-err' },
+  invoice_paid: { label: 'invoice paid', chip: 'chip-info' },
 };
 </script>
 
 <template>
   <PageHeader
-    title="Saldo i płatności"
-    subtitle="Saldo to suma wpisów w ledgerze podwójnego zapisu (append-only, micro-units). Nic nie ginie i nic nie liczy się dwa razy."
+    title="Balance & billing"
+    subtitle="Your balance is the sum of entries in a double-entry, append-only ledger (micro-units). Nothing is lost and nothing is counted twice."
   />
   <div v-if="info" class="notice-ok mb-4" role="status">{{ info }}</div>
 
@@ -113,7 +113,7 @@ const kindLabel: Record<string, string> = {
         <polygon points="140,110 200,88 200,260 140,260" fill="#3d5de6" />
       </svg>
       <div class="relative text-[13px] text-accent-soft">
-        Dostępne saldo · {{ bal?.mode === 'postpaid' ? 'postpaid' : 'prepaid' }}
+        Available balance · {{ bal?.mode === 'postpaid' ? 'postpaid' : 'prepaid' }}
       </div>
       <div
         class="relative mt-1.5 text-[56px] leading-none font-light tracking-[-0.03em] tabular-nums"
@@ -121,35 +121,35 @@ const kindLabel: Record<string, string> = {
         {{ bal?.balance ?? '…' }}
       </div>
       <div class="relative mt-2 text-[13px] text-accent-soft">
-        w trakcie {{ bal?.held ?? '…' }} · ledger {{ bal?.ledgerBalance ?? '…' }}
+        pending {{ bal?.held ?? '…' }} · ledger {{ bal?.ledgerBalance ?? '…' }}
       </div>
       <div
         class="relative mt-auto flex flex-wrap gap-x-6 gap-y-1 border-t border-white/30 pt-3 text-[13px]"
       >
         <span
-          >Dziś <b class="font-medium">{{ bal?.today ?? '…' }}</b></span
+          >Today <b class="font-medium">{{ bal?.today ?? '…' }}</b></span
         >
         <span
-          >Ten miesiąc <b class="font-medium">{{ bal?.month ?? '…' }}</b></span
+          >This month <b class="font-medium">{{ bal?.month ?? '…' }}</b></span
         >
         <span v-if="bal?.creditLimit"
-          >Limit kredytowy <b class="font-medium">{{ bal.creditLimit }}</b></span
+          >Credit limit <b class="font-medium">{{ bal.creditLimit }}</b></span
         >
         <router-link to="/policies" class="ml-auto text-cat-amber hover:text-white"
-          >Limity</router-link
+          >Limits</router-link
         >
       </div>
     </div>
 
     <div class="card flex flex-col gap-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="card-title">Doładuj</h2>
+        <h2 class="card-title">Top up</h2>
         <span class="text-[12.5px] text-muted">{{
           bal?.topupMode === 'demo'
-            ? 'Tryb demo: środki bez płatności (BILLING_DEMO_TOPUP)'
+            ? 'Demo mode: credits without payment (BILLING_DEMO_TOPUP)'
             : bal?.topupMode === 'disabled'
-              ? 'Płatności online wyłączone'
-              : 'Płatność przez Stripe Checkout'
+              ? 'Online payments disabled'
+              : 'Payment via Stripe Checkout'
         }}</span>
       </div>
       <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -171,12 +171,12 @@ const kindLabel: Record<string, string> = {
           class="flex h-[72px] flex-col items-center justify-center gap-0.5 bg-panel px-3"
           :class="custom ? 'border-2 border-accent' : 'border border-line2'"
         >
-          <span class="text-[11.5px] text-muted">inna kwota (USD)</span>
+          <span class="text-[11.5px] text-muted">other amount (USD)</span>
           <input
             v-model="amount"
             class="w-full border-0 bg-transparent text-center text-[20px] outline-none"
             inputmode="decimal"
-            aria-label="Kwota doładowania w USD"
+            aria-label="Top-up amount in USD"
           />
         </label>
       </div>
@@ -189,16 +189,16 @@ const kindLabel: Record<string, string> = {
         >
           {{
             bal?.topupMode === 'stripe'
-              ? `Zapłać $${amount} przez Stripe →`
+              ? `Pay $${amount} with Stripe →`
               : bal?.topupMode === 'demo'
-                ? `Doładuj $${amount} (demo)`
-                : 'Płatności wyłączone'
+                ? `Top up $${amount} (demo)`
+                : 'Payments disabled'
           }}
         </button>
         <span class="text-[12.5px] leading-snug text-fg2">{{
           bal?.topupMode === 'disabled'
-            ? 'Środki przyznaje operator platformy (np. w ramach pilotażu).'
-            : 'Saldo rośnie po webhooku Stripe z weryfikacją podpisu.'
+            ? 'Credits are granted by the platform operator (e.g. for a pilot).'
+            : 'Your balance increases after the signature-verified Stripe webhook arrives.'
         }}</span>
       </div>
     </div>
@@ -207,25 +207,27 @@ const kindLabel: Record<string, string> = {
   <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
     <div class="card !p-0">
       <div class="card-head">
-        <h2 class="card-title">Ledger · ostatnie wpisy</h2>
-        <span class="text-xs text-muted">append-only · podwójny zapis</span>
+        <h2 class="card-title">Ledger · recent entries</h2>
+        <span class="text-xs text-muted">append-only · double-entry</span>
       </div>
       <div class="max-h-[440px] overflow-auto">
         <table class="tbl">
           <thead>
             <tr>
-              <th>Kiedy</th>
-              <th>Typ</th>
-              <th>Konto</th>
+              <th>When</th>
+              <th>Type</th>
+              <th>Account</th>
               <th>Capability</th>
-              <th class="text-right">Kwota</th>
+              <th class="text-right">Amount</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="e in entries" :key="e.id">
               <td class="whitespace-nowrap text-muted">{{ fmtDate(e.at) }}</td>
               <td>
-                <span :class="kindChip[e.kind] ?? 'badge'">{{ kindLabel[e.kind] ?? e.kind }}</span>
+                <span :class="KIND[e.kind]?.chip ?? 'badge'">{{
+                  KIND[e.kind]?.label ?? e.kind
+                }}</span>
               </td>
               <td class="font-mono text-xs">{{ e.account }}</td>
               <td class="font-mono text-xs">{{ e.capability ?? '' }}</td>
@@ -237,19 +239,19 @@ const kindLabel: Record<string, string> = {
               </td>
             </tr>
             <tr v-if="!entries.length">
-              <td colspan="5" class="text-muted">Brak wpisów.</td>
+              <td colspan="5" class="text-muted">No entries yet.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
     <div class="card flex flex-col !p-0">
-      <div class="card-head"><h2 class="card-title">Faktury (postpaid)</h2></div>
+      <div class="card-head"><h2 class="card-title">Invoices (postpaid)</h2></div>
       <table v-if="invoices.length" class="tbl">
         <thead>
           <tr>
-            <th>Okres</th>
-            <th class="text-right">Kwota</th>
+            <th>Period</th>
+            <th class="text-right">Amount</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -278,9 +280,9 @@ const kindLabel: Record<string, string> = {
         >
           <path d="M6 3h9l3 3v15H6z M9 10h6 M9 14h6 M9 18h4" />
         </svg>
-        <div class="text-sm">Brak faktur</div>
+        <div class="text-sm">No invoices yet</div>
         <div class="text-[12.5px] leading-normal text-muted">
-          Faktury pojawiają się w trybie postpaid z limitem kredytowym.
+          Invoices appear in postpaid mode with a credit limit.
         </div>
       </div>
     </div>

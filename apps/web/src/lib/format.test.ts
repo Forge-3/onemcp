@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { argsSkeleton, chevronClip } from './format';
+import { argsSkeleton, chevronClip, fmtDate, relTime } from './format';
 
 describe('argsSkeleton', () => {
   it('fills required args and defaults', () => {
@@ -17,6 +17,26 @@ describe('argsSkeleton', () => {
   });
   it('prefers examples', () => {
     expect(argsSkeleton({ properties: {} }, { ids: 'ethereum' })).toEqual({ ids: 'ethereum' });
+  });
+});
+
+describe('fmtDate', () => {
+  it('formats in en-US and shows a dash for nothing', () => {
+    expect(fmtDate(new Date(2026, 8, 30, 14, 5))).toMatch(/^9\/30\/26, 2:05\sPM$/);
+    expect(fmtDate(null)).toBe('-');
+  });
+});
+
+describe('relTime', () => {
+  it('picks the coarsest unit and says never for nothing', () => {
+    const now = Date.parse('2026-09-30T12:00:00Z');
+    const ago = (s: number) => new Date(now - s * 1000);
+    expect(relTime(ago(45), now)).toBe('45s ago');
+    expect(relTime(ago(180), now)).toBe('3 min ago');
+    expect(relTime(ago(7200), now)).toBe('2 h ago');
+    expect(relTime(ago(86400), now)).toBe('1 day ago');
+    expect(relTime(ago(5 * 86400), now)).toBe('5 days ago');
+    expect(relTime(undefined, now)).toBe('never');
   });
 });
 

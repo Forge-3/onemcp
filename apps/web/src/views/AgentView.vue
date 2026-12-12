@@ -26,15 +26,19 @@ const busy = ref(false);
 const error = ref<string | null>(null);
 const box = ref<HTMLElement | null>(null);
 const examples = [
-  'Jaka jest cena ETH w USD i ostatni blok Ethereum?',
-  'Ile kosztuje 1 EUR w złotówkach wg NBP i wg EBC? Porównaj.',
-  'Sprawdź w rejestrze LEI firmę PKO Bank Polski i podaj jej jurysdykcję.',
-  'Jaka będzie pogoda w Gdańsku przez najbliższe 3 dni?',
-  'Jakie mam saldo i ile wydałem dziś?',
+  'What is the ETH price in USD and the latest Ethereum block?',
+  'How much is 1 EUR in PLN according to the NBP and the ECB? Compare them.',
+  'Look up PKO Bank Polski in the LEI registry and give its jurisdiction.',
+  'What will the weather be in Gdansk over the next 3 days?',
+  'What is my balance and how much have I spent today?',
 ];
 
 onMounted(async () => {
-  status.value = await get('/v1/playground/agent');
+  try {
+    status.value = await get<{ enabled: boolean; model: string }>('/v1/playground/agent');
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
 });
 
 async function send(q = input.value) {
@@ -57,7 +61,7 @@ async function send(q = input.value) {
       role: 'assistant',
       content: r.answer,
       steps: r.steps,
-      meta: `${r.model} · ${r.steps.length} wywołań narzędzi · narzędzia w kontekście ~${r.toolsInContextTokens} tok · model ${r.usage.input}/${r.usage.output} tok`,
+      meta: `${r.model} · ${r.steps.length} tool calls · tools in context ~${r.toolsInContextTokens} tok · model ${r.usage.input}/${r.usage.output} tok`,
     });
   } catch (e) {
     error.value = (e as Error).message;
@@ -82,7 +86,7 @@ const toolMark = (tool: string) =>
 /** Short, human argument of a step: the query for search, the capability id for call/describe. */
 const stepArg = (st: Step) => {
   const i = (st.input ?? {}) as { query?: string; id?: string; ids?: string[] };
-  return i.query ? `„${i.query}”` : (i.id ?? i.ids?.join(', ') ?? JSON.stringify(st.input));
+  return i.query ? `"${i.query}"` : (i.id ?? i.ids?.join(', ') ?? JSON.stringify(st.input));
 };
 const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost ?? null;
 </script>
@@ -90,7 +94,7 @@ const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost
 <template>
   <PageHeader
     title="Agent (demo)"
-    subtitle="Model z dostępem wyłącznie do 4 meta-narzędzi onemcp. Każde wywołanie idzie przez gateway z rozliczeniem Twojej organizacji."
+    subtitle="A model with access to only the 4 onemcp meta-tools. Every call goes through the gateway and is billed to your organization."
   >
     <span
       v-if="status?.enabled"
@@ -98,13 +102,16 @@ const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost
       >{{ status.model }}</span
     >
     <button v-if="turns.length" class="btn-ghost" :disabled="busy" @click="turns = []">
-      Nowa rozmowa
+      New chat
     </button>
   </PageHeader>
   <div v-if="status && !status.enabled" class="card text-sm text-fg2">
-    Agent demo wymaga klucza modelu: ustaw <span class="mono">ANTHROPIC_API_KEY</span> dla usługi
-    api i zrestartuj ją. Bez klucza użyj <router-link to="/playground">Playground</router-link> albo
-    podłącz własnego agenta (<router-link to="/connect">Podłącz agenta</router-link>).
+    The demo agent needs a model key: set <span class="mono">ANTHROPIC_API_KEY</span> for the api
+    service and restart it. Without a key, use the
+    <router-link to="/playground">Playground</router-link> or connect your own agent (<router-link
+      to="/connect"
+      >Connect agent</router-link
+    >).
   </div>
   <div
     v-else
@@ -115,7 +122,7 @@ const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost
         <div v-if="!turns.length" class="grid h-full place-items-center">
           <div class="max-w-xl text-center">
             <p class="mb-4 text-fg2">
-              Zadaj pytanie o dane. Agent sam znajdzie źródło przez onemcp_search i je wywoła.
+              Ask a question about data. The agent finds a source with onemcp_search and calls it.
             </p>
           </div>
         </div>
@@ -157,22 +164,22 @@ const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost
             </div>
           </div>
         </div>
-        <div v-if="busy" class="text-sm text-muted">Agent pracuje… (search → call)</div>
+        <div v-if="busy" class="text-sm text-muted">Agent is working… (search → call)</div>
       </div>
       <div v-if="error" class="border-t border-line px-6 py-2 text-sm text-err" role="alert">
         {{ error }}
       </div>
       <div class="border-t border-line p-4">
         <form class="flex gap-2.5 border border-line2 bg-panel p-2" @submit.prevent="send()">
-          <label for="agent-q" class="sr-only">Wiadomość do agenta</label>
+          <label for="agent-q" class="sr-only">Message to the agent</label>
           <input
             id="agent-q"
             v-model="input"
             class="min-w-0 flex-1 border-0 bg-transparent px-2 text-[15px] outline-none"
-            placeholder="Zapytaj o kurs, cenę, blok, firmę, pogodę…"
+            placeholder="Ask about an exchange rate, a price, a block, a company, the weather…"
             :disabled="busy"
           />
-          <button class="btn !px-5" :disabled="busy || !input.trim()">Wyślij</button>
+          <button class="btn !px-5" :disabled="busy || !input.trim()">Send</button>
         </form>
         <div class="mt-2.5 flex flex-wrap gap-2">
           <button
@@ -189,9 +196,9 @@ const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost
     </section>
 
     <aside class="flex flex-col gap-4 border-t border-line bg-panel2 p-6 xl:border-t-0 xl:border-l">
-      <div class="eyebrow">Ślad narzędzi</div>
+      <div class="eyebrow">Tool trace</div>
       <div v-if="!lastSteps.length" class="text-sm text-muted">
-        Tu zobaczysz kolejne wywołania ostatniej odpowiedzi: wyszukiwanie, opisy i wywołania źródeł.
+        The calls behind the latest answer show up here: searches, describes and source calls.
       </div>
       <ol class="flex flex-col">
         <li v-for="(st, k) in lastSteps" :key="k" class="flex gap-3">
@@ -216,15 +223,15 @@ const cost = (s: Step) => (s.output as { meta?: { cost?: string } })?.meta?.cost
         class="mt-auto flex flex-col gap-2 border border-line bg-panel p-4 text-[13px]"
       >
         <div class="flex justify-between">
-          <span class="text-muted">Wywołania narzędzi</span
+          <span class="text-muted">Tool calls</span
           ><span class="font-mono">{{ lastSteps.length }}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-muted">Tokeny danych</span
+          <span class="text-muted">Data tokens</span
           ><span class="font-mono">~{{ lastSteps.reduce((a, x) => a + x.tokens, 0) }}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-muted">Narzędzia w kontekście</span><span class="font-mono">4</span>
+          <span class="text-muted">Tools in context</span><span class="font-mono">4</span>
         </div>
       </div>
     </aside>

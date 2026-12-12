@@ -41,7 +41,7 @@ async function tool(name: string, args: Json): Promise<Json> {
   return body;
 }
 
-const question = 'Jaka jest cena ETH w USD i ostatni blok Ethereum?';
+const question = 'What is the ETH price in USD and the latest Ethereum block?';
 console.log(`\n🧑 ${question}\n`);
 const { tools } = await client.listTools();
 const toolTokens = Math.ceil(JSON.stringify(tools).length / 4);
@@ -82,10 +82,10 @@ const block =
     ? Number.parseInt(blockHex, 16)
     : blockHex;
 console.log(
-  `\n🤖 ETH kosztuje ${price !== undefined ? `$${price.toLocaleString('en-US')}` : '(brak danych)'}; ostatni blok Ethereum to #${String(block)}.`,
+  `\n🤖 ETH is ${price !== undefined ? `$${price.toLocaleString('en-US')}` : '(no data)'}; the latest Ethereum block is #${String(block)}.`,
 );
 console.log(
-  `   Źródła: ${answers.map((a) => `${a.source} (${a.cost})`).join(', ')} · saldo ${String(balance.balance)}`,
+  `   Sources: ${answers.map((a) => `${a.source} (${a.cost})`).join(', ')} · balance ${String(balance.balance)}`,
 );
-console.log(`   Kontekst: ~${toolTokens} tok narzędzi + ~${totalTokens} tok odpowiedzi.\n`);
+console.log(`   Context: ~${toolTokens} tok of tools + ~${totalTokens} tok of responses.\n`);
 await client.close();

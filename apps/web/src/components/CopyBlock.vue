@@ -17,7 +17,7 @@ async function copy() {
     >
       <span class="font-mono">{{ title }}</span>
       <button class="text-ink-muted hover:text-white" @click="copy">
-        {{ copied ? 'Skopiowano' : 'Kopiuj' }}
+        {{ copied ? 'Copied' : 'Copy' }}
       </button>
     </div>
     <pre

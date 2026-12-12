@@ -28,10 +28,10 @@ async function run(action: () => Promise<void>) {
   }
 }
 const steps = [
-  { title: 'Wyłączone', text: 'tylko hasło' },
-  { title: 'Sekret w aplikacji', text: 'sekret lub URI otpauth' },
-  { title: 'Kody odzyskiwania', text: 'pokazane raz' },
-  { title: 'Włączone', text: 'hasło + kod' },
+  { title: 'Off', text: 'password only' },
+  { title: 'Secret in app', text: 'secret or otpauth URI' },
+  { title: 'Recovery codes', text: 'shown once' },
+  { title: 'On', text: 'password + code' },
 ];
 const stage = computed(() =>
   codes.value.length ? 2 : status.value?.enabled ? 3 : setup.value ? 1 : 0,
@@ -72,23 +72,23 @@ const disable = () =>
 
 <template>
   <PageHeader
-    title="Bezpieczeństwo konta"
-    :subtitle="`Uwierzytelnianie dwuskładnikowe (TOTP) · ${session.user?.email ?? ''}`"
+    title="Account security"
+    :subtitle="`Two-factor authentication (TOTP) · ${session.user?.email ?? ''}`"
   >
     <span
       v-if="status"
       :class="status.enabled ? 'chip-ok' : 'chip-err'"
       class="!px-3 !py-1.5 !text-[13px]"
     >
-      MFA {{ status.enabled ? 'włączone' : 'wyłączone' }}
+      MFA {{ status.enabled ? 'on' : 'off' }}
     </span>
   </PageHeader>
 
   <div v-if="session.user?.mfaRequired" class="notice-warn mb-4">
-    Administrator platformy musi potwierdzić drugi czynnik, aby korzystać z panelu operatora.
+    Platform operators must confirm a second factor to use the operator panel.
   </div>
 
-  <ol class="mb-4 grid gap-1 sm:grid-cols-2 xl:grid-cols-4" aria-label="Etapy konfiguracji MFA">
+  <ol class="mb-4 grid gap-1 sm:grid-cols-2 xl:grid-cols-4" aria-label="MFA setup steps">
     <li
       v-for="(st, i) in steps"
       :key="st.title"
@@ -111,31 +111,31 @@ const disable = () =>
       <ErrorNote :error="error" />
 
       <div v-if="codes.length" class="flex flex-col gap-4" role="status">
-        <h2 class="text-xl font-normal tracking-[-0.01em]">Zapisz kody odzyskiwania</h2>
+        <h2 class="text-xl font-normal tracking-[-0.01em]">Save your recovery codes</h2>
         <p class="text-sm text-fg2">
-          Po opuszczeniu strony nie zobaczysz ich ponownie. Każdy działa raz.
+          You will not see them again after you leave this page. Each code works once.
         </p>
         <pre class="code-dark grid grid-cols-1 gap-x-8 gap-y-2 !text-[15px] sm:grid-cols-2">
 <span v-for="(c, i) in codes" :key="c"><span class="text-ink-muted">{{ String(i + 1).padStart(2, '0') }}</span>  {{ c }}</span></pre>
-        <div><button class="btn-dark" @click="codes = []">Kody zapisane, ukryj</button></div>
+        <div><button class="btn-dark" @click="codes = []">Codes saved, hide</button></div>
       </div>
 
       <template v-else-if="status && !status.enabled">
         <template v-if="!setup">
-          <h2 class="text-xl font-normal tracking-[-0.01em]">MFA jest wyłączone</h2>
+          <h2 class="text-xl font-normal tracking-[-0.01em]">MFA is off</h2>
           <p class="max-w-xl text-[14.5px] leading-relaxed text-fg2">
-            Po włączeniu logowanie wymaga hasła i 6-cyfrowego kodu z aplikacji uwierzytelniającej.
-            Dostaniesz też 10 jednorazowych kodów odzyskiwania.
+            Once enabled, signing in requires your password and a 6-digit code from an authenticator
+            app. You also get 10 one-time recovery codes.
           </p>
-          <div><button class="btn" :disabled="busy" @click="start">Skonfiguruj MFA →</button></div>
+          <div><button class="btn" :disabled="busy" @click="start">Set up MFA →</button></div>
         </template>
         <form v-else class="flex flex-col gap-4" @submit.prevent="enable">
-          <h2 class="text-xl font-normal tracking-[-0.01em]">Dodaj konto w aplikacji</h2>
+          <h2 class="text-xl font-normal tracking-[-0.01em]">Add the account to your app</h2>
           <p class="text-sm text-fg2">
-            Użyj sekretu albo URI poniżej w aplikacji uwierzytelniającej. Traktuj je jak hasło.
+            Enter the secret or the URI below in your authenticator app. Treat them like a password.
           </p>
           <div>
-            <label class="label" for="mfa-secret">Sekret</label>
+            <label class="label" for="mfa-secret">Secret</label>
             <input
               id="mfa-secret"
               class="input bg-panel2 font-mono tracking-wider"
@@ -144,7 +144,7 @@ const disable = () =>
             />
           </div>
           <div>
-            <label class="label" for="mfa-uri">URI aplikacji</label>
+            <label class="label" for="mfa-uri">App URI</label>
             <textarea
               id="mfa-uri"
               class="input h-16 resize-none bg-panel2 font-mono text-xs"
@@ -153,7 +153,7 @@ const disable = () =>
             />
           </div>
           <div>
-            <label class="label" for="enable-code">Kod z aplikacji</label>
+            <label class="label" for="enable-code">App code</label>
             <input
               id="enable-code"
               v-model="code"
@@ -165,30 +165,30 @@ const disable = () =>
               maxlength="6"
             />
           </div>
-          <div><button class="btn" :disabled="busy">Włącz MFA</button></div>
+          <div><button class="btn" :disabled="busy">Enable MFA</button></div>
         </form>
       </template>
 
       <form v-else-if="status?.enabled" class="flex flex-col gap-4" @submit.prevent="regenerate">
         <div class="flex flex-wrap items-baseline gap-3">
-          <h2 class="flex-1 text-xl font-normal tracking-[-0.01em]">MFA jest włączone</h2>
+          <h2 class="flex-1 text-xl font-normal tracking-[-0.01em]">MFA is on</h2>
           <span class="text-[13px] text-muted"
-            >pozostałe kody odzyskiwania:
+            >recovery codes left:
             <b class="font-medium text-fg">{{ status.recoveryCodesLeft }}</b></span
           >
         </div>
         <p v-if="session.user?.mfaRequired && !session.user.mfa" class="notice-warn">
-          MFA jest już włączone. Wyloguj się i zaloguj ponownie z drugim czynnikiem.
+          MFA is already on. Sign out and sign in again with your second factor.
         </p>
         <div class="flex flex-col gap-1.5">
-          <span class="eyebrow">Potwierdź, aby zmienić ustawienia</span>
+          <span class="eyebrow">Confirm to change settings</span>
           <SegControl
             :model-value="recovery ? 'rec' : 'app'"
             small
-            label="Rodzaj kodu"
+            label="Code type"
             :options="[
-              { value: 'app', label: 'Kod z aplikacji' },
-              { value: 'rec', label: 'Kod odzyskiwania' },
+              { value: 'app', label: 'App code' },
+              { value: 'rec', label: 'Recovery code' },
             ]"
             @update:model-value="
               (v: string) => {
@@ -200,7 +200,7 @@ const disable = () =>
         </div>
         <div>
           <label class="mb-1.5 block text-[13px] font-medium" for="security-code">{{
-            recovery ? 'Kod odzyskiwania' : 'Kod z aplikacji'
+            recovery ? 'Recovery code' : 'App code'
           }}</label>
           <input
             id="security-code"
@@ -213,45 +213,45 @@ const disable = () =>
           />
         </div>
         <div class="flex flex-wrap gap-2.5">
-          <button class="btn" :disabled="busy">Wygeneruj nowe kody</button>
+          <button class="btn" :disabled="busy">Generate new codes</button>
           <button
             type="button"
             class="btn-danger !px-4 !py-2"
             :disabled="busy || !code"
             @click="disable"
           >
-            Wyłącz MFA
+            Disable MFA
           </button>
         </div>
         <p class="border-t border-hair pt-3.5 text-[13px] leading-normal text-muted">
-          Nowe kody unieważnią poprzednie. Wyłączenie MFA odbierze dostęp do panelu operatora, jeśli
-          MFA jest wymagane.
+          New codes invalidate the previous ones. Disabling MFA removes access to the operator panel
+          where MFA is required.
         </p>
       </form>
     </section>
 
     <aside class="flex flex-col gap-3 bg-ink p-6 text-[#f2f3f5]">
-      <div class="eyebrow !text-ink-muted">Jak to działa</div>
+      <div class="eyebrow !text-ink-muted">How it works</div>
       <p class="text-sm leading-relaxed text-[#d5d8dd]">
-        Sekret TOTP jest szyfrowany tak jak klucze BYOK: klucz danych owinięty kluczem z KMS. Kody
-        odzyskiwania przechowujemy wyłącznie jako hashe SHA-256.
+        The TOTP secret is encrypted like BYOK keys: a data key wrapped by a KMS key. Recovery codes
+        are stored only as SHA-256 hashes.
       </p>
       <dl class="mt-1 flex flex-col gap-2 border-t border-ink-line pt-3 text-[13px]">
         <div class="flex justify-between gap-3">
-          <dt class="text-ink-muted">Algorytm</dt>
+          <dt class="text-ink-muted">Algorithm</dt>
           <dd class="font-mono">TOTP · 30 s</dd>
         </div>
         <div class="flex justify-between gap-3">
-          <dt class="text-ink-muted">Kody odzyskiwania</dt>
-          <dd class="font-mono">10 · jednorazowe</dd>
+          <dt class="text-ink-muted">Recovery codes</dt>
+          <dd class="font-mono">10 · single use</dd>
         </div>
         <div class="flex justify-between gap-3">
-          <dt class="text-ink-muted">Każdy kod TOTP</dt>
-          <dd>działa raz</dd>
+          <dt class="text-ink-muted">Each TOTP code</dt>
+          <dd>works once</dd>
         </div>
         <div class="flex justify-between gap-3">
-          <dt class="text-ink-muted">Wymagane dla</dt>
-          <dd>operatorów platformy</dd>
+          <dt class="text-ink-muted">Required for</dt>
+          <dd>platform operators</dd>
         </div>
       </dl>
     </aside>

@@ -28,35 +28,35 @@ const groups = computed<NavGroup[]>(() => {
       label: 'Start',
       mark: 'bg-cat-sky',
       items: [
-        { to: '/', label: 'Przegląd' },
-        { to: '/connect', label: 'Podłącz agenta' },
+        { to: '/', label: 'Overview' },
+        { to: '/connect', label: 'Connect agent' },
         { to: '/agent', label: 'Agent (demo)' },
         { to: '/playground', label: 'Playground' },
       ],
     },
     {
-      label: 'Dane',
+      label: 'Data',
       mark: 'bg-cat-amber',
       items: [
-        { to: '/catalog', label: 'Katalog źródeł' },
-        { to: '/usage', label: 'Zużycie' },
-        ...(isOwner.value ? [{ to: '/developer/console', label: 'Konsola API' }] : []),
+        { to: '/catalog', label: 'Source catalog' },
+        { to: '/usage', label: 'Usage' },
+        ...(isOwner.value ? [{ to: '/developer/console', label: 'API console' }] : []),
       ],
     },
     {
-      label: 'Rozliczenia',
+      label: 'Billing',
       mark: 'bg-cat-pink',
-      items: [{ to: '/billing', label: 'Saldo i płatności' }],
+      items: [{ to: '/billing', label: 'Balance & billing' }],
     },
     {
-      label: 'Dostęp i kontrola',
+      label: 'Access & control',
       mark: 'bg-cat-lilac',
       items: [
-        { to: '/keys', label: 'Klucze API' },
-        { to: '/credentials', label: 'Własne klucze (BYOK)' },
-        { to: '/policies', label: 'Polityki i limity' },
-        { to: '/security', label: 'Bezpieczeństwo konta' },
-        { to: '/audit', label: 'Audyt' },
+        { to: '/keys', label: 'API keys' },
+        { to: '/credentials', label: 'Your keys (BYOK)' },
+        { to: '/policies', label: 'Policies & limits' },
+        { to: '/security', label: 'Account security' },
+        { to: '/audit', label: 'Audit log' },
       ],
     },
   ];
@@ -66,9 +66,9 @@ const groups = computed<NavGroup[]>(() => {
       mark: 'bg-ink-fg',
       items: [
         { to: '/admin/studio', label: 'Connector Studio' },
-        { to: '/admin/analytics', label: 'Analityka' },
-        { to: '/admin/console', label: 'Konsola agentów' },
-        { to: '/admin/reports', label: 'Raporty operatora' },
+        { to: '/admin/analytics', label: 'Analytics' },
+        { to: '/admin/console', label: 'Agent console' },
+        { to: '/admin/reports', label: 'Operator reports' },
       ],
     });
   return g;
@@ -76,10 +76,10 @@ const groups = computed<NavGroup[]>(() => {
 const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to));
 
 const roleLabel: Record<string, string> = {
-  owner: 'Właściciel',
-  admin: 'Administrator',
-  member: 'Członek',
-  billing: 'Rozliczenia',
+  owner: 'Owner',
+  admin: 'Admin',
+  member: 'Member',
+  billing: 'Billing',
 };
 const initials = (s: string | undefined) =>
   (s ?? '?')
@@ -142,7 +142,7 @@ async function signOut() {
       id="app-nav"
       class="fixed inset-y-0 left-0 z-40 flex h-screen w-64 shrink-0 flex-col overflow-y-auto bg-ink px-3.5 pt-5 pb-4 text-ink-fg transition-transform lg:sticky lg:top-0 lg:translate-x-0"
       :class="drawer ? 'translate-x-0' : '-translate-x-full'"
-      aria-label="Nawigacja konsoli"
+      aria-label="Console navigation"
     >
       <router-link
         to="/"
@@ -187,7 +187,7 @@ async function signOut() {
           </svg>
           <select
             class="absolute inset-0 cursor-pointer opacity-0"
-            aria-label="Przełącz organizację"
+            aria-label="Switch organization"
             :value="session.org?.id"
             @change="switchOrg"
           >
@@ -221,15 +221,15 @@ async function signOut() {
 
       <div v-if="balance" class="mt-3 flex flex-col gap-1.5 border border-ink-line px-3.5 py-2.5">
         <div class="flex items-baseline justify-between">
-          <span class="text-xs text-ink-muted">Saldo</span>
+          <span class="text-xs text-ink-muted">Balance</span>
           <span class="text-[19px] tracking-[-0.01em] tabular-nums">{{ balance.balance }}</span>
         </div>
         <div class="flex justify-between text-[11.5px] text-ink-muted">
-          <span>dziś {{ balance.today }}</span>
-          <router-link to="/billing" class="text-cat-amber hover:text-white">Doładuj</router-link>
+          <span>today {{ balance.today }}</span>
+          <router-link to="/billing" class="text-cat-amber hover:text-white">Top up</router-link>
         </div>
         <div v-if="balance.status === 'restricted'" class="text-[11.5px] text-cat-amber">
-          Tylko darmowe źródła
+          Free sources only
         </div>
       </div>
 
@@ -244,14 +244,14 @@ async function signOut() {
           <span class="block truncate">{{ session.user?.email }}</span>
           <span class="block text-[11.5px] text-ink-muted">{{
             session.user?.isPlatformAdmin
-              ? 'Operator platformy'
+              ? 'Platform operator'
               : (roleLabel[session.org?.role ?? ''] ?? '')
           }}</span>
         </span>
         <button
           class="flex p-1.5 text-ink-muted hover:text-white"
-          aria-label="Wyloguj"
-          title="Wyloguj"
+          aria-label="Sign out"
+          title="Sign out"
           @click="signOut"
         >
           <svg

@@ -19,7 +19,7 @@ Instead of loading every tool schema of every MCP server into the model's contex
 - **No-code connectors**: a YAML manifest, plus importers for OpenAPI, HAR recordings and external MCP servers (tool definitions pinned by hash). Connector Studio adds human review and a legal checklist.
 - **Security**: SSRF guard with DNS pinning, Postgres row-level security, API keys stored as HMAC with a pepper, BYOK with envelope encryption (local KMS or Vault Transit), allow/deny policies, scopes, rate limiting, a hash-chained audit log, OAuth 2.1 (PKCE, DCR) for MCP clients and TOTP MFA for operators.
 - **Billing**: append-only double-entry ledger, Redis reservations (Lua) with an outbox, Stripe Checkout and webhooks (refunds, disputes), postpaid invoices, spend limits and margin reports.
-- **Dashboard** (`apps/web`, Polish UI): overview, playground, demo agent, catalog, keys, BYOK, balance, usage, policies, audit, Studio and operator reports.
+- **Dashboard** (`apps/web`): overview, playground, demo agent, catalog, keys, BYOK, balance, usage, policies, audit, Studio and operator reports.
 - **Clients**: Claude Code and Cursor (HTTP), Claude Desktop (`@onemcp/cli`, a stdio bridge) and DeepSeek Harness chat (`@onemcp/dsh-plugin`).
 
 ## Quick start
@@ -51,7 +51,7 @@ ONEMCP_API_KEY=$(cat .data/demo-api-key) pnpm demo:agent
 npx @modelcontextprotocol/inspector   # URL http://localhost:4000/mcp, header Authorization: Bearer <key>
 ```
 
-Ready-made configs for Claude Desktop, Cursor and DeepSeek Harness are in the dashboard under "Podłącz agenta" (Connect an agent).
+Ready-made configs for Claude Desktop, Cursor and DeepSeek Harness are in the dashboard under "Connect agent".
 
 ### Optional configuration
 

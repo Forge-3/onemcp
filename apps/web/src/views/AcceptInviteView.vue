@@ -39,38 +39,38 @@ onMounted(async () => {
 });
 
 const roleLabel: Record<string, string> = {
-  admin: 'administrator',
-  member: 'członek',
-  billing: 'rozliczenia',
+  admin: 'Admin',
+  member: 'Member',
+  billing: 'Billing',
 };
 
 const benefits = [
   {
     mark: 'bg-cat-sky',
-    title: 'Wspólne saldo',
-    text: 'Wywołania Twoich agentów obciążają saldo organizacji, nie Twoją kartę.',
+    title: 'Shared balance',
+    text: "Your agents' calls are charged to the organization's balance, not your card.",
   },
   {
     mark: 'bg-cat-lilac',
-    title: 'Polityki organizacji',
-    text: 'Dozwolone źródła i limity ustawia administrator. Działają dla każdego klucza.',
+    title: 'Organization policies',
+    text: 'An admin sets the allowed sources and limits. They apply to every key.',
   },
   {
     mark: 'bg-cat-amber',
-    title: 'Własne klucze API',
-    text: 'Tworzysz klucze dla swoich agentów, z zakresem ograniczonym do potrzebnych capabilities.',
+    title: 'Your own API keys',
+    text: 'Create keys for your agents, scoped to just the capabilities they need.',
   },
   {
     mark: 'bg-cat-pink',
-    title: 'Pełny audyt',
-    text: 'Każda zmiana kluczy, polityk i płatności trafia do dziennika append-only.',
+    title: 'Full audit log',
+    text: 'Every change to keys, policies and payments lands in an append-only log.',
   },
 ];
 
 async function submit() {
   if (!preview.value) return;
   if (preview.value.needsPassword && password.value.length < 8) {
-    error.value = 'Hasło musi mieć co najmniej 8 znaków.';
+    error.value = 'Password must be at least 8 characters.';
     return;
   }
   busy.value = true;
@@ -93,16 +93,16 @@ async function submit() {
 <template>
   <AuthLayout panel="dark">
     <div>
-      <div class="eyebrow">Zaproszenie do onemcp</div>
+      <div class="eyebrow">Invitation to onemcp</div>
       <h1 class="mt-2.5 text-[44px] leading-[1.05] font-normal tracking-[-0.03em]">
         {{
           done
-            ? 'Gotowe'
+            ? 'All set'
             : preview
-              ? `Dołącz do ${preview.orgName}`
+              ? `Join ${preview.orgName}`
               : loaded
-                ? 'Link nie działa'
-                : 'Sprawdzam zaproszenie…'
+                ? 'This link does not work'
+                : 'Checking invitation…'
         }}
       </h1>
     </div>
@@ -129,8 +129,8 @@ async function submit() {
         <p class="text-[15px] leading-normal">
           {{
             done === 'created'
-              ? 'Konto utworzone i zaproszenie przyjęte.'
-              : 'Zaproszenie przyjęte, jesteś już w organizacji.'
+              ? 'Account created and invitation accepted.'
+              : 'Invitation accepted. You are now a member of the organization.'
           }}
         </p>
       </div>
@@ -138,24 +138,24 @@ async function submit() {
         class="btn h-[50px] justify-center text-[15.5px]"
         :to="{ path: '/login', query: { email: preview?.email } }"
       >
-        Przejdź do logowania →
+        Go to sign in →
       </router-link>
     </template>
 
     <template v-else-if="preview">
       <dl class="grid grid-cols-1 border border-line bg-panel sm:grid-cols-3">
         <div class="border-b border-hair px-4 py-3.5 sm:border-r sm:border-b-0">
-          <dt class="text-xs text-muted">Organizacja</dt>
+          <dt class="text-xs text-muted">Organization</dt>
           <dd class="mt-1 text-[14.5px] font-medium">{{ preview.orgName }}</dd>
         </div>
         <div class="border-b border-hair px-4 py-3.5 sm:border-r sm:border-b-0">
-          <dt class="text-xs text-muted">Rola</dt>
+          <dt class="text-xs text-muted">Role</dt>
           <dd class="mt-1 flex items-center gap-2 text-[14.5px] font-medium">
             <span class="mark bg-cat-lilac" />{{ roleLabel[preview.role] ?? preview.role }}
           </dd>
         </div>
         <div class="px-4 py-3.5">
-          <dt class="text-xs text-muted">Adres</dt>
+          <dt class="text-xs text-muted">Email</dt>
           <dd class="mt-1 truncate font-mono text-[13px]">{{ preview.email }}</dd>
         </div>
       </dl>
@@ -163,7 +163,7 @@ async function submit() {
         <template v-if="preview.needsPassword">
           <div>
             <label class="mb-1.5 block text-[13px] font-medium" for="inv-name"
-              >Imię i nazwisko <span class="font-normal text-muted">(opcjonalnie)</span></label
+              >Full name <span class="font-normal text-muted">(optional)</span></label
             >
             <input
               id="inv-name"
@@ -174,7 +174,7 @@ async function submit() {
           </div>
           <div>
             <label class="mb-1.5 block text-[13px] font-medium" for="inv-pass"
-              >Hasło <span class="font-normal text-muted">(min. 8 znaków)</span></label
+              >Password <span class="font-normal text-muted">(min. 8 characters)</span></label
             >
             <input
               id="inv-pass"
@@ -188,29 +188,27 @@ async function submit() {
           </div>
         </template>
         <p v-else class="border border-line bg-panel2 px-4 py-3.5 text-sm text-fg2">
-          Masz już konto na ten adres, więc wystarczy potwierdzić.
+          You already have an account with this email, so just confirm.
         </p>
         <ErrorNote :error="error" />
         <button class="btn h-[50px] w-full justify-center text-[15.5px]" :disabled="busy">
-          {{ preview.needsPassword ? 'Utwórz konto i dołącz' : 'Dołącz do organizacji' }} →
+          {{ preview.needsPassword ? 'Create account and join' : 'Join organization' }} →
         </button>
-        <p class="text-[12.5px] text-muted">Link działa jednorazowo i wygasa po 7 dniach.</p>
+        <p class="text-[12.5px] text-muted">This link works once and expires after 7 days.</p>
       </form>
     </template>
 
     <template v-else>
-      <ErrorNote :error="error ?? 'To zaproszenie jest nieprawidłowe lub wygasło.'" />
+      <ErrorNote :error="error ?? 'This invitation is invalid or has expired.'" />
       <p class="text-sm text-fg2">
-        Poproś administratora organizacji o nowe zaproszenie. Każdy link działa jednorazowo i wygasa
-        po 7 dniach.
+        Ask an organization admin for a new invitation. Each link works once and expires after 7
+        days.
       </p>
-      <router-link class="btn-ghost h-12 justify-center" to="/login"
-        >Przejdź do logowania</router-link
-      >
+      <router-link class="btn-ghost h-12 justify-center" to="/login">Go to sign in</router-link>
     </template>
 
     <template #panel>
-      <div class="eyebrow !text-ink-muted">Co zobaczysz po dołączeniu</div>
+      <div class="eyebrow !text-ink-muted">What you get after joining</div>
       <div class="grid grid-cols-2 gap-1">
         <div
           v-for="b in benefits"
@@ -223,8 +221,8 @@ async function submit() {
         </div>
       </div>
       <div class="mt-auto flex gap-8 border-t border-ink-line pt-4 text-[13.5px] text-ink-muted">
-        <span>link jednorazowy</span><span>ważny 7 dni</span
-        ><span>rola nadana przez administratora</span>
+        <span>one-time link</span><span>valid for 7 days</span
+        ><span>role assigned by an admin</span>
       </div>
     </template>
   </AuthLayout>

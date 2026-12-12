@@ -86,13 +86,11 @@ export class InvitationsService {
     try {
       await this.mailer.send({
         to: input.email,
-        subject: `Zaproszenie do organizacji ${orgName} w onemcp`,
+        subject: `Invitation to join ${orgName} on onemcp`,
         text:
-          `${inviter} zaprasza Cię do organizacji "${orgName}" w onemcp (rola: ${input.role}).\n\n` +
-          `Aby przyjąć zaproszenie, otwórz jednorazowy link (ważny 7 dni):\n${link}\n\n` +
-          `Jeśli to nie Ty go oczekiwałeś, zignoruj tę wiadomość.\n\n---\n` +
-          `${inviter} invited you to "${orgName}" on onemcp (role: ${input.role}). ` +
-          `Open the one-time link above within 7 days to accept; ignore this message if unexpected.`,
+          `${inviter} invited you to join the organization "${orgName}" on onemcp (role: ${input.role}).\n\n` +
+          `To accept, open this one-time link (valid for 7 days):\n${link}\n\n` +
+          `If you were not expecting this invitation, you can ignore this message.`,
       });
     } catch (e) {
       emailSent = false;

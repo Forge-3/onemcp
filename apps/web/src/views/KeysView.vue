@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import CopyBlock from '../components/CopyBlock.vue';
 import ErrorNote from '../components/ErrorNote.vue';
 import PageHeader from '../components/PageHeader.vue';
@@ -30,13 +30,23 @@ const error = ref<string | null>(null);
 async function load() {
   keys.value = await get<Key[]>('/v1/api-keys');
 }
-onMounted(load);
+
+/** Runs a user action and shows its failure in the error note instead of dropping it. */
+async function attempt(action: () => Promise<void>) {
+  error.value = null;
+  try {
+    await action();
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
+}
+onMounted(() => attempt(load));
 
 async function create() {
   error.value = null;
   try {
     const r = await post<{ key: string }>('/v1/api-keys', {
-      name: name.value || 'Nowy klucz',
+      name: name.value || 'New key',
       scopes: scopes.value.split(/[\s,]+/).filter(Boolean),
       ...(daily.value ? { dailyLimitUsd: daily.value } : {}),
       ...(expires.value ? { expiresInDays: expires.value } : {}),
@@ -49,47 +59,52 @@ async function create() {
   }
 }
 
-async function rotate(k: Key) {
-  const r = await post<{ key: string }>(`/v1/api-keys/${k.id}/rotate`);
-  created.value = r.key;
-  await load();
+function rotate(k: Key) {
+  return attempt(async () => {
+    const r = await post<{ key: string }>(`/v1/api-keys/${k.id}/rotate`);
+    created.value = r.key;
+    await load();
+  });
 }
 
+const activeCount = computed(() => keys.value.filter((k) => !k.revokedAt).length);
+
 async function revoke(k: Key) {
-  if (!confirm(`Unieważnić klucz „${k.name}”? Agenci używający go stracą dostęp natychmiast.`))
-    return;
-  await del(`/v1/api-keys/${k.id}`);
-  await load();
+  if (!confirm(`Revoke key "${k.name}"? Agents using it lose access immediately.`)) return;
+  await attempt(async () => {
+    await del(`/v1/api-keys/${k.id}`);
+    await load();
+  });
 }
 </script>
 
 <template>
   <PageHeader
-    title="Klucze API"
-    subtitle="Format omcp_live_…; przechowujemy tylko HMAC. Unieważnienie działa w gatewayu natychmiast (pub/sub)."
+    title="API keys"
+    subtitle="Format omcp_live_…; we store only an HMAC. Revocation takes effect in the gateway immediately (pub/sub)."
   />
   <div class="card mb-4">
-    <h2 class="card-title mb-4">Nowy klucz</h2>
+    <h2 class="card-title mb-4">New key</h2>
     <div class="grid gap-3 md:grid-cols-5">
       <div class="md:col-span-2">
-        <label class="label">Nazwa</label
-        ><input v-model="name" class="input" placeholder="np. Agent analityczny" />
+        <label class="label">Name</label
+        ><input v-model="name" class="input" placeholder="e.g. Analytics agent" />
       </div>
       <div>
         <label class="label">Scopes</label
-        ><input v-model="scopes" class="input mono" placeholder="* lub search call:nbp.*" />
+        ><input v-model="scopes" class="input mono" placeholder="* or search call:nbp.*" />
       </div>
       <div>
-        <label class="label">Limit dzienny (USD)</label
-        ><input v-model="daily" class="input" placeholder="brak" />
+        <label class="label">Daily limit (USD)</label
+        ><input v-model="daily" class="input" placeholder="none" />
       </div>
       <div>
-        <label class="label">Wygasa po (dni)</label
-        ><input v-model.number="expires" type="number" min="1" class="input" placeholder="nigdy" />
+        <label class="label">Expires after (days)</label
+        ><input v-model.number="expires" type="number" min="1" class="input" placeholder="never" />
       </div>
     </div>
     <div class="mt-3 flex items-center gap-3">
-      <button class="btn" @click="create">Utwórz klucz</button>
+      <button class="btn" @click="create">Create key</button>
       <span class="text-xs text-muted"
         >Scopes: <span class="mono">search</span>, <span class="mono">describe</span>,
         <span class="mono">call</span>, <span class="mono">call:&lt;glob&gt;</span>,
@@ -98,24 +113,24 @@ async function revoke(k: Key) {
     </div>
     <ErrorNote :error="error" class="mt-3" />
     <div v-if="created" class="mt-4 space-y-2">
-      <div class="notice-ok">Nowy klucz: skopiuj go teraz, nie pokażemy go ponownie.</div>
-      <CopyBlock title="klucz API" :code="created" />
+      <div class="notice-ok">New key: copy it now, it will not be shown again.</div>
+      <CopyBlock title="API key" :code="created" />
     </div>
   </div>
   <div class="card overflow-x-auto !p-0">
     <div class="card-head">
-      <h2 class="card-title">Klucze organizacji</h2>
-      <span class="text-xs text-muted">{{ keys.filter((k) => !k.revokedAt).length }} aktywne</span>
+      <h2 class="card-title">Organization keys</h2>
+      <span class="text-xs text-muted">{{ activeCount }} active</span>
     </div>
     <table class="tbl">
       <thead>
         <tr>
-          <th>Nazwa</th>
-          <th>Prefiks</th>
+          <th>Name</th>
+          <th>Prefix</th>
           <th>Scopes</th>
-          <th>Limit/dzień</th>
-          <th>Ostatnio użyty</th>
-          <th>Utworzony</th>
+          <th>Daily limit</th>
+          <th>Last used</th>
+          <th>Created</th>
           <th></th>
         </tr>
       </thead>
@@ -124,7 +139,7 @@ async function revoke(k: Key) {
           <td>
             <span class="flex items-center gap-2">
               <span class="mark" :class="k.revokedAt ? 'bg-line2' : 'bg-cat-lilac'" />{{ k.name }}
-              <span v-if="k.revokedAt" class="badge">unieważniony</span>
+              <span v-if="k.revokedAt" class="badge">revoked</span>
               <span v-else-if="k.env === 'test'" class="chip-info">test</span>
             </span>
           </td>
@@ -135,8 +150,8 @@ async function revoke(k: Key) {
           <td class="text-muted">{{ fmtDate(k.createdAt) }}</td>
           <td class="text-right whitespace-nowrap">
             <template v-if="!k.revokedAt">
-              <button class="btn-soft mr-1.5" @click="rotate(k)">Rotuj</button>
-              <button class="btn-danger" @click="revoke(k)">Unieważnij</button>
+              <button class="btn-soft mr-1.5" @click="rotate(k)">Rotate</button>
+              <button class="btn-danger" @click="revoke(k)">Revoke</button>
             </template>
           </td>
         </tr>

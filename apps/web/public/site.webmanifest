@@ -1,8 +1,8 @@
 {
   "name": "onemcp",
   "short_name": "onemcp",
-  "description": "Jeden endpoint MCP do wszystkich źródeł danych.",
-  "lang": "pl",
+  "description": "One MCP endpoint for every data source.",
+  "lang": "en",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#eceef1",

@@ -53,7 +53,7 @@ const firstName = computed(() => {
   return local ? local[0]!.toUpperCase() + local.slice(1) : '';
 });
 const pct = (a: number, b: number) =>
-  b ? (Math.round((a / b) * 1000) / 10).toLocaleString('pl-PL') : '0';
+  b ? (Math.round((a / b) * 1000) / 10).toLocaleString('en-US') : '0';
 const cachePct = computed(() =>
   pct(usage.value?.daily.reduce((a, d) => a + d.cached, 0) ?? 0, usage.value?.totals.calls ?? 0),
 );
@@ -81,7 +81,7 @@ const chart = computed(() => {
     days.push({
       label: day,
       value: d?.calls ?? 0,
-      sub: d ? `koszt ${d.cost} · cache ${d.cached}` : undefined,
+      sub: d ? `cost ${d.cost} · cache ${d.cached}` : undefined,
     });
   }
   return days;
@@ -90,42 +90,42 @@ const chart = computed(() => {
 
 <template>
   <PageHeader
-    :title="`Dzień dobry${firstName ? `, ${firstName}` : ''}`"
-    :subtitle="`Ostatnie 14 dni · ${session.org?.name ?? ''}${balance ? ` · tryb ${balance.mode}` : ''}`"
+    :title="`Welcome back${firstName ? `, ${firstName}` : ''}`"
+    :subtitle="`Last 14 days · ${session.org?.name ?? ''}${balance ? ` · ${balance.mode} mode` : ''}`"
   >
-    <router-link to="/playground" class="btn-ghost !px-4 !py-2">Wypróbuj w Playground</router-link>
-    <router-link to="/connect" class="btn">Podłącz agenta</router-link>
+    <router-link to="/playground" class="btn-ghost !px-4 !py-2">Try it in Playground</router-link>
+    <router-link to="/connect" class="btn">Connect agent</router-link>
   </PageHeader>
 
   <div v-if="balance?.status === 'restricted'" class="notice-warn mb-5">
-    Konto ograniczone do darmowych źródeł (ujemne saldo lub spór płatności).
+    Account limited to free sources (negative balance or payment dispute).
   </div>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <StatCard
       accent
-      label="Saldo"
+      label="Balance"
       :value="balance?.balance ?? '…'"
       :hint="
         balance
-          ? `${balance.mode}${balance.creditLimit ? ` · limit ${balance.creditLimit}` : ''} · w trakcie ${balance.held}`
+          ? `${balance.mode}${balance.creditLimit ? ` · limit ${balance.creditLimit}` : ''} · ${balance.held} held`
           : ''
       "
     />
     <StatCard
-      label="Wywołania"
-      :value="usage ? usage.totals.calls.toLocaleString('pl-PL') : '…'"
-      :hint="usage ? `cache ${cachePct} %` : ''"
+      label="Calls"
+      :value="usage ? usage.totals.calls.toLocaleString('en-US') : '…'"
+      :hint="usage ? `${cachePct}% cached` : ''"
     />
     <StatCard
-      label="Wydatki"
+      label="Spend"
       :value="usage?.totals.cost ?? '…'"
-      :hint="balance ? `dziś ${balance.today} · ten miesiąc ${balance.month}` : ''"
+      :hint="balance ? `today ${balance.today} · this month ${balance.month}` : ''"
     />
     <StatCard
-      label="Błędy"
+      label="Errors"
       :value="usage ? String(usage.totals.errors) : '…'"
-      :hint="usage ? `${errorPct} % z ${usage.totals.calls.toLocaleString('pl-PL')}` : ''"
+      :hint="usage ? `${errorPct}% of ${usage.totals.calls.toLocaleString('en-US')}` : ''"
       :tone="usage && usage.totals.errors > 0 ? 'warn' : 'muted'"
     />
   </div>
@@ -133,15 +133,15 @@ const chart = computed(() => {
   <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
     <div class="card">
       <div class="mb-3 flex items-center gap-4">
-        <h2 class="card-title flex-1">Wywołania dziennie</h2>
-        <router-link to="/usage" class="text-[13px]">Szczegóły →</router-link>
+        <h2 class="card-title flex-1">Daily calls</h2>
+        <router-link to="/usage" class="text-[13px]">Details →</router-link>
       </div>
-      <BarChart :data="chart" unit="wywołań" />
+      <BarChart :data="chart" unit="calls" />
     </div>
     <div class="card flex flex-col gap-3.5">
-      <h2 class="card-title">Najczęściej używane</h2>
+      <h2 class="card-title">Most used</h2>
       <div v-if="!usage?.byCapability.length" class="text-sm text-muted">
-        Brak wywołań. Podłącz agenta albo użyj Playground.
+        No calls yet. Connect an agent or use the Playground.
       </div>
       <div v-for="c in top" :key="c.capabilityId" class="flex flex-col gap-1.5">
         <div class="flex justify-between gap-3 text-[12.5px]">
@@ -158,17 +158,17 @@ const chart = computed(() => {
   <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
     <div class="card overflow-x-auto !p-0">
       <div class="card-head">
-        <h2 class="card-title">Ostatnie wywołania</h2>
-        <router-link to="/usage" class="text-[13px]">Zużycie →</router-link>
+        <h2 class="card-title">Recent calls</h2>
+        <router-link to="/usage" class="text-[13px]">Usage →</router-link>
       </div>
       <table class="tbl">
         <thead>
           <tr>
-            <th>Kiedy</th>
+            <th>When</th>
             <th>Capability</th>
             <th>Status</th>
-            <th class="text-right">Latencja</th>
-            <th class="text-right">Koszt</th>
+            <th class="text-right">Latency</th>
+            <th class="text-right">Cost</th>
           </tr>
         </thead>
         <tbody>
@@ -188,31 +188,31 @@ const chart = computed(() => {
             <td class="text-right font-mono text-[12.5px] tabular-nums">{{ r.cost }}</td>
           </tr>
           <tr v-if="usage && !usage.recent.length">
-            <td colspan="5" class="text-muted">Brak danych.</td>
+            <td colspan="5" class="text-muted">No data yet.</td>
           </tr>
         </tbody>
       </table>
     </div>
     <div class="flex flex-col gap-3.5 bg-ink p-6 text-[#f2f3f5]">
-      <div class="eyebrow !text-ink-muted">Kontekst Twojego agenta</div>
+      <div class="eyebrow !text-ink-muted">Your agent's context</div>
       <div class="flex items-baseline gap-2.5">
         <span class="text-[52px] leading-none font-light tracking-[-0.03em]">4</span>
-        <span class="text-sm text-[#c9cdd3]">narzędzia widzi model</span>
+        <span class="text-sm text-[#c9cdd3]">tools the model sees</span>
       </div>
       <div v-if="catalogSize" class="flex flex-col gap-1.5">
         <div class="h-2.5 bg-ink-line">
           <div class="h-2.5 bg-cat-amber" :style="{ width: `${toolShare}%` }" />
         </div>
         <div class="flex justify-between text-xs text-ink-muted">
-          <span>4 meta-narzędzia</span>
+          <span>4 meta-tools</span>
           <span
-            >{{ catalogSize.capabilities }} capabilities od
-            {{ catalogSize.providers }} dostawców</span
+            >{{ catalogSize.capabilities }} capabilities from
+            {{ catalogSize.providers }} providers</span
           >
         </div>
       </div>
       <p class="mt-auto text-[13px] leading-normal text-[#c9cdd3]">
-        Reszta katalogu nie trafia do kontekstu modelu. Agent dociąga ją przez
+        The rest of the catalog stays out of the model's context. The agent pulls it in through
         <span class="font-mono text-cat-sky">onemcp_search</span>.
       </p>
     </div>
