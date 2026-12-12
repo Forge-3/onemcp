@@ -25,7 +25,7 @@ beforeAll(async () => {
           model: r.model,
           content: first
             ? [{ type: 'tool_use', id: 'tu_1', name: 'onemcp_balance', input: {} }]
-            : [{ type: 'text', text: 'Saldo: $5.00. Źródła: onemcp · koszt $0' }],
+            : [{ type: 'text', text: 'Balance: $5.00. Sources: onemcp · cost $0' }],
           stop_reason: first ? 'tool_use' : 'end_turn',
           stop_sequence: null,
           usage: { input_tokens: 100, output_tokens: 20 },
@@ -65,7 +65,7 @@ describe('dashboard agent demo', () => {
       s.body.token,
     );
     expect(r.status).toBe(201);
-    expect(r.body.answer).toMatch(/Saldo/);
+    expect(r.body.answer).toMatch(/Balance/);
     expect(r.body.steps).toHaveLength(1);
     expect(r.body.steps[0]).toMatchObject({
       tool: 'onemcp_balance',

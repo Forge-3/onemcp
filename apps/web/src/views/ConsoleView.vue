@@ -56,12 +56,12 @@ interface Queries {
 type Tab = 'capabilities' | 'queries';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'capabilities', label: 'Capabilities' },
-  { id: 'queries', label: 'Zapytania' },
+  { id: 'queries', label: 'Queries' },
 ];
 const RANGES = [
-  { value: 7, label: '7 dni' },
-  { value: 30, label: '30 dni' },
-  { value: 90, label: '90 dni' },
+  { value: 7, label: '7 days' },
+  { value: 30, label: '30 days' },
+  { value: 90, label: '90 days' },
 ];
 const tab = ref<Tab>('capabilities');
 const days = ref(30);
@@ -125,18 +125,18 @@ const clickChart = computed(() =>
 );
 
 const title = computed(() =>
-  props.scope === 'admin' ? 'Konsola agentów (cały katalog)' : 'Konsola API (Twoje capabilities)',
+  props.scope === 'admin' ? 'Agent console (whole catalog)' : 'API console (your capabilities)',
 );
 const subtitle = computed(() =>
   props.scope === 'admin'
-    ? 'Jak agenci znajdują capabilities: wyświetlenia, kliknięcia, pozycja i trendy w całym katalogu.'
-    : 'Jak agenci znajdują Twoje API: jakie zapytania do nich prowadzą, na której pozycji i ile razy wywołali.',
+    ? 'How agents find capabilities: impressions, clicks, position and trends across the whole catalog.'
+    : 'How agents find your API: which queries lead to it, at what position, and how often they call it.',
 );
 </script>
 
 <template>
   <PageHeader :title="title" :subtitle="subtitle">
-    <SegControl v-model="days" label="Okno czasu" :options="RANGES" />
+    <SegControl v-model="days" label="Time window" :options="RANGES" />
   </PageHeader>
   <ErrorNote :error="error" class="mb-4" />
 
@@ -145,14 +145,14 @@ const subtitle = computed(() =>
     class="mb-4 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4"
   >
     <div class="kpi">
-      <div class="kpi-label">Wyświetlenia</div>
+      <div class="kpi-label">Impressions</div>
       <div class="kpi-value !text-3xl">{{ summary.impressions }}</div>
       <div class="kpi-sub" :class="trendTone(summary.impressionsTrendPct)">
         {{ fmtTrend(summary.impressionsTrendPct) }}
       </div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Kliknięcia (wywołania)</div>
+      <div class="kpi-label">Clicks (calls)</div>
       <div class="kpi-value !text-3xl">{{ summary.clicks }}</div>
       <div class="kpi-sub" :class="trendTone(summary.clicksTrendPct)">
         {{ fmtTrend(summary.clicksTrendPct) }}
@@ -161,48 +161,48 @@ const subtitle = computed(() =>
     <div class="kpi">
       <div class="kpi-label">CTR</div>
       <div class="kpi-value !text-3xl">{{ fmtPct(summary.ctrPct) }}</div>
-      <div class="kpi-sub text-muted">kliknięcia / wyświetlenia</div>
+      <div class="kpi-sub text-muted">clicks / impressions</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Średnia pozycja</div>
+      <div class="kpi-label">Avg. position</div>
       <div class="kpi-value !text-3xl">{{ fmtPosition(summary.avgPosition) }}</div>
       <div class="kpi-sub text-muted">
         <template v-if="summary.capabilities !== null"
           >{{ summary.capabilities }} capabilities</template
         >
-        <template v-else>1 = pierwszy wynik</template>
+        <template v-else>1 = top result</template>
       </div>
     </div>
   </div>
 
   <div v-if="loaded && summary && summary.impressions === 0" class="card mb-4 text-sm text-muted">
     <template v-if="scope === 'developer' && summary.capabilities === 0">
-      Twoja organizacja nie ma jeszcze konektorów. Gdy opublikujesz własne API, zobaczysz tu, jak
-      agenci je znajdują.
+      Your organization has no connectors yet. Once you publish your own API, you will see here how
+      agents find it.
     </template>
-    <template v-else>Brak wyświetleń w tym oknie.</template>
+    <template v-else>No impressions in this window.</template>
   </div>
 
   <div v-if="summary && summary.impressions > 0" class="mb-4 grid gap-4 lg:grid-cols-2">
     <div class="card">
       <h2 class="card-title mb-2 flex items-center gap-2">
-        <span class="h-2.5 w-2.5 bg-cat-sky" />Wyświetlenia dziennie
+        <span class="h-2.5 w-2.5 bg-cat-sky" />Daily impressions
       </h2>
-      <BarChart :data="chart" label="Wyświetlenia dziennie" color="#8acbf3" />
+      <BarChart :data="chart" label="Daily impressions" color="#8acbf3" />
     </div>
     <div class="card">
       <h2 class="card-title mb-2 flex items-center gap-2">
-        <span class="h-2.5 w-2.5 bg-accent" />Kliknięcia dziennie
+        <span class="h-2.5 w-2.5 bg-accent" />Daily clicks
       </h2>
-      <BarChart :data="clickChart" label="Kliknięcia dziennie" />
+      <BarChart :data="clickChart" label="Daily clicks" />
     </div>
   </div>
 
   <div class="mb-4 flex flex-wrap items-end gap-3">
-    <TabBar v-model="tab" class="flex-1" label="Widok konsoli" :tabs="TABS" />
+    <TabBar v-model="tab" class="flex-1" label="Console view" :tabs="TABS" />
     <span v-if="capability" class="chip-info flex items-center gap-2 !py-1">
-      Filtr: <span class="font-mono">{{ capability }}</span>
-      <button class="text-info hover:text-fg" aria-label="Wyczyść filtr" @click="capability = null">
+      Filter: <span class="font-mono">{{ capability }}</span>
+      <button class="text-info hover:text-fg" aria-label="Clear filter" @click="capability = null">
         <svg
           width="12"
           height="12"
@@ -219,17 +219,17 @@ const subtitle = computed(() =>
   </div>
 
   <div v-if="tab === 'capabilities'" class="card overflow-x-auto !p-0">
-    <div class="card-head"><h2 class="card-title">Capabilities w wynikach wyszukiwania</h2></div>
+    <div class="card-head"><h2 class="card-title">Capabilities in search results</h2></div>
     <table class="tbl">
       <thead>
         <tr>
           <th>Capability</th>
-          <th class="text-right">Wyświetlenia</th>
-          <th class="text-right">Kliknięcia</th>
+          <th class="text-right">Impressions</th>
+          <th class="text-right">Clicks</th>
           <th class="text-right">CTR</th>
-          <th class="text-right">Śr. pozycja</th>
-          <th class="text-right">Pozycja kliknięć</th>
-          <th class="text-right">Org</th>
+          <th class="text-right">Avg. position</th>
+          <th class="text-right">Click position</th>
+          <th class="text-right">Orgs</th>
           <th class="text-right">Trend</th>
         </tr>
       </thead>
@@ -258,32 +258,32 @@ const subtitle = computed(() =>
           </td>
         </tr>
         <tr v-if="!caps.length">
-          <td colspan="8" class="text-muted">Brak danych w tym oknie.</td>
+          <td colspan="8" class="text-muted">No data in this window.</td>
         </tr>
       </tbody>
     </table>
     <p class="px-5 py-3 text-xs text-muted">
-      Wyświetlenie = capability zwrócona w wynikach wyszukiwania. Kliknięcie = wywołanie w ciągu 10
-      minut od wyszukiwania, które ją zwróciło (ten sam klucz). Pozycja 1 to pierwszy wynik.
+      Impression = the capability was returned in search results. Click = a call within 10 minutes
+      of the search that returned it (same key). Position 1 is the top result.
     </p>
   </div>
 
   <div v-else class="card overflow-x-auto !p-0">
     <div class="card-head">
-      <h2 class="card-title">Zapytania agentów prowadzące do wyników</h2>
+      <h2 class="card-title">Agent queries that lead to results</h2>
       <label class="flex items-center gap-2 text-[13px] text-fg2">
-        <input v-model="onlyTrending" type="checkbox" class="accent-[#1738c9]" /> Tylko trendujące
+        <input v-model="onlyTrending" type="checkbox" class="accent-[#1738c9]" /> Trending only
       </label>
     </div>
     <table class="tbl">
       <thead>
         <tr>
-          <th>Zapytanie (oczyszczone)</th>
-          <th class="text-right">Wyświetlenia</th>
-          <th class="text-right">Kliknięcia</th>
+          <th>Query (sanitized)</th>
+          <th class="text-right">Impressions</th>
+          <th class="text-right">Clicks</th>
           <th class="text-right">CTR</th>
-          <th class="text-right">Śr. pozycja</th>
-          <th class="text-right">Org</th>
+          <th class="text-right">Avg. position</th>
+          <th class="text-right">Orgs</th>
           <th class="text-right">Trend</th>
         </tr>
       </thead>
@@ -291,8 +291,8 @@ const subtitle = computed(() =>
         <tr v-for="q in queries?.rows ?? []" :key="q.id">
           <td>
             {{ q.query }}
-            <span v-if="q.isNew" class="chip-ok ml-1.5">nowe</span>
-            <span v-else-if="q.trending" class="chip-warn ml-1.5">trendujące</span>
+            <span v-if="q.isNew" class="chip-ok ml-1.5">new</span>
+            <span v-else-if="q.trending" class="chip-warn ml-1.5">trending</span>
           </td>
           <td class="text-right font-mono text-[12.5px] tabular-nums">{{ q.impressions }}</td>
           <td class="text-right font-mono text-[12.5px] tabular-nums">{{ q.clicks }}</td>
@@ -308,7 +308,7 @@ const subtitle = computed(() =>
         <tr v-if="!(queries?.rows ?? []).length">
           <td colspan="7" class="text-muted">
             {{
-              onlyTrending ? 'Brak trendujących zapytań w tym oknie.' : 'Brak zapytań w tym oknie.'
+              onlyTrending ? 'No trending queries in this window.' : 'No queries in this window.'
             }}
           </td>
         </tr>
@@ -318,14 +318,14 @@ const subtitle = computed(() =>
       v-if="queries?.other && queries.other.queries > 0"
       class="border-t border-hair px-5 pt-3 text-sm text-fg2"
     >
-      Inne zapytania: {{ queries.other.queries }} ({{ queries.other.impressions }} wyświetleń,
-      {{ queries.other.clicks }} kliknięć). Tekst zapytania pokazujemy dopiero, gdy zadały je co
-      najmniej {{ queries.minOrgsForText }} różne organizacje, żeby nie ujawniać pojedynczych
-      klientów.
+      Other queries: {{ queries.other.queries }} ({{ queries.other.impressions }} impressions,
+      {{ queries.other.clicks }} clicks). Query text is shown only once at least
+      {{ queries.minOrgsForText }} different organizations have asked it, so no single customer is
+      exposed.
     </p>
     <p class="px-5 py-3 text-xs text-muted">
-      Trendujące: co najmniej 5 wyświetleń i wzrost o 50% lub więcej (druga połowa okna względem
-      pierwszej). Tekst jest oczyszczany z danych osobowych i przechowywany 90 dni.
+      Trending: at least 5 impressions and growth of 50% or more (second half of the window vs. the
+      first). Text is scrubbed of personal data and kept for 90 days.
     </p>
   </div>
 </template>

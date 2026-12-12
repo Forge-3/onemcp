@@ -2,6 +2,7 @@
   "name": "@onemcp/dsh-plugin",
   "version": "0.1.0",
   "description": "onemcp for DeepSeek Harness: the onemcp gateway as an MCP server + the `onemcp` skill",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -20,7 +21,6 @@
     "mcp",
     "onemcp"
   ],
-  "license": "MIT",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -55,5 +55,10 @@
   "bin": {
     "onemcp-dsh-install": "./scripts/install-profile.mjs"
   },
-  "dshVersion": "0.1.5-rc.3"
+  "dshVersion": "0.1.5-rc.3",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Forge-3/onemcp.git",
+    "directory": "packages/dsh-plugin"
+  }
 }

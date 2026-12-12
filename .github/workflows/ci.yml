@@ -1,5 +1,6 @@
-# CI (OMCP-002, OMCP-902). Runs on the organization's self-hosted Linux runner; job-scoped containers use
-# an isolated Docker config instead of the host's credential helpers. Gates: format, lint, build, typecheck, tests, search quality, connector manifests, dependency audit and
+# CI (OMCP-002, OMCP-902). Runs on GitHub-hosted Ubuntu runners: the repository is public, so pull requests from
+# forks must never reach a self-hosted machine. Job-scoped containers use an isolated Docker config.
+# Gates: format, lint, build, typecheck, tests, search quality, connector manifests, dependency audit and
 # the gateway SLO (k6). Weekly and on demand it also audits every dependency level.
 name: CI
 
@@ -19,8 +20,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (gitleaks, full history)
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.0 git /repo --config /repo/.gitleaks.toml --redact --no-banner
+
   check:
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       CI_SERVICE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}-check
@@ -61,7 +72,7 @@ jobs:
   slo:
     needs: check
     if: github.event_name != 'schedule'
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       CI_SERVICE_TAG: ${{ github.run_id }}-${{ github.run_attempt }}-slo
@@ -96,7 +107,7 @@ jobs:
   # of ours, so this must not block unrelated pull requests; it turns the run red so somebody looks.
   audit:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7

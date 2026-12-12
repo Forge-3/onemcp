@@ -12,11 +12,11 @@ interface Cred {
   last4: string | null;
   createdAt: string;
 }
+/** Subset of the `/v1/catalog` response that this view needs. */
 interface Connector {
   slug: string;
   name: string;
-  auth: { byok: string; credential: string | null; optional: boolean } | null;
-  homepage: string | null;
+  auth: { byok: string; credential: string | null } | null;
 }
 
 const creds = ref<Cred[]>([]);
@@ -47,10 +47,14 @@ const orphans = computed(() =>
   creds.value.filter((x) => !byokConnectors.value.some((c) => c.auth?.credential === x.name)),
 );
 const steps = [
-  { title: 'Twój klucz', text: 'wklejasz raz, przez TLS', cls: 'bg-cat-amber text-ink' },
-  { title: 'Szyfrowanie DEK', text: 'losowy klucz danych per sekret', cls: 'bg-ink-line' },
-  { title: 'DEK owinięty w KMS', text: 'klucz główny poza bazą', cls: 'bg-ink-line' },
-  { title: 'Użycie w gateway', text: 'odszyfrowany tylko na czas wywołania', cls: 'bg-accent' },
+  { title: 'Your key', text: 'pasted once, over TLS', cls: 'bg-cat-amber text-ink' },
+  { title: 'DEK encryption', text: 'a random data key per secret', cls: 'bg-ink-line' },
+  { title: 'DEK wrapped in KMS', text: 'master key kept outside the database', cls: 'bg-ink-line' },
+  {
+    title: 'Used in the gateway',
+    text: 'decrypted only for the duration of a call',
+    cls: 'bg-accent',
+  },
 ];
 const chevron = (i: number) => chevronClip(i, steps.length);
 
@@ -66,7 +70,7 @@ async function save() {
 }
 
 async function remove(c: Cred) {
-  if (!confirm(`Usunąć klucz ${c.name}?`)) return;
+  if (!confirm(`Delete key ${c.name}?`)) return;
   await del(`/v1/credentials/${c.id}`);
   await load();
 }
@@ -74,15 +78,15 @@ async function remove(c: Cred) {
 
 <template>
   <PageHeader
-    title="Własne klucze (BYOK)"
-    subtitle="Masz własną umowę z dostawcą? Podepnij klucz, nie naliczamy kosztu upstream."
+    title="Your keys (BYOK)"
+    subtitle="Have your own contract with a provider? Add your key and we won't charge the upstream cost."
   />
 
   <div class="mb-4 flex flex-col gap-4 bg-ink2 px-6 py-5 text-[#f2f3f5]">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 class="text-[15px] font-medium">Jak chronimy Twój klucz</h2>
+      <h2 class="text-[15px] font-medium">How we protect your key</h2>
       <span class="text-[12.5px] text-ink-muted"
-        >sekret nigdy nie wraca do przeglądarki, agenta ani logów</span
+        >the secret never goes back to the browser, the agent or the logs</span
       >
     </div>
     <ol class="grid gap-1 sm:grid-cols-2 xl:grid-cols-4">
@@ -102,14 +106,14 @@ async function remove(c: Cred) {
 
   <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
     <div class="card overflow-x-auto !p-0">
-      <div class="card-head"><h2 class="card-title">Źródła z obsługą własnego klucza</h2></div>
+      <div class="card-head"><h2 class="card-title">Sources that accept your own key</h2></div>
       <table class="tbl">
         <thead>
           <tr>
-            <th>Źródło</th>
-            <th>Klucz</th>
+            <th>Source</th>
+            <th>Key</th>
             <th>Status</th>
-            <th>Dodany</th>
+            <th>Added</th>
             <th></th>
           </tr>
         </thead>
@@ -125,66 +129,66 @@ async function remove(c: Cred) {
                   <span class="block">{{ c.name }}</span>
                   <span class="block text-xs text-muted">{{
                     c.auth!.byok === 'required'
-                      ? 'wymagany'
-                      : 'opcjonalny, bez niego klucz platformy'
+                      ? 'required'
+                      : 'optional, platform key used otherwise'
                   }}</span>
                 </span>
               </span>
             </td>
             <td class="font-mono text-xs">{{ c.auth!.credential }}</td>
             <td>
-              <span v-if="saved(c)" class="chip-ok">aktywny ••••{{ saved(c)!.last4 }}</span>
-              <span v-else-if="c.auth!.byok === 'required'" class="chip-warn">brak klucza</span>
-              <span v-else class="badge">klucz platformy</span>
+              <span v-if="saved(c)" class="chip-ok">active ••••{{ saved(c)!.last4 }}</span>
+              <span v-else-if="c.auth!.byok === 'required'" class="chip-warn">no key</span>
+              <span v-else class="badge">platform key</span>
             </td>
             <td class="whitespace-nowrap text-muted">
               {{ saved(c) ? fmtDate(saved(c)!.createdAt) : '' }}
             </td>
             <td class="text-right whitespace-nowrap">
-              <button v-if="saved(c)" class="btn-danger" @click="remove(saved(c)!)">Usuń</button>
-              <button v-else class="btn-soft" @click="name = c.auth!.credential!">
-                Dodaj klucz
-              </button>
+              <button v-if="saved(c)" class="btn-danger" @click="remove(saved(c)!)">Delete</button>
+              <button v-else class="btn-soft" @click="pickSource(c)">Add key</button>
             </td>
           </tr>
           <tr v-for="c in orphans" :key="c.id">
-            <td class="text-muted">(źródło niedostępne)</td>
+            <td class="text-muted">(source unavailable)</td>
             <td class="font-mono text-xs">{{ c.name }}</td>
             <td>
               <span class="chip-ok">••••{{ c.last4 }}</span>
             </td>
             <td class="text-muted">{{ fmtDate(c.createdAt) }}</td>
-            <td class="text-right"><button class="btn-danger" @click="remove(c)">Usuń</button></td>
+            <td class="text-right">
+              <button class="btn-danger" @click="remove(c)">Delete</button>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <form class="card flex flex-col gap-3.5" @submit.prevent="save">
-      <h2 class="card-title">Dodaj klucz</h2>
+      <h2 class="card-title">Add key</h2>
       <div>
-        <label class="label" for="cred-name">Źródło</label>
+        <label class="label" for="cred-name">Source</label>
         <select id="cred-name" v-model="name" class="input">
-          <option value="" disabled>wybierz…</option>
+          <option value="" disabled>choose…</option>
           <option v-for="c in byokConnectors" :key="c.slug" :value="c.auth!.credential!">
             {{ c.name }} ({{ c.auth!.credential }})
           </option>
         </select>
       </div>
       <div>
-        <label class="label" for="cred-secret">Klucz API dostawcy</label>
+        <label class="label" for="cred-secret">Provider API key</label>
         <input
           id="cred-secret"
           v-model="secret"
           class="input font-mono"
           type="password"
           autocomplete="off"
-          placeholder="wklej klucz"
+          placeholder="paste the key"
         />
       </div>
       <ErrorNote :error="error" />
       <button class="btn mt-auto h-11 justify-center" :disabled="!name || secret.length < 4">
-        Zapisz zaszyfrowany
+        Save encrypted
       </button>
     </form>
   </div>

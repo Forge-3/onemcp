@@ -1,0 +1,12 @@
+# Secret scanning (scripts/export-public.sh and CI). Default gitleaks rules, minus test fixtures and
+# example env files whose values are dummies or empty.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "test fixtures and env examples"
+paths = [
+  '''(^|/)[^/]+\.(e2e\.)?test\.(ts|mjs)$''',
+  '''(^|/)\.env(\.[a-z]+)?\.example$''',
+  '''(^|/)node_modules/''',
+]

@@ -19,6 +19,7 @@ const lowBal = ref('');
 const error = ref<string | null>(null);
 const saved = ref(false);
 
+/** API returns formatted USD amounts ("$1,000.00"); the inputs take plain numbers. */
 const strip = (v: string | null) => (v ? v.replace('$', '').replace(/,/g, '') : '');
 onMounted(async () => {
   const p = await get<Policy>('/v1/policies');
@@ -50,52 +51,52 @@ async function save() {
 
 <template>
   <PageHeader
-    title="Polityki i limity"
-    subtitle="Kontrola dla instytucji regulowanych: które źródła są dozwolone i ile agent może wydać. Zmiany działają w gatewayu w ciągu sekund."
+    title="Policies & limits"
+    subtitle="Controls for regulated institutions: which sources are allowed and how much an agent can spend. Changes reach the gateway within seconds."
   >
-    <button class="btn" @click="save">Zapisz</button>
+    <button class="btn" @click="save">Save</button>
   </PageHeader>
   <ErrorNote :error="error" class="mb-4" />
   <div v-if="saved" class="notice-ok mb-4" role="status">
-    Zapisano. Gateway odświeżył politykę (pub/sub).
+    Saved. The gateway refreshed the policy (pub/sub).
   </div>
   <div class="grid gap-4 lg:grid-cols-2">
     <div class="card">
       <h2 class="card-title mb-4 flex items-center gap-2">
-        <span class="mark bg-cat-lilac" />Źródła
+        <span class="mark bg-cat-lilac" />Sources
       </h2>
-      <label class="label">Allowlista capabilities (pusta = wszystko)</label>
+      <label class="label">Capability allowlist (empty = all)</label>
       <textarea
         v-model="allow"
         rows="6"
         class="input mono"
         placeholder="nbp.*&#10;frankfurter.*&#10;gleif.lei.*"
       />
-      <label class="label mt-4">Denylista (ma pierwszeństwo)</label>
+      <label class="label mt-4">Denylist (takes precedence)</label>
       <textarea v-model="deny" rows="6" class="input mono" placeholder="wikipedia.*" />
       <p class="mt-2 text-xs text-muted">
-        Glob: <span class="mono">*</span> dopasowuje dowolny ciąg, np.
-        <span class="mono">etherscan.account.*</span>. Zablokowane źródła znikają z wyników
-        onemcp_search.
+        Glob: <span class="mono">*</span> matches any string, e.g.
+        <span class="mono">etherscan.account.*</span>. Denied sources disappear from onemcp_search
+        results.
       </p>
     </div>
     <div class="card space-y-4">
-      <h2 class="card-title flex items-center gap-2"><span class="mark bg-cat-pink" />Budżet</h2>
+      <h2 class="card-title flex items-center gap-2"><span class="mark bg-cat-pink" />Budget</h2>
       <div>
-        <label class="label">Limit dzienny org (USD)</label
-        ><input v-model="daily" class="input" placeholder="brak" />
+        <label class="label">Organization daily limit (USD)</label
+        ><input v-model="daily" class="input" placeholder="none" />
       </div>
       <div>
-        <label class="label">Limit miesięczny org (USD)</label
-        ><input v-model="monthly" class="input" placeholder="brak" />
+        <label class="label">Organization monthly limit (USD)</label
+        ><input v-model="monthly" class="input" placeholder="none" />
       </div>
       <div>
-        <label class="label">Alert niskiego salda (USD)</label
-        ><input v-model="lowBal" class="input" placeholder="brak" />
+        <label class="label">Low balance alert (USD)</label
+        ><input v-model="lowBal" class="input" placeholder="none" />
       </div>
       <p class="text-xs text-muted">
-        Przekroczenie limitu → błąd <span class="mono">BUDGET_EXCEEDED</span> dla agenta. Limity per
-        klucz ustawisz w „Klucze API”.
+        Exceeding a limit → <span class="mono">BUDGET_EXCEEDED</span> error for the agent. Set
+        per-key limits under "API keys".
       </p>
     </div>
   </div>

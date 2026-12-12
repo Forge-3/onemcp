@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>onemcp · MCP gateway: one endpoint for every data source</title>
+    <meta
+      name="description"
+      content="One MCP server instead of dozens: FX rates, company registries, on-chain data and more. Your agent sees 4 tools and you pay from one balance, with audit."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1738c9" />
+    <link rel="canonical" href="https://onemcp.org/en/" />
+    <link rel="alternate" hreflang="pl" href="https://onemcp.org/" />
+    <link rel="alternate" hreflang="en" href="https://onemcp.org/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://onemcp.org/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="onemcp" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="pl_PL" />
+    <meta property="og:url" content="https://onemcp.org/en/" />
+    <meta property="og:title" content="onemcp · MCP gateway: one endpoint for every data source" />
+    <meta
+      property="og:description"
+      content="Your agent sees 4 tools instead of hundreds of schemas. One balance, policies and audit."
+    />
+    <meta property="og:image" content="https://onemcp.org/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="onemcp: Four tools. Every data source." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="onemcp · MCP gateway: one endpoint for every data source" />
+    <meta
+      name="twitter:description"
+      content="Your agent sees 4 tools instead of hundreds of schemas. One balance, policies and audit."
+    />
+    <meta name="twitter:image" content="https://onemcp.org/og.png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="text/markdown" href="/en/index.md" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://onemcp.org/#org",
+            "name": "onemcp",
+            "url": "https://onemcp.org/",
+            "logo": "https://onemcp.org/icon-512.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://onemcp.org/#website",
+            "name": "onemcp",
+            "url": "https://onemcp.org/",
+            "inLanguage": ["pl-PL", "en-US"],
+            "publisher": {
+              "@id": "https://onemcp.org/#org"
+            }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://onemcp.org/en/#webpage",
+            "url": "https://onemcp.org/en/",
+            "name": "onemcp · MCP gateway: one endpoint for every data source",
+            "inLanguage": "en-US",
+            "isPartOf": {
+              "@id": "https://onemcp.org/#website"
+            },
+            "about": {
+              "@id": "https://onemcp.org/#software"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://onemcp.org/#software",
+            "name": "onemcp",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "description": "MCP gateway and data source catalog for AI agents: capability search, one balance, access policies and audit.",
+            "url": "https://onemcp.org/en/",
+            "publisher": {
+              "@id": "https://onemcp.org/#org"
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" id="top">
+      <div class="wrap nav-row">
+        <a href="/en/" class="logo" aria-label="onemcp, home">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M3 7 L13 3 V25 L3 21 Z" fill="var(--accent)" />
+            <path d="M15 10 L25 6 V22 L15 26 Z" fill="var(--ink)" />
+          </svg>
+          <span>onemcp</span>
+        </a>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+          data-nav-toggle
+        >
+          Menu
+        </button>
+        <nav class="nav-menu" id="nav-menu" aria-label="Main">
+          <div class="nav-links">
+            <a href="#how">How it works</a>
+            <a href="#catalog">Catalog</a>
+            <a href="#security">Security</a>
+            <a href="#pricing">Pricing</a>
+          </div>
+          <a href="/" class="nav-lang" hreflang="pl" lang="pl" aria-label="Polski (PL)">PL</a>
+          <a href="/app/login" class="nav-login">Log in</a>
+          <a href="/app/login" class="btn btn-dark">Get an API key</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="wrap hero-row">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="tick" style="--c: var(--accent)"></span>
+              MCP gateway · source catalog · one balance
+            </div>
+            <h1>One endpoint.<br />Every data source<br />for your agent.</h1>
+            <p class="lead">
+              onemcp is <b>OpenRouter for data</b>. Your agent says what it needs. We find the right
+              API, MCP server or registry, call it safely, charge it to one balance and return only
+              the fields it asked for.
+            </p>
+            <div class="actions">
+              <a href="/app/login" class="btn btn-accent">Get an API key</a>
+              <a href="#catalog" class="btn btn-outline">Browse the catalog →</a>
+            </div>
+            <div class="clients">
+              <div class="label">Works with MCP clients</div>
+              <div class="chips">
+                <span>Claude Code</span><span>Cursor</span><span>Claude Desktop</span
+                ><span>DeepSeek Harness</span><span>MCP Inspector</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- router infographic, wide screens -->
+          <div class="router" aria-hidden="true">
+            <svg width="672" height="620" viewBox="0 0 672 620" class="router-bg">
+              <polygon points="420,0 672,0 672,170 420,262" fill="#F7BD62" opacity="0.45" />
+              <polygon points="0,480 200,404 200,620 0,620" fill="#B4B2F4" opacity="0.5" />
+              <g fill="none" stroke="#1738C9" stroke-width="1.5">
+                <path d="M174 176 C 205 176, 205 284, 236 284" />
+                <path d="M174 248 C 205 248, 205 284, 236 284" />
+                <path d="M174 320 C 205 320, 205 284, 236 284" />
+                <path d="M174 392 C 205 392, 205 284, 236 284" />
+              </g>
+              <g fill="none" stroke="#1C1E21" stroke-opacity="0.35" stroke-width="1.25">
+                <path d="M436 284 C 467 284, 467 79, 498 79" />
+                <path d="M436 284 C 467 284, 467 141, 498 141" />
+                <path d="M436 284 C 467 284, 467 203, 498 203" />
+                <path d="M436 284 C 467 284, 467 265, 498 265" />
+                <path d="M436 284 C 467 284, 467 327, 498 327" />
+                <path d="M436 284 C 467 284, 467 389, 498 389" />
+                <path d="M436 284 C 467 284, 467 451, 498 451" />
+                <path d="M436 284 C 467 284, 467 513, 498 513" />
+              </g>
+              <circle cx="236" cy="284" r="4" fill="#1738C9" />
+              <circle cx="436" cy="284" r="4" fill="#1C1E21" />
+            </svg>
+            <div class="r-label" style="left: 24px; top: 112px">AGENTS</div>
+            <div class="r-label" style="left: 236px; top: 112px">ONEMCP</div>
+            <div class="r-label" style="left: 498px; top: 28px">SOURCES</div>
+            <div class="r-agents">
+              <div><b>Claude Code</b><small>HTTP · MCP</small></div>
+              <div><b>Cursor</b><small>HTTP · MCP</small></div>
+              <div><b>Claude Desktop</b><small>stdio · @onemcp/cli</small></div>
+              <div><b>DeepSeek Harness</b><small>chat plugin</small></div>
+            </div>
+            <div class="r-core">
+              <div class="r-core-head">
+                <svg width="18" height="18" viewBox="0 0 28 28">
+                  <path d="M3 7 L13 3 V25 L3 21 Z" fill="#8ACBF3" />
+                  <path d="M15 10 L25 6 V22 L15 26 Z" fill="#F2F3F5" />
+                </svg>
+                onemcp
+              </div>
+              <div class="r-tools">
+                <span><i class="tick" style="--c: var(--sky)"></i>onemcp_search</span>
+                <span><i class="tick" style="--c: var(--lilac)"></i>onemcp_describe</span>
+                <span><i class="tick" style="--c: var(--amber)"></i>onemcp_call</span>
+                <span><i class="tick" style="--c: var(--pink)"></i>onemcp_balance</span>
+              </div>
+              <div class="r-core-foot">
+                1 endpoint · 1 key · 1 balance<br />policies · cache · audit
+              </div>
+            </div>
+            <div class="r-reply">
+              <div>← response to the agent</div>
+              <pre>
+{ "data": { "usd": 4123.51 },
+  "meta": { "cost": "$0.0002",
+    "latency_ms": 143 },
+  "untrusted": true }</pre>
+            </div>
+            <div class="r-sources">
+              <div><i class="tick" style="--c: var(--amber)"></i>CoinGecko<small>free</small></div>
+              <div><i class="tick" style="--c: var(--amber)"></i>Etherscan<small>$</small></div>
+              <div>
+                <i class="tick" style="--c: var(--amber)"></i>Ethereum RPC<small>free</small>
+              </div>
+              <div><i class="tick" style="--c: var(--sky)"></i>NBP<small>free</small></div>
+              <div><i class="tick" style="--c: var(--lilac)"></i>KRS<small>free</small></div>
+              <div><i class="tick" style="--c: var(--lilac)"></i>GLEIF<small>free</small></div>
+              <div><i class="tick" style="--c: var(--pink)"></i>Open-Meteo<small>free</small></div>
+              <div><i class="tick" style="--c: var(--pink)"></i>Wikipedia<small>free</small></div>
+              <p>+ DefiLlama, Frankfurter (ECB), CoinGecko Pro and more</p>
+            </div>
+          </div>
+
+          <!-- router infographic, narrow screens -->
+          <div class="router-compact" aria-hidden="true">
+            <svg class="rc-shape" viewBox="0 0 138 120" preserveAspectRatio="none">
+              <polygon points="0,0 138,0 138,70 0,120" fill="#F7BD62" opacity="0.45" />
+            </svg>
+            <div class="r-label">AGENTS</div>
+            <div class="rc-agents">
+              <span>Claude Code</span><span>Cursor</span><span>Claude Desktop</span
+              ><span>DeepSeek Harness</span>
+            </div>
+            <div class="rc-line" style="background: var(--accent)"></div>
+            <div class="rc-core">
+              <b>onemcp</b>
+              <span><i class="tick" style="--c: var(--sky)"></i>search</span>
+              <span><i class="tick" style="--c: var(--lilac)"></i>describe</span>
+              <span><i class="tick" style="--c: var(--amber)"></i>call</span>
+              <span><i class="tick" style="--c: var(--pink)"></i>balance</span>
+            </div>
+            <div class="rc-line" style="background: var(--ink); opacity: 0.4"></div>
+            <div class="r-label">SOURCES</div>
+            <div class="rc-sources">
+              <span>CoinGecko</span><span>Etherscan</span><span>Ethereum RPC</span><span>NBP</span
+              ><span>KRS</span><span>GLEIF</span><span>Open-Meteo</span><span>and more</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="stats">
+        <div class="wrap">
+          <div class="stats-grid">
+            <div><strong>4</strong><span>meta-tools instead of hundreds</span></div>
+            <div>
+              <strong>{{catalog.capabilities}}</strong><span>capabilities in the catalog</span>
+            </div>
+            <div><strong>{{catalog.connectors}}</strong><span>no-code connectors</span></div>
+            <div><strong>≈7 ms</strong><span>gateway overhead, p95</span></div>
+            <div><strong>1.0</strong><span>search recall@5, PL/EN</span></div>
+          </div>
+          <p class="footnote">
+            Internal MVP measurements: gateway benchmark and a set of 65 test queries.
+          </p>
+        </div>
+      </section>
+
+      <!-- PROBLEM -->
+      <section class="problem">
+        <div class="wrap">
+          <div class="kicker">Why onemcp</div>
+          <svg class="problem-mark" width="30" height="30" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M3 7 L13 3 V25 L3 21 Z" fill="#1C1E21" />
+            <path d="M15 10 L25 6 V22 L15 26 Z" fill="#1C1E21" opacity="0.55" />
+          </svg>
+          <h2>An agent with twenty MCP servers pays in tokens before it does anything.</h2>
+          <ol class="problem-grid">
+            <li>
+              <div class="num"><span class="tick" style="--c: var(--ink)"></span>01</div>
+              <p>
+                <b>Context explosion.</b> Every server loads all its tools with full schemas into
+                the model. Cost and latency go up, accuracy goes down.
+              </p>
+            </li>
+            <li>
+              <div class="num"><span class="tick" style="--c: var(--ink)"></span>02</div>
+              <p>
+                <b>Most sources have no MCP.</b> APIs without a server or docs, websites without an
+                API. Every team writes the same integrations.
+              </p>
+            </li>
+            <li>
+              <div class="num"><span class="tick" style="--c: var(--ink)"></span>03</div>
+              <p>
+                <b>Eight sources, eight invoices.</b> Separate accounts, keys, limits and billing
+                with every paid data provider.
+              </p>
+            </li>
+            <li>
+              <div class="num"><span class="tick" style="--c: var(--ink)"></span>04</div>
+              <p>
+                <b>Compliance says no.</b> A bank won't let an agent reach any server on the
+                internet without controls, isolation and audit.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section class="how dark" id="how">
+        <div class="wrap">
+          <div class="kicker">How it works</div>
+          <div class="split-head">
+            <h2>Four tools<br />instead of hundreds.</h2>
+            <p>
+              The agent doesn't get the whole catalog. It gets four meta-tools whose descriptions
+              fit in under 600 tokens, and pulls in only what it needs at the moment.
+            </p>
+          </div>
+          <div class="tools">
+            <article>
+              <div class="step">01 →</div>
+              <h3><i class="tick" style="--c: var(--sky)"></i>onemcp_search</h3>
+              <p>
+                Finds capabilities that match the need, in any language. Returns short cards instead
+                of schemas.
+              </p>
+              <code>"EUR to PLN rate" → nbp.rates.current · free</code>
+            </article>
+            <article>
+              <div class="step">02 →</div>
+              <h3><i class="tick" style="--c: var(--lilac)"></i>onemcp_describe</h3>
+              <p>The full input schema, only when the arguments on the card are not enough.</p>
+              <code>ids: ["etherscan.gas.oracle"]</code>
+            </article>
+            <article>
+              <div class="step">03 →</div>
+              <h3><i class="tick" style="--c: var(--amber)"></i>onemcp_call</h3>
+              <p>
+                Calls the source through the gateway and trims the response to the fields and token
+                limit you asked for.
+              </p>
+              <code>fields: ["ethereum.usd"] · max_tokens: 800</code>
+            </article>
+            <article>
+              <div class="step">04 →</div>
+              <h3><i class="tick" style="--c: var(--pink)"></i>onemcp_balance</h3>
+              <p>
+                Balance, today's spend and limits: the agent knows what it can afford before it
+                pays.
+              </p>
+              <code>→ balance "$12.40" · today "$0.31"</code>
+            </article>
+          </div>
+
+          <div class="pipe-head">
+            <h3>The path of one <code>onemcp_call</code></h3>
+            <span>gateway overhead p95 ≈ 7 ms per paid call</span>
+          </div>
+          <ol class="pipeline">
+            <li class="first">
+              <small>01</small><b>Authentication</b><span>API key (HMAC) or OAuth 2.1</span>
+            </li>
+            <li><small>02</small><b>Policies</b><span>allow/deny, scopes, RPS limits</span></li>
+            <li>
+              <small>03</small><b>Reservation</b><span>amount held in Redis before the call</span>
+            </li>
+            <li><small>04</small><b>Upstream</b><span>SSRF guard, DNS pinning, cache</span></li>
+            <li>
+              <small>05</small><b>Shaping</b><span>field projection, max_tokens, cursor</span>
+            </li>
+            <li><small>06</small><b>Settlement</b><span>double-entry ledger, append-only</span></li>
+            <li class="last">
+              <small>07</small><b>Response</b
+              ><span>untrusted envelope: data, not instructions</span>
+            </li>
+          </ol>
+
+          <div class="code-pair">
+            <figure>
+              <figcaption><span>→ the agent calls</span><code>onemcp_call</code></figcaption>
+              <pre><code>{
+  <i class="k">"id"</i>: <i class="s">"coingecko.price.simple"</i>,
+  <i class="k">"args"</i>: { <i class="k">"ids"</i>: <i class="s">"ethereum"</i>, <i class="k">"vs_currencies"</i>: <i class="s">"usd"</i> },
+  <i class="k">"fields"</i>: [<i class="s">"ethereum.usd"</i>],
+  <i class="k">"max_tokens"</i>: <i class="n">800</i>
+}</code></pre>
+            </figure>
+            <figure>
+              <figcaption>
+                <span>← the agent gets only what it asked for</span><code>143 ms</code>
+              </figcaption>
+              <pre><code>{
+  <i class="k">"data"</i>: { <i class="k">"ethereum"</i>: { <i class="k">"usd"</i>: <i class="n">4123.51</i> } },
+  <i class="k">"meta"</i>: { <i class="k">"cost"</i>: <i class="s">"$0.0002"</i>, <i class="k">"cached"</i>: <i class="n">false</i>,
+            <i class="k">"source"</i>: <i class="s">"coingecko"</i> },
+  <i class="k">"untrusted"</i>: <i class="n">true</i>
+}</code></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPENROUTER ANALOGY -->
+      <section class="analogy">
+        <div class="wrap analogy-row">
+          <div class="analogy-copy">
+            <div class="kicker">OpenRouter for data</div>
+            <h2>What OpenRouter is for models, onemcp is for data.</h2>
+            <p>
+              One connection, one balance, one set of policies, and underneath as many APIs, MCP
+              servers, registries and websites as you need.
+            </p>
+            <div class="bars">
+              <div class="label">Tools in the agent's context</div>
+              <div class="bar">
+                <div class="bar-cap">
+                  <span>{{catalog.connectors}} separate MCP servers</span
+                  ><code>{{catalog.capabilities}} tools · full schemas</code>
+                </div>
+                <div class="bar-fill" style="background: var(--ink)"></div>
+              </div>
+              <div class="bar">
+                <div class="bar-cap"><span>onemcp</span><code>4 tools · &lt; 600 tokens</code></div>
+                <div class="bar-fill" style="background: var(--accent); width: 9.3%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="compare" role="table" aria-label="OpenRouter and onemcp">
+            <div class="compare-row compare-head" role="row">
+              <span role="columnheader"><span class="sr-only">Feature</span></span>
+              <span role="columnheader">OpenRouter · AI models</span>
+              <span role="columnheader">onemcp · data and tools</span>
+            </div>
+            <div class="compare-row" role="row">
+              <b role="rowheader">One interface</b><span role="cell">one API for many models</span
+              ><span role="cell"
+                >one MCP endpoint for APIs, MCP servers, registries and sites without an API</span
+              >
+            </div>
+            <div class="compare-row" role="row">
+              <b role="rowheader">Provider choice</b
+              ><span role="cell">routing and fallback between providers</span
+              ><span role="cell">capability search picks the source for the agent's question</span>
+            </div>
+            <div class="compare-row" role="row">
+              <b role="rowheader">Payments</b><span role="cell">credits for any model</span
+              ><span role="cell">one balance for any source: prepaid or a monthly invoice</span>
+            </div>
+            <div class="compare-row" role="row">
+              <b role="rowheader">Your own keys</b><span role="cell">BYOK for model providers</span
+              ><span role="cell"
+                >BYOK with envelope encryption for your contracts with data providers</span
+              >
+            </div>
+            <div class="compare-row" role="row">
+              <b role="rowheader">Control</b><span role="cell">data policies for prompts</span
+              ><span role="cell">per-organization source allowlists, spend limits, audit log</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURES -->
+      <section class="features surface">
+        <div class="wrap">
+          <h2>Everything an agent working with data needs.</h2>
+          <div class="feature-grid">
+            <article>
+              <div class="feature-art stack">
+                <div class="search">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-4-4" />
+                  </svg>
+                  euro rate yesterday
+                </div>
+                <div class="row mono">
+                  <span>nbp.rates.on_date</span><span class="dim">free</span>
+                </div>
+                <div class="row mono">
+                  <span>frankfurter.fx.historical</span><span class="dim">free</span>
+                </div>
+              </div>
+              <h3>Capability search</h3>
+              <p>
+                Hybrid full-text and vector search in Polish and English. Cards of 40–80 tokens
+                instead of full schemas.
+              </p>
+            </article>
+            <article>
+              <div class="feature-art manifest">
+                <div class="formats">
+                  <span style="background: var(--sky)">OpenAPI</span
+                  ><span style="background: var(--lilac)">HAR</span
+                  ><span style="background: var(--amber)">MCP</span
+                  ><span style="background: var(--pink)">WWW</span>
+                </div>
+                <span>→</span>
+                <pre>
+id: nbp
+name: NBP
+capabilities:
+  - id: nbp.rates.current
+    cost: free</pre>
+              </div>
+              <h3>No-code connectors</h3>
+              <p>
+                A declarative manifest instead of an integration. Connector Studio drafts it from
+                OpenAPI, a HAR recording, an MCP server or a website, and a human approves it.
+              </p>
+            </article>
+            <article>
+              <div class="feature-art stack mono">
+                <div class="row"><span>Stripe top-up</span><span class="ok">+$25.00</span></div>
+                <div class="row"><span>coingecko.price.simple</span><span>−$0.0002</span></div>
+                <div class="row"><span>etherscan.gas.oracle</span><span>−$0.0004</span></div>
+                <div class="row"><span>nbp.rates.current · cache</span><span>$0</span></div>
+              </div>
+              <h3>One balance</h3>
+              <p>
+                Prepaid through Stripe or a monthly invoice. Source cost and margin per call,
+                visible in the response. Bring your own keys (BYOK) welcome.
+              </p>
+            </article>
+            <article>
+              <div class="feature-art stack mono">
+                <div class="row start"><span class="ok w">allow</span><span>nbp.*</span></div>
+                <div class="row start"><span class="ok w">allow</span><span>gleif.lei.*</span></div>
+                <div class="row start">
+                  <span class="bad w">deny</span><span>etherscan.account.*</span>
+                </div>
+                <div class="row start"><span class="w">limit</span><span>$5.00 / day</span></div>
+              </div>
+              <h3>Control and audit</h3>
+              <p>
+                Per-organization source allowlists, spend and request limits, a hash-chained audit
+                log. Every external response is marked untrusted.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATALOG -->
+      <section class="catalog" id="catalog">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2>Source catalog</h2>
+              <p>
+                {{catalog.connectors}} connectors · {{catalog.capabilities}} capabilities · a new
+                source in minutes, not days
+              </p>
+            </div>
+            <a href="/app/catalog" class="link">See the full catalog →</a>
+          </div>
+          <div class="filters" role="group" aria-label="Filter the catalog">
+            <button type="button" aria-pressed="true" data-filter="all">All</button>
+            <button type="button" aria-pressed="false" data-filter="crypto">
+              <i class="tick" style="--c: var(--amber)"></i>Crypto and on-chain
+            </button>
+            <button type="button" aria-pressed="false" data-filter="fin">
+              <i class="tick" style="--c: var(--sky)"></i>Finance and FX
+            </button>
+            <button type="button" aria-pressed="false" data-filter="reg">
+              <i class="tick" style="--c: var(--lilac)"></i>Company registries
+            </button>
+            <button type="button" aria-pressed="false" data-filter="gen">
+              <i class="tick" style="--c: var(--pink)"></i>Knowledge and weather
+            </button>
+          </div>
+          <ul class="cards">
+            <li data-cat="crypto" style="--c: var(--amber)">
+              <h3>CoinGecko</h3>
+              <p>Crypto and on-chain · prices, markets</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:coingecko}}</div>
+                <code>price.simple</code><em>free</em>
+              </div>
+            </li>
+            <li data-cat="crypto" style="--c: var(--amber)">
+              <h3>Etherscan</h3>
+              <p>Crypto and on-chain · accounts, gas</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:etherscan}}</div>
+                <code>gas.oracle</code><em>BYOK</em>
+              </div>
+            </li>
+            <li data-cat="crypto" style="--c: var(--amber)">
+              <h3>Ethereum RPC</h3>
+              <p>Crypto and on-chain · blocks, tx</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:ethereum_rpc}}</div>
+                <code>block.latest</code><em>free</em>
+              </div>
+            </li>
+            <li data-cat="crypto" style="--c: var(--amber)">
+              <h3>DefiLlama</h3>
+              <p>Crypto and on-chain · TVL</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:defillama}}</div>
+                <code>protocol.tvl</code><em>free</em>
+              </div>
+            </li>
+            <li data-cat="fin" style="--c: var(--sky)">
+              <h3>NBP</h3>
+              <p>Finance · Polish FX rates, gold</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:nbp}}</div>
+                <code>rates.current</code><em>free</em>
+              </div>
+            </li>
+            <li data-cat="fin" style="--c: var(--sky)">
+              <h3>Frankfurter (ECB)</h3>
+              <p>Finance · reference rates</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:frankfurter}}</div>
+                <code>fx.latest</code><em>free</em>
+              </div>
+            </li>
+            <li data-cat="reg" style="--c: var(--lilac)">
+              <h3>KRS</h3>
+              <p>Registries · Polish companies</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:krs}}</div>
+                <code>company.summary</code><em>free</em>
+              </div>
+            </li>
+            <li data-cat="reg" style="--c: var(--lilac)">
+              <h3>GLEIF</h3>
+              <p>Registries · LEI identifiers</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:gleif}}</div>
+                <code>lei.search</code><em>free</em>
+              </div>
+            </li>
+            <li data-cat="gen" style="--c: var(--pink)">
+              <h3>Open-Meteo</h3>
+              <p>Weather · forecasts and history</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:open_meteo}}</div>
+                <code>weather.forecast</code><em>free</em>
+              </div>
+            </li>
+            <li data-cat="gen" style="--c: var(--pink)">
+              <h3>Wikipedia</h3>
+              <p>Knowledge · articles and summaries</p>
+              <div class="card-foot">
+                <div><small>capabilities</small>{{catalog.count:wikipedia}}</div>
+                <code>page.summary</code><em>free</em>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PERSONAS -->
+      <section class="personas surface">
+        <div class="wrap">
+          <h2>Who it is for</h2>
+          <div class="persona-grid">
+            <article>
+              <h3 style="--c: var(--sky)">→ Agent developers</h3>
+              <p>Give an agent access to many sources quickly, without writing integrations.</p>
+              <ul>
+                <li>↳ one MCP endpoint</li>
+                <li>↳ free tier and prepaid</li>
+                <li>↳ ready-made connectors</li>
+              </ul>
+            </article>
+            <article>
+              <h3 style="--c: var(--amber)">→ Fintech and data teams</h3>
+              <p>On-chain and market data from many paid APIs, with low latency.</p>
+              <ul>
+                <li>↳ one balance instead of eight invoices</li>
+                <li>↳ cache and SLOs</li>
+                <li>↳ BYOK for your own contracts</li>
+              </ul>
+            </article>
+            <article>
+              <h3 style="--c: var(--lilac)">→ Banks and regulated institutions</h3>
+              <p>
+                Control, audit, isolation and data in the EU before an agent touches production.
+              </p>
+              <ul>
+                <li>↳ per-organization source allowlists</li>
+                <li>↳ audit log, SSO, invoicing</li>
+                <li>↳ on-prem install (planned)</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- START -->
+      <section class="start">
+        <div class="wrap">
+          <h2>Start in three steps</h2>
+          <ol class="start-grid">
+            <li>
+              <h3><span>1</span>Create an organization</h3>
+              <p>Account, team and roles from day one. Test mode without a card.</p>
+              <div class="mock" aria-hidden="true">
+                <div class="mock-input">you@company.com</div>
+                <div class="mock-btn">Create account</div>
+              </div>
+            </li>
+            <li>
+              <h3><span>2</span>Top up your balance</h3>
+              <p>Stripe Checkout or a monthly invoice. The balance works with every source.</p>
+              <div class="mock mock-amounts" aria-hidden="true">
+                <span>$10</span><span class="on">$25</span><span>$100</span>
+              </div>
+            </li>
+            <li>
+              <h3><span>3</span>Connect your agent</h3>
+              <p>
+                One command in Claude Code, Cursor or Claude Desktop. You will find the URL and key
+                in the console.
+              </p>
+              <pre class="term">
+claude mcp add --transport http onemcp \
+  "$ONEMCP_URL/mcp" \
+  --header "Authorization: Bearer $KEY"</pre>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- SECURITY -->
+      <section class="security" id="security">
+        <div class="wrap security-row">
+          <div class="security-copy">
+            <div class="kicker">Security and compliance</div>
+            <h2>Security that passes a bank's audit.</h2>
+            <dl class="security-grid">
+              <div>
+                <dt>Tenant isolation</dt>
+                <dd>Postgres RLS on every organization query.</dd>
+              </div>
+              <div>
+                <dt>Controlled egress</dt>
+                <dd>SSRF guard with DNS pinning, no private addresses.</dd>
+              </div>
+              <div>
+                <dt>Keys and secrets</dt>
+                <dd>API keys stored as HMAC + pepper, BYOK with envelope encryption.</dd>
+              </div>
+              <div>
+                <dt>A tamper-evident audit log</dt>
+                <dd>Append-only with a hash chain. A correction is a new entry.</dd>
+              </div>
+              <div>
+                <dt>Standard authorization</dt>
+                <dd>OAuth 2.1 with PKCE and DCR for MCP clients.</dd>
+              </div>
+              <div>
+                <dt>External content is data</dt>
+                <dd>Every response comes in an untrusted envelope, never as instructions.</dd>
+              </div>
+            </dl>
+          </div>
+          <svg class="iso" viewBox="0 0 560 440" aria-hidden="true">
+            <defs>
+              <g id="block">
+                <polygon points="0,-44 76,0 0,44 -76,0" fill="#F4F7FF" />
+                <polygon points="-76,0 0,44 0,72 -76,28" fill="#C9D6F5" />
+                <polygon points="76,0 0,44 0,72 76,28" fill="#9FB3EA" />
+              </g>
+            </defs>
+            <g
+              font-family="Geist Mono Variable, monospace"
+              font-size="12"
+              text-anchor="middle"
+              fill="#1C3AB8"
+            >
+              <g transform="translate(280 70)">
+                <use href="#block" />
+                <text y="4">RLS</text>
+              </g>
+              <g transform="translate(180 128)">
+                <use href="#block" />
+                <text y="4">SSRF guard</text>
+              </g>
+              <g transform="translate(380 128)">
+                <use href="#block" />
+                <text y="4">HMAC + pepper</text>
+              </g>
+              <g transform="translate(80 186)">
+                <use href="#block" />
+                <text y="4">OAuth 2.1</text>
+              </g>
+              <g transform="translate(280 186)">
+                <polygon points="0,-44 76,0 0,44 -76,0" fill="#F7BD62" />
+                <polygon points="-76,0 0,44 0,72 -76,28" fill="#D99A3C" />
+                <polygon points="76,0 0,44 0,72 76,28" fill="#B97F2A" />
+                <text y="4" fill="#1C1E21">onemcp</text>
+              </g>
+              <g transform="translate(480 186)">
+                <use href="#block" />
+                <text y="4">BYOK · KMS</text>
+              </g>
+              <g transform="translate(180 244)">
+                <use href="#block" />
+                <text y="4">audit chain</text>
+              </g>
+              <g transform="translate(380 244)">
+                <use href="#block" />
+                <text y="4">$ limits</text>
+              </g>
+              <g transform="translate(280 302)">
+                <use href="#block" />
+                <text y="4">untrusted</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- PRICING -->
+      <section class="pricing surface" id="pricing">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Pay for calls, not subscriptions.</h2>
+            <p>A cached result? You pay only the platform fee.</p>
+          </div>
+          <div class="plans">
+            <article>
+              <small>01 · PREPAID</small>
+              <h3>Top up and go</h3>
+              <p>
+                Stripe Checkout. Each paid call deducts the source cost plus margin from your
+                balance.
+              </p>
+            </article>
+            <article>
+              <small>02 · POSTPAID</small>
+              <h3>Monthly invoice</h3>
+              <p>For organizations: a contractual credit limit, one invoice for all sources.</p>
+            </article>
+            <article>
+              <small>03 · BYOK</small>
+              <h3>Your key, our infrastructure</h3>
+              <p>No upstream cost, only a platform fee per call.</p>
+            </article>
+            <article class="enterprise">
+              <small>04 · ENTERPRISE</small>
+              <h3>On-prem and SLA</h3>
+              <p>Annual license, support, SSO and installation in your infrastructure.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta" id="contact">
+        <svg class="cta-shapes" viewBox="0 0 520 460" aria-hidden="true">
+          <polygon points="120,120 360,40 360,460 120,460" fill="#8ACBF3" opacity="0.55" />
+          <polygon points="300,160 520,86 520,460 300,460" fill="#B4B2F4" opacity="0.6" />
+        </svg>
+        <div class="wrap cta-inner">
+          <p class="cta-title">Connect your agent<br />to every → source</p>
+          <div class="actions">
+            <a href="/app/login" class="btn btn-accent">Get an API key</a>
+            <a href="#how" class="btn btn-outline">See how it works</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-row">
+          <div class="footer-brand" aria-hidden="true">
+            <svg viewBox="0 0 28 28">
+              <path d="M3 7 L13 3 V25 L3 21 Z" fill="#8ACBF3" />
+              <path d="M15 10 L25 6 V22 L15 26 Z" fill="#F7BD62" />
+            </svg>
+            <span>onemcp</span>
+          </div>
+          <nav class="footer-links" aria-label="Footer">
+            <div>
+              <p class="footer-h">Product</p>
+              <a href="#how">How it works</a><a href="#catalog">Catalog</a
+              ><a href="#pricing">Pricing</a>
+            </div>
+            <div>
+              <p class="footer-h">Console</p>
+              <a href="/app/login">Log in</a><a href="/app/catalog">Full catalog</a
+              ><a href="/app/connect">Connect an agent</a>
+            </div>
+            <div>
+              <p class="footer-h">Company</p>
+              <a href="#security">Security</a>
+            </div>
+          </nav>
+        </div>
+        <div class="footer-bottom"><span>© 2026 onemcp</span></div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

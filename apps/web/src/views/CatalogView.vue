@@ -3,25 +3,22 @@ import { computed, onMounted, ref } from 'vue';
 import PageHeader from '../components/PageHeader.vue';
 import { get } from '../lib/api';
 
+/** Subset of the `/v1/catalog` response that this view renders. */
 interface Cap {
   id: string;
-  title: string;
   summary: string;
   tags: string[];
   cost: string;
-  cacheTtlS: number;
-  outputHint: string | null;
 }
 interface Connector {
   slug: string;
   name: string;
   homepage: string | null;
   trustTier: string;
-  adapter: string;
   version: number;
   description: string | null;
-  auth: { type: string; byok: string; credential: string | null; optional: boolean } | null;
-  legal: { resale_approved: boolean; notes?: string; tos_url?: string } | null;
+  auth: { type: string; byok: string } | null;
+  legal: { resale_approved: boolean } | null;
   capabilities: Cap[];
 }
 
@@ -59,11 +56,11 @@ const total = computed(() => connectors.value.reduce((a, c) => a + c.capabilitie
 
 <template>
   <PageHeader
-    title="Katalog źródeł"
-    :subtitle="`${connectors.length} dostawców · ${total} capabilities. Agent znajduje je przez onemcp_search, nie musi znać ich z góry.`"
+    title="Source catalog"
+    :subtitle="`${connectors.length} providers · ${total} capabilities. Agents discover them via onemcp_search, no need to know them up front.`"
   >
     <label class="flex items-center gap-2 text-[13px] text-fg2"
-      ><input v-model="onlyFree" type="checkbox" class="accent-[#1738c9]" /> tylko darmowe</label
+      ><input v-model="onlyFree" type="checkbox" class="accent-[#1738c9]" /> free only</label
     >
     <label class="flex h-10 w-72 items-center gap-2 border border-line2 bg-panel px-3 text-muted">
       <svg
@@ -81,13 +78,13 @@ const total = computed(() => connectors.value.reduce((a, c) => a + c.capabilitie
       <input
         v-model="q"
         class="min-w-0 flex-1 border-0 bg-transparent text-[13.5px] text-fg outline-none placeholder:text-muted"
-        placeholder="Filtruj: kurs, blok, firma…"
-        aria-label="Filtruj katalog"
+        placeholder="Filter: rate, block, company…"
+        aria-label="Filter catalog"
       />
     </label>
   </PageHeader>
   <div v-if="connectors.length && !filtered.length" class="card text-sm text-muted">
-    Nic nie pasuje do filtra.
+    Nothing matches the filter.
   </div>
   <div class="grid gap-4 xl:grid-cols-2">
     <article v-for="c in filtered" :key="c.slug" class="card flex flex-col !p-0">
@@ -117,18 +114,16 @@ const total = computed(() => connectors.value.reduce((a, c) => a + c.capabilitie
       <div class="flex flex-wrap gap-2 px-5 pb-3 text-xs">
         <span class="badge"
           >auth:
-          {{
-            c.auth?.type === 'none' ? 'bez klucza' : `${c.auth?.type} · BYOK ${c.auth?.byok}`
-          }}</span
+          {{ c.auth?.type === 'none' ? 'no key' : `${c.auth?.type} · BYOK ${c.auth?.byok}` }}</span
         >
         <span :class="c.legal?.resale_approved ? 'chip-ok' : 'badge'"
-          >resale {{ c.legal?.resale_approved ? 'zatwierdzony' : 'nie' }}</span
+          >resale {{ c.legal?.resale_approved ? 'approved' : 'not approved' }}</span
         >
         <router-link
           v-if="c.auth?.byok === 'required'"
           to="/credentials"
           class="chip-info no-underline"
-          >wymaga Twojego klucza →</router-link
+          >requires your key →</router-link
         >
       </div>
       <table class="tbl">

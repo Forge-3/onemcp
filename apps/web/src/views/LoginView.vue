@@ -10,7 +10,12 @@ import { DEMO_MODE, post, setSession, type SessionInfo } from '../lib/api';
 const route = useRoute();
 const router = useRouter();
 const mode = ref<'login' | 'signup'>('login');
-const email = ref(DEMO_MODE ? 'demo@onemcp.dev' : '');
+const queryParam = (k: string) => {
+  const v = route.query[k];
+  return typeof v === 'string' ? v : '';
+};
+// The invitation page links here with ?email= so the new member does not retype it.
+const email = ref(queryParam('email') || (DEMO_MODE ? 'demo@onemcp.dev' : ''));
 const password = ref('');
 const orgName = ref('');
 const error = ref<string | null>(null);
@@ -42,7 +47,7 @@ async function submit() {
     code.value = '';
     mfaToken.value = '';
     setSession(r);
-    await router.push((route.query.next as string) || (mode.value === 'signup' ? '/connect' : '/'));
+    await router.push(queryParam('next') || (mode.value === 'signup' ? '/connect' : '/'));
   } catch (e) {
     error.value = (e as Error).message;
   } finally {
@@ -54,21 +59,21 @@ async function submit() {
 <template>
   <AuthLayout>
     <div>
-      <div v-if="mfaToken" class="mb-2 font-mono text-xs text-muted">krok 2 z 2 · {{ email }}</div>
+      <div v-if="mfaToken" class="mb-2 font-mono text-xs text-muted">step 2 of 2 · {{ email }}</div>
       <h1 class="text-[44px] leading-[1.05] font-normal tracking-[-0.03em]">
         {{
           mfaToken
-            ? 'Potwierdź drugi czynnik'
+            ? 'Confirm your second factor'
             : mode === 'login'
-              ? 'Zaloguj się do konsoli'
-              : 'Załóż organizację'
+              ? 'Sign in to the console'
+              : 'Create an organization'
         }}
       </h1>
       <p class="mt-3.5 text-[15.5px] leading-normal text-fg2">
         {{
           mfaToken
-            ? 'Wpisz kod z aplikacji uwierzytelniającej albo jeden z kodów odzyskiwania.'
-            : 'Jeden endpoint MCP. Setki źródeł danych. Jedno saldo.'
+            ? 'Enter the code from your authenticator app or one of your recovery codes.'
+            : 'One MCP endpoint. Hundreds of data sources. One balance.'
         }}
       </p>
     </div>
@@ -76,22 +81,22 @@ async function submit() {
       v-if="!mfaToken"
       v-model="mode"
       class="flex [&>button]:flex-1"
-      label="Tryb"
+      label="Mode"
       :options="[
-        { value: 'login', label: 'Logowanie' },
-        { value: 'signup', label: 'Nowe konto' },
+        { value: 'login', label: 'Sign in' },
+        { value: 'signup', label: 'New account' },
       ]"
     />
     <form class="flex flex-col gap-4" @submit.prevent="submit">
       <div v-if="!mfaToken && mode === 'signup'">
-        <label class="auth-label" for="org-name">Nazwa organizacji</label>
+        <label class="auth-label" for="org-name">Organization name</label>
         <input
           id="org-name"
           v-model="orgName"
           class="input auth-input"
           required
           minlength="2"
-          placeholder="np. Bank Przykładowy S.A."
+          placeholder="e.g. Example Bank Inc."
         />
       </div>
       <div v-if="!mfaToken">
@@ -107,7 +112,7 @@ async function submit() {
       </div>
       <div v-if="!mfaToken">
         <label class="auth-label" for="password">{{
-          mode === 'signup' ? 'Hasło (min. 8 znaków)' : 'Hasło'
+          mode === 'signup' ? 'Password (min. 8 characters)' : 'Password'
         }}</label>
         <input
           id="password"
@@ -121,7 +126,7 @@ async function submit() {
       </div>
       <div v-if="mfaToken" class="flex flex-col gap-3">
         <label class="auth-label" for="mfa-code">{{
-          recovery ? 'Kod odzyskiwania' : 'Kod z aplikacji uwierzytelniającej'
+          recovery ? 'Recovery code' : 'Authenticator app code'
         }}</label>
         <input
           id="mfa-code"
@@ -135,7 +140,7 @@ async function submit() {
       </div>
       <ErrorNote :error="error" />
       <button class="btn h-[50px] w-full justify-center text-[15.5px]" :disabled="busy">
-        {{ mfaToken ? 'Potwierdź kod' : mode === 'login' ? 'Zaloguj' : 'Utwórz konto' }} →
+        {{ mfaToken ? 'Confirm code' : mode === 'login' ? 'Sign in' : 'Create account' }} →
       </button>
       <div v-if="mfaToken" class="flex gap-2.5">
         <button
@@ -146,7 +151,7 @@ async function submit() {
             code = '';
           "
         >
-          {{ recovery ? 'Użyj aplikacji' : 'Użyj kodu odzyskiwania' }}
+          {{ recovery ? 'Use authenticator app' : 'Use a recovery code' }}
         </button>
         <button
           type="button"
@@ -156,7 +161,7 @@ async function submit() {
             code = '';
           "
         >
-          Zacznij ponownie
+          Start over
         </button>
       </div>
       <p

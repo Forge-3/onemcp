@@ -2,6 +2,7 @@
   "name": "@onemcp/cli",
   "version": "0.1.0",
   "description": "stdio ↔ Streamable HTTP bridge to the onemcp gateway (for MCP clients without remote server support)",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "bin": {
     "onemcp": "./dist/main.js"
@@ -24,5 +25,10 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Forge-3/onemcp.git",
+    "directory": "packages/cli"
   }
 }

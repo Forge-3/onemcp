@@ -1,6 +1,6 @@
 # CI i kontenery runnera (OMCP-002, OMCP-902)
 
-Workflow używa self-hosted Linux X64. Kontenery Postgresa i Redis są uruchamiane przez `infra/ci/services.sh` po checkout i instalacji Node. Każdy job ma osobny `DOCKER_CONFIG` w `runner.temp` i etykietę `io.onemcp.ci.run` z ID przebiegu, próby i joba. Konfiguracja Dockera hosta pozostaje nietknięta; publiczne obrazy są pobierane anonimowo. Nie restartujemy Docker Desktop.
+Workflow używa runnerów GitHub `ubuntu-latest`. Repo jest publiczne, więc pull requesty z forków nie mogą trafiać na runner self-hosted. Kontenery Postgresa i Redis są uruchamiane przez `infra/ci/services.sh` po checkout i instalacji Node. Każdy job ma osobny `DOCKER_CONFIG` w `runner.temp` i etykietę `io.onemcp.ci.run` z ID przebiegu, próby i joba. Konfiguracja Dockera hosta pozostaje nietknięta; publiczne obrazy są pobierane anonimowo. Nie restartujemy Docker Desktop.
 
 Przyczyną pierwszego błędu PR #4 był globalny helper `docker-credential-desktop.exe`, niedostępny na runnerze Linux. Deklaratywne `services:` są startowane przed krokami i używają środowiska procesu runnera, dlatego ustawienie `DOCKER_CONFIG` w późniejszym kroku nie naprawia tego startu. Jawne kroki pozwalają przekazać osobną konfigurację do CLI.
 

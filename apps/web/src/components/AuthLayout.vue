@@ -25,7 +25,7 @@ const keys = [
       <div class="my-auto flex w-full max-w-md flex-col gap-6 py-10"><slot /></div>
       <div class="flex justify-between text-xs text-muted">
         <span>© {{ new Date().getFullYear() }} onemcp</span
-        ><span>Jeden endpoint MCP, jedno saldo</span>
+        ><span>One MCP endpoint, one balance</span>
       </div>
     </div>
 
@@ -51,9 +51,9 @@ const keys = [
         <polygon points="0,380 800,300 800,1400 0,1400" fill="#1230b0" />
       </svg>
       <div class="relative mt-auto flex flex-col gap-5">
-        <div class="text-[13px] text-accent-soft">onemcp · OpenRouter dla danych</div>
+        <div class="text-[13px] text-accent-soft">onemcp · OpenRouter for data</div>
         <div class="max-w-[560px] text-[40px] leading-[1.08] tracking-[-0.03em]">
-          Cztery narzędzia.<br />Wszystkie źródła danych.
+          Four tools.<br />Every data source.
         </div>
         <div
           class="flex gap-8 border-t border-white/30 pt-4 font-mono text-[13px] text-accent-soft"

@@ -63,7 +63,7 @@ export class AgentController {
     this.system = [
       'You are the onemcp demo assistant inside the onemcp dashboard. You answer questions with live data obtained ONLY through the onemcp tools.',
       "Answer in the user's language, concisely. After the answer add one line listing sources (meta.source) and the total cost of paid calls.",
-      'If a source needs the user\'s own key ("byok"), say so and suggest the dashboard page "Własne klucze (BYOK)".',
+      'If a source needs the user\'s own key ("byok"), say so and suggest the dashboard page "Your keys (BYOK)".',
       '',
       loadSkill(),
     ].join('\n');
@@ -132,7 +132,7 @@ export class AgentController {
         usage.output += res.usage.output_tokens;
         messages.push({ role: 'assistant', content: res.content });
         if (res.stop_reason === 'refusal') {
-          answer = 'Model odmówił odpowiedzi na to pytanie.';
+          answer = 'The model declined to answer this question.';
           break;
         }
         const text = res.content
@@ -190,7 +190,7 @@ export class AgentController {
           }),
         );
         messages.push({ role: 'user', content: results });
-        if (turn === MAX_TURNS - 1) answer = text || 'Przerwano: zbyt wiele kroków narzędziowych.';
+        if (turn === MAX_TURNS - 1) answer = text || 'Stopped: too many tool steps.';
       }
       return {
         answer,

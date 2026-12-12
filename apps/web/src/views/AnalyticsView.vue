@@ -89,17 +89,27 @@ interface Gaps {
 type Tab = 'api' | 'searches' | 'gaps';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'api', label: 'API' },
-  { id: 'searches', label: 'Wyszukiwania' },
-  { id: 'gaps', label: 'Luki w katalogu' },
+  { id: 'searches', label: 'Searches' },
+  { id: 'gaps', label: 'Search gaps' },
 ];
 const RANGES = [
-  { value: 7, label: '7 dni' },
-  { value: 30, label: '30 dni' },
-  { value: 90, label: '90 dni' },
+  { value: 7, label: '7 days' },
+  { value: 30, label: '30 days' },
+  { value: 90, label: '90 days' },
+];
+type GroupBy = 'provider' | 'capability' | 'tag';
+const GROUPS: { value: GroupBy; label: string; column: string }[] = [
+  { value: 'provider', label: 'Provider', column: 'Provider' },
+  { value: 'capability', label: 'Capability', column: 'Capability' },
+  { value: 'tag', label: 'Technology', column: 'Technology (tag)' },
+];
+const GAP_FILTERS = [
+  { value: 'active' as const, label: 'Open and planned' },
+  { value: 'all' as const, label: 'All statuses' },
 ];
 const tab = ref<Tab>('api');
 const days = ref(30);
-const groupBy = ref<'provider' | 'capability' | 'tag'>('provider');
+const groupBy = ref<GroupBy>('provider');
 const gapFilter = ref<'active' | 'all'>('active');
 
 const overview = ref<Overview | null>(null);
@@ -161,7 +171,7 @@ const searchChart = computed(() =>
   fillDays(overview.value?.daily.searches ?? [], days.value, (r) => r?.searches ?? 0),
 );
 
-const groupLabel = { provider: 'Dostawca', capability: 'Capability', tag: 'Technologia (tag)' };
+const groupColumn = computed(() => GROUPS.find((g) => g.value === groupBy.value)?.column);
 
 /** Triage drafts per gap id, filled when the gaps load (never during render). */
 const draft = reactive<
@@ -176,16 +186,16 @@ function syncDrafts(g: Gaps) {
 async function saveGap(g: Gap) {
   const d = draft[g.id];
   if (!d) return;
-  const ref = parseTaskRef(d.taskRef);
-  if (!ref.ok) {
-    d.error = 'Numer zadania w formacie OMCP-1234.';
+  const parsed = parseTaskRef(d.taskRef);
+  if (!parsed.ok) {
+    d.error = 'Task ID must look like OMCP-1234.';
     return;
   }
   d.error = null;
   try {
     await put(`/v1/admin/analytics/gaps/${encodeURIComponent(g.id)}`, {
       status: d.status,
-      taskRef: ref.value,
+      taskRef: parsed.value,
       label: g.label,
     });
     await Promise.all([loadGaps(), loadOverview()]);
@@ -197,10 +207,10 @@ async function saveGap(g: Gap) {
 
 <template>
   <PageHeader
-    title="Analityka"
-    subtitle="Użycie API, popyt na technologie i to, czego agenci szukają, a katalog nie ma."
+    title="Analytics"
+    subtitle="API usage, demand by technology, and what agents search for that the catalog lacks."
   >
-    <SegControl v-model="days" label="Okno czasu" :options="RANGES" />
+    <SegControl v-model="days" label="Time window" :options="RANGES" />
   </PageHeader>
   <ErrorNote :error="error" class="mb-4" />
 
@@ -209,75 +219,66 @@ async function saveGap(g: Gap) {
     class="mb-4 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4 xl:grid-cols-7"
   >
     <div class="kpi">
-      <div class="kpi-label">Wywołania</div>
-      <div class="kpi-value">{{ overview.usage.calls.toLocaleString('pl-PL') }}</div>
+      <div class="kpi-label">Calls</div>
+      <div class="kpi-value">{{ overview.usage.calls.toLocaleString('en-US') }}</div>
       <div class="kpi-sub" :class="trendTone(overview.usage.callsTrendPct)">
         {{ fmtTrend(overview.usage.callsTrendPct) }}
       </div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Aktywne organizacje</div>
+      <div class="kpi-label">Active organizations</div>
       <div class="kpi-value">{{ overview.usage.activeOrgs }}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Błędy</div>
-      <div class="kpi-value">{{ overview.usage.errorRatePct }} %</div>
-      <div class="kpi-sub text-muted">cache {{ overview.usage.cachedPct }} %</div>
+      <div class="kpi-label">Errors</div>
+      <div class="kpi-value">{{ overview.usage.errorRatePct }}%</div>
+      <div class="kpi-sub text-muted">cache {{ overview.usage.cachedPct }}%</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Latencja p95</div>
+      <div class="kpi-label">p95 latency</div>
       <div class="kpi-value">{{ overview.usage.p95Ms ?? '-' }} ms</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Koszt</div>
+      <div class="kpi-label">Cost</div>
       <div class="kpi-value">{{ overview.usage.cost }}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Wyszukiwania</div>
-      <div class="kpi-value">{{ overview.searches.total.toLocaleString('pl-PL') }}</div>
+      <div class="kpi-label">Searches</div>
+      <div class="kpi-value">{{ overview.searches.total.toLocaleString('en-US') }}</div>
       <div class="kpi-sub" :class="trendTone(overview.searches.trendPct)">
         {{ fmtTrend(overview.searches.trendPct) }}
       </div>
     </div>
     <div class="kpi col-span-2 sm:col-span-2 xl:col-span-1">
-      <div class="kpi-label">Bez dobrej odpowiedzi</div>
-      <div class="kpi-value">{{ overview.searches.missedPct }} %</div>
-      <div class="kpi-sub text-muted">{{ overview.plannedGaps }} zaplanowanych</div>
+      <div class="kpi-label">No good match</div>
+      <div class="kpi-value">{{ overview.searches.missedPct }}%</div>
+      <div class="kpi-sub text-muted">{{ overview.plannedGaps }} planned</div>
     </div>
   </div>
 
-  <TabBar v-model="tab" class="mb-4" label="Sekcja analityki" :tabs="TABS" />
+  <TabBar v-model="tab" class="mb-4" label="Analytics section" :tabs="TABS" />
 
   <!-- API -->
   <template v-if="tab === 'api'">
     <div class="card mb-4">
-      <h2 class="card-title mb-2">Wywołania dziennie</h2>
-      <BarChart :data="usageChart" label="Wywołania dziennie" />
+      <h2 class="card-title mb-2">Calls per day</h2>
+      <BarChart :data="usageChart" label="Calls per day" />
     </div>
     <div class="card overflow-x-auto !p-0">
       <div class="card-head flex-wrap">
-        <h2 class="card-title">Użycie i popyt</h2>
-        <SegControl
-          v-model="groupBy"
-          small
-          label="Grupowanie"
-          :options="[
-            { value: 'provider', label: 'Dostawca' },
-            { value: 'capability', label: 'Capability' },
-            { value: 'tag', label: 'Technologia' },
-          ]"
-        />
+        <h2 class="card-title">Usage and demand</h2>
+        <SegControl v-model="groupBy" small label="Group by" :options="GROUPS" />
       </div>
       <table class="tbl">
         <thead>
           <tr>
-            <th>{{ groupLabel[groupBy] }}</th>
-            <th class="text-right">Wywołania</th>
-            <th class="text-right">Org</th>
-            <th class="text-right">Błędy</th>
+            <th>{{ groupColumn }}</th>
+            <th class="text-right">Calls</th>
+            <th class="text-right">Orgs</th>
+            <th class="text-right">Errors</th>
             <th class="text-right">Cache</th>
             <th class="text-right">p50 / p95</th>
-            <th class="text-right">Koszt</th>
+            <th class="text-right">Cost</th>
             <th class="text-right">Trend</th>
           </tr>
         </thead>
@@ -291,8 +292,8 @@ async function saveGap(g: Gap) {
             </td>
             <td class="text-right tabular-nums">{{ r.calls }}</td>
             <td class="text-right tabular-nums">{{ r.activeOrgs }}</td>
-            <td class="text-right tabular-nums">{{ r.errorRatePct }} %</td>
-            <td class="text-right tabular-nums">{{ r.cachedPct }} %</td>
+            <td class="text-right tabular-nums">{{ r.errorRatePct }}%</td>
+            <td class="text-right tabular-nums">{{ r.cachedPct }}%</td>
             <td class="text-right whitespace-nowrap tabular-nums">
               {{ r.p50Ms ?? '-' }} / {{ r.p95Ms ?? '-' }} ms
             </td>
@@ -300,34 +301,35 @@ async function saveGap(g: Gap) {
             <td class="text-right" :class="trendTone(r.trendPct)">{{ fmtTrend(r.trendPct) }}</td>
           </tr>
           <tr v-if="!apis.length">
-            <td colspan="8" class="font-sans text-muted">Brak wywołań w tym oknie.</td>
+            <td colspan="8" class="font-sans text-muted">No calls in this window.</td>
           </tr>
         </tbody>
       </table>
       <p class="px-5 py-3 text-xs text-muted">
-        Trend: druga połowa okna względem pierwszej. „Technologia” to tag capability z manifestu.
+        Trend: second half of the window compared with the first. "Technology" is the capability tag
+        from the manifest.
       </p>
     </div>
   </template>
 
-  <!-- Wyszukiwania -->
+  <!-- Searches -->
   <template v-else-if="tab === 'searches'">
     <div class="card mb-4">
-      <h2 class="card-title mb-2">Wyszukiwania dziennie</h2>
-      <BarChart :data="searchChart" label="Wyszukiwania dziennie" color="#8acbf3" />
+      <h2 class="card-title mb-2">Searches per day</h2>
+      <BarChart :data="searchChart" label="Searches per day" color="#8acbf3" />
     </div>
     <div class="card overflow-x-auto !p-0">
-      <div class="card-head"><h2 class="card-title">Najczęstsze zapytania agentów</h2></div>
+      <div class="card-head"><h2 class="card-title">Top agent queries</h2></div>
       <table class="tbl">
         <thead>
           <tr>
-            <th>Zapytanie (oczyszczone)</th>
-            <th class="text-right">Razy</th>
-            <th class="text-right">Org</th>
-            <th class="text-right">Śr. wyników</th>
-            <th class="text-right">Bez dobrej odp.</th>
-            <th>Najlepszy wynik</th>
-            <th>Ostatnio</th>
+            <th>Query (sanitized)</th>
+            <th class="text-right">Count</th>
+            <th class="text-right">Orgs</th>
+            <th class="text-right">Avg. results</th>
+            <th class="text-right">No good match</th>
+            <th>Top result</th>
+            <th>Last seen</th>
           </tr>
         </thead>
         <tbody>
@@ -342,51 +344,44 @@ async function saveGap(g: Gap) {
               class="text-right font-mono text-[12.5px] tabular-nums"
               :class="s.missedPct >= 50 ? 'text-err' : ''"
             >
-              {{ s.missedPct }} %
+              {{ s.missedPct }}%
             </td>
             <td class="font-mono text-xs text-fg2">{{ s.topResult ?? '-' }}</td>
             <td class="whitespace-nowrap text-muted">{{ relTime(s.lastSeen) }}</td>
           </tr>
           <tr v-if="!searches.length">
-            <td colspan="7" class="text-muted">Brak zapytań z tekstem w tym oknie.</td>
+            <td colspan="7" class="text-muted">No queries with text in this window.</td>
           </tr>
         </tbody>
       </table>
       <p class="px-5 py-3 text-xs text-muted">
-        Tekst jest oczyszczany w gateway (e-maile, adresy, tokeny, długie liczby), przechowywany 90
-        dni i widoczny tylko dla administratorów.
+        Query text is sanitized in the gateway (emails, addresses, tokens, long numbers), kept for
+        90 days and visible to admins only.
         <template v-if="overview?.searches.withoutText"
-          >{{ overview.searches.withoutText }} wyszukiwań bez tekstu (org z wyłączoną analityką).
+          >{{ overview.searches.withoutText }} searches without text (organizations with analytics
+          disabled).
         </template>
       </p>
     </div>
   </template>
 
-  <!-- Luki -->
+  <!-- Search gaps -->
   <template v-else>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <p class="max-w-3xl text-[13.5px] text-fg2">
-        Ranking tego, czego agenci szukają, a katalog nie umie odpowiedzieć. Wyszukiwania zawężone
-        filtrami lub polityką organizacji są pominięte.
+        A ranking of what agents search for that the catalog cannot answer. Searches narrowed by
+        filters or by an organization policy are excluded.
       </p>
-      <SegControl
-        v-model="gapFilter"
-        small
-        label="Filtr statusu"
-        :options="[
-          { value: 'active', label: 'Otwarte i zaplanowane' },
-          { value: 'all', label: 'Wszystkie statusy' },
-        ]"
-      />
+      <SegControl v-model="gapFilter" small label="Status filter" :options="GAP_FILTERS" />
     </div>
     <p v-if="gaps?.truncated" class="notice-warn mb-4">
-      Okno ma bardzo dużo wyszukiwań: analiza terminów objęła najnowsze 50 000.
+      This window has a very large number of searches: term analysis covered the latest 50,000.
     </p>
 
     <div
       v-for="section in [
-        { title: 'Terminy, których brakuje w katalogu', rows: gaps?.terms ?? [] },
-        { title: 'Zapytania bez dobrej odpowiedzi', rows: gaps?.queries ?? [] },
+        { title: 'Terms missing from the catalog', rows: gaps?.terms ?? [] },
+        { title: 'Queries without a good match', rows: gaps?.queries ?? [] },
       ]"
       :key="section.title"
       class="card mb-4 overflow-x-auto !p-0"
@@ -397,14 +392,14 @@ async function saveGap(g: Gap) {
       <table class="tbl">
         <thead>
           <tr>
-            <th>Priorytet</th>
-            <th>Co</th>
-            <th class="text-right">Razy</th>
-            <th class="text-right">Org</th>
-            <th class="text-right">Bez wyników</th>
+            <th>Priority</th>
+            <th>What</th>
+            <th class="text-right">Count</th>
+            <th class="text-right">Orgs</th>
+            <th class="text-right">No results</th>
             <th class="text-right">Trend</th>
-            <th>Ostatnio</th>
-            <th>Status i zadanie</th>
+            <th>Last seen</th>
+            <th>Status and task</th>
           </tr>
         </thead>
         <tbody>
@@ -416,15 +411,15 @@ async function saveGap(g: Gap) {
             <td>
               <span :class="g.kind === 'term' ? 'font-mono text-[13px]' : ''">{{ g.label }}</span>
               <div v-if="g.samples?.length" class="text-xs text-muted">
-                np. {{ g.samples.join(' · ') }}
+                e.g. {{ g.samples.join(' · ') }}
               </div>
               <div v-if="g.closestMatch" class="text-xs text-muted">
-                najbliższe: <span class="font-mono">{{ g.closestMatch }}</span>
+                closest: <span class="font-mono">{{ g.closestMatch }}</span>
               </div>
             </td>
             <td class="text-right font-mono text-[12.5px] tabular-nums">{{ g.searches }}</td>
             <td class="text-right font-mono text-[12.5px] tabular-nums">{{ g.activeOrgs }}</td>
-            <td class="text-right font-mono text-[12.5px] tabular-nums">{{ g.emptyPct }} %</td>
+            <td class="text-right font-mono text-[12.5px] tabular-nums">{{ g.emptyPct }}%</td>
             <td class="text-right font-mono text-[12.5px]" :class="trendTone(g.trendPct, true)">
               {{ fmtTrend(g.trendPct) }}
             </td>
@@ -434,7 +429,7 @@ async function saveGap(g: Gap) {
                 <select
                   v-model="ed(g).status"
                   class="input !w-36 !py-1.5"
-                  :aria-label="`Status ${g.label}`"
+                  :aria-label="`Status of ${g.label}`"
                 >
                   <option v-for="(label, s) in GAP_STATUS_LABEL" :key="s" :value="s">
                     {{ label }}
@@ -444,9 +439,9 @@ async function saveGap(g: Gap) {
                   v-model="ed(g).taskRef"
                   class="input !w-28 !py-1.5 font-mono !text-xs"
                   placeholder="OMCP-…"
-                  :aria-label="`Zadanie ${g.label}`"
+                  :aria-label="`Task for ${g.label}`"
                 />
-                <button class="btn-ghost" @click="saveGap(g)">Zapisz</button>
+                <button class="btn-ghost" @click="saveGap(g)">Save</button>
               </div>
               <div v-if="ed(g).error" class="mt-1 text-xs text-err">
                 {{ ed(g).error }}
@@ -454,7 +449,7 @@ async function saveGap(g: Gap) {
             </td>
           </tr>
           <tr v-if="!section.rows.length">
-            <td colspan="8" class="text-muted">Brak luk w tym oknie i statusie.</td>
+            <td colspan="8" class="text-muted">No search gaps in this window and status.</td>
           </tr>
         </tbody>
       </table>

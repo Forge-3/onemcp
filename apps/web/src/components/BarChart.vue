@@ -27,7 +27,7 @@ const ticks = computed(() => [0, Math.round(max.value / 2), max.value]);
       :viewBox="`0 0 ${W} ${H}`"
       class="w-full"
       role="img"
-      :aria-label="label ?? 'Wywołania dziennie'"
+      :aria-label="label ?? 'Calls per day'"
     >
       <g v-for="t in ticks" :key="t">
         <line :x1="0" :x2="W" :y1="y(t)" :y2="y(t)" stroke="#d5d9df" stroke-width="1" />

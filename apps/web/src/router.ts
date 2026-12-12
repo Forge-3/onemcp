@@ -2,28 +2,28 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { restoreSession, session } from './lib/api';
 
 export const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/login',
       component: () => import('./views/LoginView.vue'),
-      meta: { public: true, title: 'Logowanie' },
+      meta: { public: true, title: 'Sign in' },
     },
     {
       path: '/accept-invite',
       component: () => import('./views/AcceptInviteView.vue'),
-      meta: { public: true, title: 'Zaproszenie' },
+      meta: { public: true, title: 'Invitation' },
     },
-    { path: '/', component: () => import('./views/OverviewView.vue'), meta: { title: 'Przegląd' } },
+    { path: '/', component: () => import('./views/OverviewView.vue'), meta: { title: 'Overview' } },
     {
       path: '/security',
       component: () => import('./views/SecurityView.vue'),
-      meta: { title: 'Bezpieczeństwo konta' },
+      meta: { title: 'Account security' },
     },
     {
       path: '/connect',
       component: () => import('./views/ConnectView.vue'),
-      meta: { title: 'Podłącz agenta' },
+      meta: { title: 'Connect agent' },
     },
     {
       path: '/agent',
@@ -38,34 +38,38 @@ export const router = createRouter({
     {
       path: '/catalog',
       component: () => import('./views/CatalogView.vue'),
-      meta: { title: 'Katalog źródeł' },
+      meta: { title: 'Source catalog' },
     },
     {
       path: '/keys',
       component: () => import('./views/KeysView.vue'),
-      meta: { title: 'Klucze API' },
+      meta: { title: 'API keys' },
     },
     {
       path: '/credentials',
       component: () => import('./views/CredentialsView.vue'),
-      meta: { title: 'Własne klucze (BYOK)' },
+      meta: { title: 'Your keys (BYOK)' },
     },
     {
       path: '/billing',
       component: () => import('./views/BillingView.vue'),
-      meta: { title: 'Saldo i płatności' },
+      meta: { title: 'Balance & billing' },
     },
     {
       path: '/usage',
       component: () => import('./views/UsageView.vue'),
-      meta: { title: 'Zużycie' },
+      meta: { title: 'Usage' },
     },
     {
       path: '/policies',
       component: () => import('./views/PoliciesView.vue'),
-      meta: { title: 'Polityki i limity' },
+      meta: { title: 'Policies & limits' },
     },
-    { path: '/audit', component: () => import('./views/AuditView.vue'), meta: { title: 'Audyt' } },
+    {
+      path: '/audit',
+      component: () => import('./views/AuditView.vue'),
+      meta: { title: 'Audit log' },
+    },
     {
       path: '/admin/studio',
       component: () => import('./views/StudioView.vue'),
@@ -74,24 +78,24 @@ export const router = createRouter({
     {
       path: '/admin/analytics',
       component: () => import('./views/AnalyticsView.vue'),
-      meta: { admin: true, title: 'Analityka' },
+      meta: { admin: true, title: 'Analytics' },
     },
     {
       path: '/admin/console',
       component: () => import('./views/ConsoleView.vue'),
       props: { scope: 'admin' },
-      meta: { admin: true, title: 'Konsola agentów' },
+      meta: { admin: true, title: 'Agent console' },
     },
     {
       path: '/developer/console',
       component: () => import('./views/ConsoleView.vue'),
       props: { scope: 'developer' },
-      meta: { title: 'Konsola API' },
+      meta: { title: 'API console' },
     },
     {
       path: '/admin/reports',
       component: () => import('./views/ReportsView.vue'),
-      meta: { admin: true, title: 'Raporty operatora' },
+      meta: { admin: true, title: 'Operator reports' },
     },
   ],
 });

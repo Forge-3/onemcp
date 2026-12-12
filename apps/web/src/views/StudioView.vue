@@ -5,18 +5,18 @@ import PageHeader from '../components/PageHeader.vue';
 import { get, post } from '../lib/api';
 import { fmtDate, pretty } from '../lib/format';
 
+type ImportKind = 'openapi' | 'har' | 'mcp' | 'manifest';
+
+/** Subset of the admin catalog responses that this view renders. */
 interface Version {
   id: string;
-  connector: string;
   provider: string;
   version: number;
   status: string;
   source: string;
   capabilities: number;
   createdAt: string;
-  createdBy: string | null;
   isCurrent: boolean;
-  reviewNotes: string | null;
 }
 interface Detail {
   id: string;
@@ -24,10 +24,10 @@ interface Detail {
   manifest: {
     provider: { slug: string; name: string };
     capabilities: { id: string; summary: string; examples?: Record<string, unknown>[] }[];
-    legal: { resale_approved: boolean; notes?: string };
+    legal: { resale_approved: boolean };
     egress: { allow_hosts: string[] };
   };
-  previous: { version: number; manifest: unknown } | null;
+  previous: { version: number } | null;
   checklist: { id: string; label: string }[];
 }
 
@@ -39,7 +39,7 @@ const notes = ref('');
 const error = ref<string | null>(null);
 const msg = ref<string | null>(null);
 
-const kind = ref<'openapi' | 'har' | 'manifest' | 'mcp'>('openapi');
+const kind = ref<ImportKind>('openapi');
 const provider = ref('');
 const content = ref('');
 const importResult = ref<unknown>(null);
@@ -56,9 +56,19 @@ async function load() {
 }
 onMounted(load);
 
+function showTab(t: 'review' | 'all') {
+  tab.value = t;
+  void load();
+}
+
 async function open(v: Version) {
   error.value = null;
-  detail.value = await get<Detail>(`/v1/admin/catalog/versions/${v.id}`);
+  try {
+    detail.value = await get<Detail>(`/v1/admin/catalog/versions/${v.id}`);
+  } catch (e) {
+    error.value = (e as Error).message;
+    return;
+  }
   checks.value = Object.fromEntries(detail.value.checklist.map((c) => [c.id, false]));
   testCap.value = detail.value.manifest.capabilities[0]?.id ?? '';
   testArgs.value = pretty(detail.value.manifest.capabilities[0]?.examples?.[0] ?? {});
@@ -83,11 +93,23 @@ async function doImport() {
 
 async function runTest() {
   if (!detail.value) return;
-  testResult.value = await post(`/v1/admin/catalog/versions/${detail.value.id}/test`, {
-    capabilityId: testCap.value,
-    args: JSON.parse(testArgs.value || '{}'),
-    ...(testSecret.value ? { secret: testSecret.value } : {}),
-  });
+  error.value = null;
+  let args: unknown;
+  try {
+    args = JSON.parse(testArgs.value || '{}');
+  } catch {
+    error.value = 'Test arguments must be valid JSON.';
+    return;
+  }
+  try {
+    testResult.value = await post(`/v1/admin/catalog/versions/${detail.value.id}/test`, {
+      capabilityId: testCap.value,
+      args,
+      ...(testSecret.value ? { secret: testSecret.value } : {}),
+    });
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
 }
 
 async function approve() {
@@ -98,7 +120,7 @@ async function approve() {
       checklist: checks.value,
       notes: notes.value || null,
     });
-    msg.value = 'Opublikowano. Gateway przeładował katalog (catalog:changed).';
+    msg.value = 'Published. The gateway reloaded the catalog (catalog:changed).';
     detail.value = null;
     await load();
   } catch (e) {
@@ -108,23 +130,41 @@ async function approve() {
 
 async function reject() {
   if (!detail.value || !notes.value) {
-    error.value = 'Podaj powód odrzucenia w notatkach.';
+    error.value = 'Enter a rejection reason in the notes.';
     return;
   }
-  await post(`/v1/admin/catalog/versions/${detail.value.id}/reject`, { notes: notes.value });
-  detail.value = null;
-  await load();
+  error.value = null;
+  try {
+    await post(`/v1/admin/catalog/versions/${detail.value.id}/reject`, { notes: notes.value });
+    detail.value = null;
+    await load();
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
 }
 
 const allChecked = computed(() => Object.values(checks.value).every(Boolean));
-const placeholder = computed(() =>
-  kind.value === 'openapi'
-    ? 'Wklej specyfikację OpenAPI 3.x (JSON lub YAML)…'
-    : kind.value === 'har'
-      ? 'Wklej nagranie HAR z DevTools (Network → Save all as HAR)…'
-      : kind.value === 'mcp'
-        ? 'URL serwera MCP (Streamable HTTP), np. https://mcp.deepwiki.com/mcp, definicje narzędzi zostaną przypięte (hash)'
-        : 'Wklej manifest.yaml…',
+const IMPORT_KINDS: { kind: ImportKind; label: string; placeholder: string }[] = [
+  {
+    kind: 'openapi',
+    label: 'OpenAPI',
+    placeholder: 'Paste an OpenAPI 3.x spec (JSON or YAML)…',
+  },
+  {
+    kind: 'har',
+    label: 'HAR',
+    placeholder: 'Paste a HAR recording from DevTools (Network → Save all as HAR)…',
+  },
+  {
+    kind: 'mcp',
+    label: 'MCP server',
+    placeholder:
+      'MCP server URL (Streamable HTTP), e.g. https://mcp.deepwiki.com/mcp; tool definitions will be pinned (hash)',
+  },
+  { kind: 'manifest', label: 'Manifest', placeholder: 'Paste manifest.yaml…' },
+];
+const placeholder = computed(
+  () => IMPORT_KINDS.find((k) => k.kind === kind.value)?.placeholder ?? '',
 );
 
 /** Version status → chip colour. */
@@ -141,7 +181,7 @@ const statusChip = (status: string) =>
 <template>
   <PageHeader
     title="Connector Studio"
-    subtitle="Nowe źródło w minuty: OpenAPI, nagranie HAR API bez dokumentacji albo ręczny manifest → review człowieka z checklistą prawną → publikacja."
+    subtitle="A new source in minutes: OpenAPI, a HAR recording of an undocumented API or a hand-written manifest → human review with a legal checklist → publish."
   />
   <ErrorNote :error="error" class="mb-4" />
   <div v-if="msg" class="notice-ok mb-4" role="status">{{ msg }}</div>
@@ -149,35 +189,27 @@ const statusChip = (status: string) =>
   <div class="grid gap-4 xl:grid-cols-5">
     <div class="space-y-4 xl:col-span-2">
       <div class="card">
-        <h2 class="card-title mb-3">Importuj źródło</h2>
+        <h2 class="card-title mb-3">Import source</h2>
         <div class="mb-3 flex gap-2">
           <button
-            v-for="k in ['openapi', 'har', 'mcp', 'manifest'] as const"
-            :key="k"
+            v-for="k in IMPORT_KINDS"
+            :key="k.kind"
             class="btn-ghost"
-            :class="kind === k ? '!bg-ink !text-white' : ''"
-            @click="kind = k"
+            :class="kind === k.kind ? '!bg-ink !text-white' : ''"
+            @click="kind = k.kind"
           >
-            {{
-              k === 'openapi'
-                ? 'OpenAPI'
-                : k === 'har'
-                  ? 'HAR'
-                  : k === 'mcp'
-                    ? 'Serwer MCP'
-                    : 'Manifest'
-            }}
+            {{ k.label }}
           </button>
         </div>
         <input
           v-if="kind !== 'manifest'"
           v-model="provider"
           class="input mb-2 mono"
-          placeholder="slug dostawcy, np. acme_data"
+          placeholder="provider slug, e.g. acme_data"
         />
         <textarea v-model="content" rows="8" class="input mono" :placeholder="placeholder" />
         <button class="btn mt-2" :disabled="!content" @click="doImport">
-          Utwórz wersję do review
+          Create version for review
         </button>
         <pre v-if="importResult" class="code-dark mt-3 max-h-64 !p-3 !text-xs">{{
           pretty(importResult)
@@ -188,25 +220,19 @@ const statusChip = (status: string) =>
           <button
             class="btn-ghost"
             :class="tab === 'review' ? '!bg-ink !text-white' : ''"
-            @click="
-              tab = 'review';
-              load();
-            "
+            @click="showTab('review')"
           >
-            Do review
+            For review
           </button>
           <button
             class="btn-ghost"
             :class="tab === 'all' ? '!bg-ink !text-white' : ''"
-            @click="
-              tab = 'all';
-              load();
-            "
+            @click="showTab('all')"
           >
-            Wszystkie wersje
+            All versions
           </button>
         </div>
-        <div v-if="!versions.length" class="text-sm text-muted">Pusto.</div>
+        <div v-if="!versions.length" class="text-sm text-muted">No versions.</div>
         <button
           v-for="v in versions"
           :key="v.id"
@@ -229,7 +255,7 @@ const statusChip = (status: string) =>
 
     <div class="card xl:col-span-3">
       <div v-if="!detail" class="py-16 text-center text-sm text-muted">
-        Wybierz wersję, aby przejrzeć manifest, przetestować wywołanie i zatwierdzić.
+        Select a version to review its manifest, test a call and approve it.
       </div>
       <template v-else>
         <div class="flex items-center justify-between">
@@ -245,12 +271,12 @@ const statusChip = (status: string) =>
         <div class="mt-4 grid gap-4 lg:grid-cols-2">
           <div>
             <div class="label">
-              Manifest{{ detail.previous ? ` (poprzednio v${detail.previous.version})` : '' }}
+              Manifest{{ detail.previous ? ` (previously v${detail.previous.version})` : '' }}
             </div>
             <pre class="code-dark max-h-80 !p-3 !text-xs">{{ pretty(detail.manifest) }}</pre>
           </div>
           <div>
-            <div class="label">Test w sandboxie (SSRF guard, 5 s, 256 KB)</div>
+            <div class="label">Sandbox test (SSRF guard, 5 s, 256 KB)</div>
             <select v-model="testCap" class="input mb-2 mono">
               <option v-for="c in detail.manifest.capabilities" :key="c.id">{{ c.id }}</option>
             </select>
@@ -259,16 +285,16 @@ const statusChip = (status: string) =>
               v-model="testSecret"
               class="input mt-2 mono"
               type="password"
-              placeholder="klucz testowy (opcjonalnie)"
+              placeholder="test key (optional)"
             />
-            <button class="btn-ghost mt-2" @click="runTest">Wywołaj testowo</button>
+            <button class="btn-ghost mt-2" @click="runTest">Run test call</button>
             <pre v-if="testResult" class="code-dark mt-2 max-h-48 !p-3 !text-xs">{{
               pretty(testResult)
             }}</pre>
           </div>
         </div>
         <div v-if="detail.status === 'review'" class="mt-5 border-t border-line pt-4">
-          <div class="label">Checklista prawna (wymagana)</div>
+          <div class="label">Legal checklist (required)</div>
           <label
             v-for="c in detail.checklist"
             :key="c.id"
@@ -276,12 +302,12 @@ const statusChip = (status: string) =>
             ><input v-model="checks[c.id]" type="checkbox" class="accent-[#1738c9]" />
             {{ c.label }}</label
           >
-          <textarea v-model="notes" rows="2" class="input mt-3" placeholder="Notatki z review" />
+          <textarea v-model="notes" rows="2" class="input mt-3" placeholder="Review notes" />
           <div class="mt-3 flex gap-2">
             <button class="btn" :disabled="!allChecked" @click="approve">
-              Zatwierdź i opublikuj
+              Approve and publish
             </button>
-            <button class="btn-danger" @click="reject">Odrzuć</button>
+            <button class="btn-danger" @click="reject">Reject</button>
           </div>
         </div>
       </template>

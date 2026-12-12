@@ -37,7 +37,7 @@
 
 **Postpaid**: jak wyżej, ale obciążamy `receivable(org)`. Limit to `creditLimit - receivable`. Na początku miesiąca: agregacja, potem Stripe Invoice, a po `invoice.paid`: `stripe_clearing -X` / `receivable(org) +X`.
 
-**BYOK**: brak wpisów kosztu upstream. Opcjonalna opłata platformowa (decyzja otwarta, zob. PLAN.md).
+**BYOK**: brak wpisów kosztu upstream. Opcjonalna opłata platformowa (decyzja otwarta).
 
 **Zwrot i chargeback** (`charge.refunded`, `charge.dispute.created`): transakcja odwrotna do doładowania. Przy ujemnym saldzie konto trafia do stanu `restricted`.
 

@@ -26,16 +26,27 @@ interface Org {
 const margin = ref<Margin[]>([]);
 const orgs = ref<Org[]>([]);
 const job = ref<unknown>(null);
+const error = ref<string | null>(null);
 
 onMounted(async () => {
-  [margin.value, orgs.value] = await Promise.all([
-    get<Margin[]>('/v1/admin/reports/margin?days=30'),
-    get<Org[]>('/v1/admin/orgs'),
-  ]);
+  try {
+    [margin.value, orgs.value] = await Promise.all([
+      get<Margin[]>('/v1/admin/reports/margin?days=30'),
+      get<Org[]>('/v1/admin/orgs'),
+    ]);
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
 });
 
+/** Runs an operator job and shows its raw result; the audit verification is a read (GET). */
 async function run(path: string) {
-  job.value = path.endsWith('verify') ? await get(path) : await post(path);
+  error.value = null;
+  try {
+    job.value = path.endsWith('verify') ? await get(path) : await post(path);
+  } catch (e) {
+    error.value = (e as Error).message;
+  }
 }
 
 /** Operator credit grant (OMCP-1107). One idempotency key per opened form: double clicks never credit twice. */
@@ -75,27 +86,28 @@ async function submitGrant() {
 
 <template>
   <PageHeader
-    title="Raporty operatora"
-    subtitle="Marża per dostawca, organizacje, integralność ledgera i audytu."
+    title="Operator reports"
+    subtitle="Margin by provider, organizations, and ledger and audit log integrity."
   >
     <button class="btn-soft !px-4 !py-2" @click="run('/v1/admin/audit/verify')">
-      Weryfikuj łańcuch audytu
+      Verify audit chain
     </button>
     <button class="btn-soft !px-4 !py-2" @click="run('/v1/admin/jobs/reconcile')">
-      Rekoncyliacja Redis ↔ ledger
+      Reconcile Redis ↔ ledger
     </button>
   </PageHeader>
+  <ErrorNote :error="error" class="mb-4" />
   <pre v-if="job" class="code-dark mb-4 !text-xs">{{ pretty(job) }}</pre>
   <div class="card mb-4 overflow-x-auto !p-0">
-    <div class="card-head"><h2 class="card-title">Marża (30 dni)</h2></div>
+    <div class="card-head"><h2 class="card-title">Margin (30 days)</h2></div>
     <table class="tbl">
       <thead>
         <tr>
-          <th>Dostawca</th>
-          <th class="text-right">Wywołania</th>
-          <th class="text-right">Zafakturowane</th>
-          <th class="text-right">Koszt upstream</th>
-          <th class="text-right">Marża</th>
+          <th>Provider</th>
+          <th class="text-right">Calls</th>
+          <th class="text-right">Billed</th>
+          <th class="text-right">Upstream cost</th>
+          <th class="text-right">Margin</th>
           <th class="text-right">%</th>
         </tr>
       </thead>
@@ -109,23 +121,23 @@ async function submitGrant() {
           <td class="text-right font-mono text-[12.5px] tabular-nums">{{ m.marginPct ?? '-' }}</td>
         </tr>
         <tr v-if="!margin.length">
-          <td colspan="6" class="text-muted">Brak płatnych wywołań.</td>
+          <td colspan="6" class="text-muted">No paid calls yet.</td>
         </tr>
       </tbody>
     </table>
   </div>
   <div class="card overflow-x-auto !p-0">
-    <div class="card-head"><h2 class="card-title">Organizacje</h2></div>
+    <div class="card-head"><h2 class="card-title">Organizations</h2></div>
     <table class="tbl">
       <thead>
         <tr>
-          <th>Nazwa</th>
+          <th>Name</th>
           <th>Slug</th>
-          <th>Tryb</th>
+          <th>Mode</th>
           <th>Status</th>
-          <th>Członkowie</th>
-          <th>Klucze</th>
-          <th></th>
+          <th>Members</th>
+          <th>Keys</th>
+          <th><span class="sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -148,7 +160,7 @@ async function submitGrant() {
           <td>{{ o.members }}</td>
           <td>{{ o.keys }}</td>
           <td class="text-right">
-            <button class="btn-soft" @click="openGrant(o)">Przyznaj środki</button>
+            <button class="btn-soft" @click="openGrant(o)">Grant credits</button>
           </td>
         </tr>
       </tbody>
@@ -158,24 +170,26 @@ async function submitGrant() {
       class="grid gap-3 border-t border-line bg-panel2 p-5 md:grid-cols-4"
       @submit.prevent="submitGrant"
     >
-      <div class="card-title md:col-span-4">Przyznaj środki: {{ grantOrg.name }}</div>
+      <div class="card-title md:col-span-4">Grant credits: {{ grantOrg.name }}</div>
       <input
         v-model="grantAmount"
         class="input"
-        placeholder="Kwota USD, np. 50"
+        placeholder="Amount in USD, e.g. 50"
+        aria-label="Amount in USD"
         inputmode="decimal"
         required
       />
       <input
         v-model="grantReason"
         class="input md:col-span-2"
-        placeholder="Powód (widoczny w audycie), np. Pilotaż Q4"
+        placeholder="Reason (shown in the audit log), e.g. Q4 pilot"
+        aria-label="Reason"
         required
         minlength="3"
       />
       <div class="flex gap-2">
-        <button class="btn" :disabled="grantBusy">Przyznaj</button>
-        <button type="button" class="btn-ghost" @click="grantOrg = null">Anuluj</button>
+        <button class="btn" :disabled="grantBusy">Grant</button>
+        <button type="button" class="btn-ghost" @click="grantOrg = null">Cancel</button>
       </div>
       <ErrorNote class="md:col-span-4" :error="grantError" />
     </form>

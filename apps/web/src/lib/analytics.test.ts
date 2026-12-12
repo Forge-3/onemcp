@@ -7,14 +7,16 @@ import {
   fmtTrend,
   parseTaskRef,
   priorityLevel,
+  priorityTone,
   trendTone,
 } from './analytics';
 
 describe('fmtTrend', () => {
   it('formats growth, decline, no baseline and no change', () => {
-    expect(fmtTrend(12.5)).toBe('+12,5 %');
-    expect(fmtTrend(-8)).toBe('−8 %');
-    expect(fmtTrend(null)).toBe('nowe');
+    expect(fmtTrend(12.5)).toBe('+12.5%');
+    expect(fmtTrend(-8)).toBe('−8%');
+    expect(fmtTrend(1234.56)).toBe('+1,234.6%');
+    expect(fmtTrend(null)).toBe('new');
     expect(fmtTrend(0)).toBe('-');
     expect(fmtTrend(undefined)).toBe('-');
   });
@@ -32,9 +34,14 @@ describe('trendTone', () => {
 
 describe('priorityLevel', () => {
   it('buckets the priority', () => {
-    expect(priorityLevel(20)).toBe('wysoki');
-    expect(priorityLevel(6)).toBe('średni');
-    expect(priorityLevel(1)).toBe('niski');
+    expect(priorityLevel(20)).toBe('high');
+    expect(priorityLevel(6)).toBe('medium');
+    expect(priorityLevel(1)).toBe('low');
+  });
+  it('colours the priority by level', () => {
+    expect(priorityTone(20)).toBe('text-err');
+    expect(priorityTone(6)).toBe('text-warn');
+    expect(priorityTone(1)).toBe('text-muted');
   });
 });
 
@@ -61,8 +68,8 @@ describe('parseTaskRef', () => {
 
 describe('fmtPosition', () => {
   it('shows one decimal and a dash when there is no position', () => {
-    expect(fmtPosition(1.2857)).toBe('1,3');
-    expect(fmtPosition(2)).toBe('2,0');
+    expect(fmtPosition(1.2857)).toBe('1.3');
+    expect(fmtPosition(2)).toBe('2.0');
     expect(fmtPosition(null)).toBe('-');
     expect(fmtPosition(undefined)).toBe('-');
   });
@@ -76,10 +83,10 @@ describe('consoleBase', () => {
 });
 
 describe('fmtPct', () => {
-  it('uses a decimal comma, at most one decimal and a dash for nothing', () => {
-    expect(fmtPct(22.5)).toBe('22,5 %');
-    expect(fmtPct(50)).toBe('50 %');
-    expect(fmtPct(14.29)).toBe('14,3 %');
+  it('uses a decimal point, at most one decimal and a dash for nothing', () => {
+    expect(fmtPct(22.5)).toBe('22.5%');
+    expect(fmtPct(50)).toBe('50%');
+    expect(fmtPct(14.29)).toBe('14.3%');
     expect(fmtPct(null)).toBe('-');
   });
 });
