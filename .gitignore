@@ -33,6 +33,12 @@ connectors-smoke-report.json
 !deploy/.env.staging.example
 .wrangler/
 
-# internal business material, never committed (see .gitattributes for tracked internal docs)
+# internal planning and business material: kept locally, never committed
+/TASKS.md
+/PLAN.md
+/docs/DEMO.md
+/docs/DEMO-*.md
+/docs/b2b-validation.md
+/docs/pr-4-review.md
 /*.pdf
 /internal/

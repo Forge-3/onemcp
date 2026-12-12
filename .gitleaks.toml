@@ -1,4 +1,4 @@
-# Secret scanning (scripts/export-public.sh and CI). Default gitleaks rules, minus test fixtures and
+# Secret scanning (CI). Default gitleaks rules, minus test fixtures and
 # example env files whose values are dummies or empty.
 [extend]
 useDefault = true
