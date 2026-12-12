@@ -88,3 +88,12 @@
 {"query":"sprawdź numer VAT UE kontrahenta","expected":["vies.vat.check"],"lang":"pl"}
 {"query":"is this EU VAT number valid","expected":["vies.vat.check"],"lang":"en"}
 {"query":"find the FIGI or ISIN of a stock ticker","expected":["openfigi.instrument.map"],"lang":"en"}
+{"query":"decode this VIN number","expected":["nhtsa.vin.decode"],"lang":"en"}
+{"query":"odczytaj numer VIN samochodu","expected":["nhtsa.vin.decode"],"lang":"pl"}
+{"query":"safety recalls for Volkswagen ID.4 2022","expected":["nhtsa.recalls.by_vehicle","nhtsa.recalls.campaign"],"lang":"en"}
+{"query":"akcje serwisowe dla modelu samochodu","expected":["nhtsa.recalls.by_vehicle","nhtsa.recalls.campaign"],"lang":"pl"}
+{"query":"skargi właścicieli pojazdu na usterki","expected":["nhtsa.complaints.by_vehicle"],"lang":"pl"}
+{"query":"all models of a car brand in 2024","expected":["nhtsa.models.list"],"lang":"en"}
+{"query":"czy rachunek kontrahenta jest na białej liście VAT","expected":["mf_vat.account.check","mf_vat.subject.by_nip"],"lang":"pl"}
+{"query":"check supplier bank account on Polish VAT whitelist","expected":["mf_vat.account.check","mf_vat.subject.by_nip"],"lang":"en"}
+{"query":"status VAT firmy po NIP","expected":["mf_vat.subject.by_nip","vies.vat.check"],"lang":"pl"}

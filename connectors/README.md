@@ -30,6 +30,8 @@ Jeden katalog = jeden provider: `manifest.yaml` + `README.md` (generowany: `pnpm
 | `ecb_data`          | EBC Data Portal (SDMX)           | nie                    | 1            |
 | `vies`              | VIES (walidacja VAT UE)          | nie                    | 1            |
 | `openfigi`          | OpenFIGI (identyfikatory)        | nie                    | 1            |
+| `nhtsa`             | NHTSA (VIN, akcje serwisowe)     | nie                    | 5            |
+| `mf_vat`            | Biała lista podatników VAT (MF)  | nie                    | 2            |
 
 Polecenia (z roota repo):
 

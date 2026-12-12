@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: nhtsa
+  name: NHTSA (US vehicle safety)
+  homepage: https://www.nhtsa.gov
+  trust_tier: verified
+  description: US National Highway Traffic Safety Administration, VIN decoding, vehicle models, safety recalls and owner complaints. Read-only.
+
+adapter: http-manifest
+
+base_url: https://api.nhtsa.gov
+egress:
+  allow_hosts: [api.nhtsa.gov, vpic.nhtsa.dot.gov]
+
+defaults:
+  timeout_ms: 10000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 2 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://www.nhtsa.gov/nhtsa-datasets-and-apis
+  notes: 'Dane publiczne rządu USA, bez klucza i opłat. Skargi właścicieli to tekst wpisany przez ludzi (untrusted), bez danych osobowych poza częściowym VIN.'
+
+capabilities:
+  - id: nhtsa.vin.decode
+    title: Decode a VIN
+    summary: Decode a vehicle identification number (VIN) into make, model, year, body, engine, fuel type, plant and drive type.
+    tags: [vehicle, car, vin, decode, automotive, make, model, engine, fuel, ev]
+    base_url: https://vpic.nhtsa.dot.gov/api
+    request:
+      method: GET
+      path: /vehicles/DecodeVinValues/{{args.vin}}
+      query: { format: json, modelyear: '{{args.model_year}}' }
+    input_schema:
+      type: object
+      required: [vin]
+      properties:
+        vin:
+          {
+            type: string,
+            pattern: '^[A-HJ-NPR-Za-hj-npr-z0-9*]{8,17}$',
+            description: "17-character VIN (partial VIN allowed), e.g. '5YJ3E1EA2KF317000'",
+          }
+        model_year: { type: integer, minimum: 1981, maximum: 2030 }
+    response:
+      select: '$.Results[0]'
+      output_hint: '{ Make, Model, ModelYear, BodyClass, FuelTypePrimary, ElectrificationLevel, EngineHP, DriveType, PlantCountry, Manufacturer, ErrorText }'
+    cache_ttl_s: 86400
+    examples:
+      - { vin: '5YJ3E1EA2KF317000' }
+
+  - id: nhtsa.models.list
+    title: Vehicle models of a make
+    summary: List the vehicle models of a car make (brand) for a given model year, e.g. all 2024 BMW models.
+    tags: [vehicle, car, models, make, brand, automotive, lineup]
+    base_url: https://vpic.nhtsa.dot.gov/api
+    request:
+      method: GET
+      path: /vehicles/GetModelsForMakeYear/make/{{args.make}}/modelyear/{{args.model_year}}
+      query: { format: json }
+    input_schema:
+      type: object
+      required: [make, model_year]
+      properties:
+        make: { type: string, description: "Make (brand), e.g. 'volkswagen', 'bmw'" }
+        model_year: { type: integer, minimum: 1981, maximum: 2030 }
+    response:
+      select: '$.Results'
+      output_hint: '[{ Make_Name, Model_ID, Model_Name }]'
+    cache_ttl_s: 86400
+    examples:
+      - { make: bmw, model_year: 2024 }
+
+  - id: nhtsa.recalls.by_vehicle
+    title: Safety recalls of a vehicle
+    summary: Safety recall campaigns for a vehicle make, model and model year (component, defect, consequence, remedy, units affected).
+    tags: [vehicle, car, recall, safety, defect, campaign, automotive, quality, ev, battery]
+    request:
+      method: GET
+      path: /recalls/recallsByVehicle
+      query: { make: '{{args.make}}', model: '{{args.model}}', modelYear: '{{args.model_year}}' }
+    input_schema:
+      type: object
+      required: [make, model, model_year]
+      properties:
+        make: { type: string, description: "Make, e.g. 'volkswagen'" }
+        model: { type: string, description: "Model as NHTSA names it, e.g. 'id.4', 'model 3'" }
+        model_year: { type: integer, minimum: 1949, maximum: 2030 }
+    response:
+      select: '$.results'
+      output_hint: '[{ NHTSACampaignNumber, ReportReceivedDate, Component, Summary, Consequence, Remedy, overTheAirUpdate }]'
+    examples:
+      - { make: volkswagen, model: id.4, model_year: 2022 }
+
+  - id: nhtsa.recalls.campaign
+    title: Recall campaign details
+    summary: Details of one NHTSA safety recall campaign by its campaign number, including number of units affected.
+    tags: [vehicle, recall, campaign, safety, defect, automotive]
+    request:
+      method: GET
+      path: /recalls/campaignNumber
+      query: { campaignNumber: '{{args.campaign_number}}' }
+    input_schema:
+      type: object
+      required: [campaign_number]
+      properties:
+        campaign_number:
+          {
+            type: string,
+            pattern: '^\d{2}[A-Za-z]\d{6}$',
+            description: "NHTSA campaign number, e.g. '22V764000'",
+          }
+    response:
+      select: '$.results'
+      output_hint: '[{ Manufacturer, NHTSACampaignNumber, PotentialNumberofUnitsAffected, Component, Summary, Consequence, Remedy }]'
+    examples:
+      - { campaign_number: '22V764000' }
+
+  - id: nhtsa.complaints.by_vehicle
+    title: Owner complaints of a vehicle
+    summary: Owner safety complaints filed with NHTSA for a vehicle make, model and model year (component, crash, fire, description).
+    tags: [vehicle, car, complaints, safety, defect, failure, owners, automotive, quality, warranty]
+    request:
+      method: GET
+      path: /complaints/complaintsByVehicle
+      query: { make: '{{args.make}}', model: '{{args.model}}', modelYear: '{{args.model_year}}' }
+    input_schema:
+      type: object
+      required: [make, model, model_year]
+      properties:
+        make: { type: string, description: "Make, e.g. 'tesla'" }
+        model: { type: string, description: "Model, e.g. 'model 3'" }
+        model_year: { type: integer, minimum: 1949, maximum: 2030 }
+    response:
+      select: '$.results'
+      output_hint: '[{ odiNumber, dateComplaintFiled, components, crash, fire, numberOfInjuries, summary }]'
+    examples:
+      - { make: volkswagen, model: id.4, model_year: 2022 }

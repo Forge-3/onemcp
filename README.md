@@ -15,7 +15,7 @@ Instead of loading every tool schema of every MCP server into the model's contex
 ## Features
 
 - **MCP gateway** (`/mcp`, Streamable HTTP): `onemcp_search`, `onemcp_describe`, `onemcp_call`, `onemcp_balance`. Gateway overhead is about 7 ms p95 per paid call and search is about 3 ms p95 (`pnpm bench`).
-- **Catalog**: 26 declarative connectors (CoinGecko, Etherscan, Ethereum and Solana RPC, NBP, ECB, Open-Meteo, GLEIF, KRS, VIES, World Bank, Wikipedia, DefiLlama and more). Hybrid full-text and vector search in English and Polish, with a recall@5 ≥ 0.9 gate in CI.
+- **Catalog**: 28 declarative connectors with 82 capabilities: markets and FX (CoinGecko, Binance, Kraken, NBP, ECB), on-chain data (Etherscan, Ethereum and Solana RPC), company registries and KYC (KRS, GLEIF, VIES, the Polish VAT whitelist), vehicle safety (NHTSA), macro data (World Bank, US Treasury) and more; full list in [connectors/README.md](connectors/README.md). Hybrid full-text and vector search in English and Polish, with a recall@5 ≥ 0.9 gate in CI.
 - **No-code connectors**: a YAML manifest, plus importers for OpenAPI, HAR recordings and external MCP servers (tool definitions pinned by hash). Connector Studio adds human review and a legal checklist.
 - **Security**: SSRF guard with DNS pinning, Postgres row-level security, API keys stored as HMAC with a pepper, BYOK with envelope encryption (local KMS or Vault Transit), allow/deny policies, scopes, rate limiting, a hash-chained audit log, OAuth 2.1 (PKCE, DCR) for MCP clients and TOTP MFA for operators.
 - **Billing**: append-only double-entry ledger, Redis reservations (Lua) with an outbox, Stripe Checkout and webhooks (refunds, disputes), postpaid invoices, spend limits and margin reports.

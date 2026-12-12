@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../packages/connector-sdk/schema/connector-manifest.schema.json
+schema: onemcp/connector@1
+provider:
+  slug: mf_vat
+  name: Biała lista podatników VAT (MF)
+  homepage: https://www.podatki.gov.pl/wykaz-podatnikow-vat-wyszukiwarka
+  trust_tier: verified
+  description: Polish Ministry of Finance VAT taxpayer whitelist, VAT status and registered bank accounts of a company by NIP. Read-only.
+
+adapter: http-manifest
+
+base_url: https://wl-api.mf.gov.pl/api
+egress:
+  allow_hosts: [wl-api.mf.gov.pl]
+
+defaults:
+  timeout_ms: 8000
+  cache_ttl_s: 3600
+  rate_limit: { rps: 2 }
+
+pricing:
+  currency: USD
+  upstream_per_call_micros: 0
+  markup_bps: 0
+  platform_fee_micros: 100
+
+legal:
+  resale_approved: false
+  tos_url: https://wl-api.mf.gov.pl
+  notes: 'Publiczny wykaz MF (art. 96b ustawy o VAT), bez klucza. Limit MF dla wyszukiwania (search) to kilka-kilkanaście zapytań dziennie na IP, sprawdzenie rachunku (check) ma limit znacznie wyższy. Wykaz zawiera dane osób prowadzących JDG, stosować RODO.'
+
+capabilities:
+  - id: mf_vat.account.check
+    title: Check bank account on VAT whitelist
+    summary: Check whether a bank account (NRB/IBAN) is registered for a Polish company (NIP) on the Ministry of Finance VAT whitelist on a date.
+    tags: [vat, whitelist, bank, account, nip, poland, tax, payment, invoice, supplier, kyc, fraud]
+    request:
+      method: GET
+      path: /check/nip/{{args.nip}}/bank-account/{{args.account}}
+      query: { date: '{{args.date}}' }
+    input_schema:
+      type: object
+      required: [nip, account, date]
+      properties:
+        nip: { type: string, pattern: '^\d{10}$', description: '10-digit Polish NIP, digits only' }
+        account:
+          {
+            type: string,
+            pattern: '^\d{26}$',
+            description: '26-digit Polish account number (NRB), digits only',
+          }
+        date:
+          {
+            type: string,
+            pattern: '^\d{4}-\d{2}-\d{2}$',
+            description: 'Check date, YYYY-MM-DD (today or past)',
+          }
+    response:
+      select: '$.result'
+      output_hint: '{ accountAssigned: "TAK" | "NIE", requestId, requestDateTime }'
+    cache_ttl_s: 3600
+    examples:
+      - { nip: '9451988142', account: '61109010140000071219812874', date: '2026-12-01' }
+
+  - id: mf_vat.subject.by_nip
+    title: VAT status and accounts by NIP
+    summary: VAT status (active, exempt, not registered), name, address, KRS, REGON and registered bank accounts of a Polish company by NIP.
+    tags: [vat, whitelist, nip, company, poland, tax, status, bank, accounts, supplier, kyc]
+    request:
+      method: GET
+      path: /search/nip/{{args.nip}}
+      query: { date: '{{args.date}}' }
+    input_schema:
+      type: object
+      required: [nip, date]
+      properties:
+        nip: { type: string, pattern: '^\d{10}$', description: '10-digit Polish NIP, digits only' }
+        date:
+          {
+            type: string,
+            pattern: '^\d{4}-\d{2}-\d{2}$',
+            description: 'Date, YYYY-MM-DD (today or past)',
+          }
+    response:
+      select: '$.result.subject'
+      output_hint: '{ name, nip, statusVat, regon, krs, workingAddress, accountNumbers: [string], registrationLegalDate }'
+    cache_ttl_s: 21600
+    examples:
+      - { nip: '9451988142', date: '2026-12-01' }
