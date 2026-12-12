@@ -1,31 +1,44 @@
-# SECURITY, onemcp
+# Security policy
 
-## Zgłaszanie podatności
+## Reporting a vulnerability
 
-Nie zgłaszaj podatności w publicznych issues. Napisz na **`<TODO: adres security, np. security@forge-3.com>`** (temat: `[onemcp] …`). Potwierdzamy odbiór w ciągu 2 dni roboczych, a wstępną ocenę przekazujemy w ciągu 7 dni. Prosimy o skoordynowane ujawnienie (90 dni).
+**Do not report vulnerabilities in public issues, discussions or pull requests.**
 
-## Model bezpieczeństwa (skrót)
+Email **contact@forge-3.com** with the subject `[onemcp security] <short summary>`, or use GitHub's private vulnerability reporting ("Report a vulnerability" on the Security tab) if it is enabled for this repository. Please include:
 
-onemcp stoi pomiędzy agentami AI, pieniędzmi klientów i zewnętrznymi źródłami danych. Zakładamy, że **każda z tych trzech stron może być wrogo nastawiona**. Pełny model zagrożeń: [docs/threat-model.md](docs/threat-model.md).
+- the affected component (`apps/gateway`, `apps/api`, a connector manifest and so on) and the version or commit,
+- steps to reproduce or a proof of concept,
+- the impact as you understand it.
 
-| Obszar                    | Kontrole                                                                                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Uwierzytelnianie          | klucze API trzymane jako HMAC-SHA256 z pepperem, pokazywane raz, z rotacją i wygasaniem; OAuth 2.1 (PKCE) zgodny ze specyfikacją autoryzacji MCP; SSO (F9)    |
-| Autoryzacja               | scopes per capability, polityki allow/deny per org, role w org                                                                                                |
-| Izolacja tenantów         | Postgres RLS oraz filtry w serwisach; test e2e izolacji w CI                                                                                                  |
-| Sekrety                   | ENV tylko w dev; w prod KMS/Vault; envelope encryption dla BYOK i kluczy platformowych; `pino.redact`                                                         |
-| Egress (SSRF)             | `SafeHttpClient`: blokada prywatnych, link-local i metadata IP po rozwiązaniu DNS i przy redirectach, allowlista hostów per manifest, limity czasu i rozmiaru |
-| Prompt injection          | odpowiedzi upstream w kopercie `untrusted`, review opisów capabilities, pinning hashy definicji narzędzi upstream MCP                                         |
-| Łańcuch dostaw konektorów | manifesty deklaratywne (bez kodu), review człowieka przed publikacją, niemutowalne wersje z `manifestHash`                                                    |
-| Pieniądze                 | ledger podwójnego zapisu, append-only, idempotencja, rezerwacje, rekoncyliacja, weryfikacja podpisów webhooków Stripe                                         |
-| Audyt                     | append-only log z łańcuchem hashy, eksport do SIEM (F9)                                                                                                       |
-| Transport                 | wyłącznie TLS 1.2+ (prod), HSTS, mTLS opcjonalnie dla enterprise                                                                                              |
-| Dostępność                | rate limiting per org, klucz i capability, circuit breakery, limity rozmiaru                                                                                  |
-| Zależności                | lockfile, `pnpm audit` w CI, Renovate, obrazy distroless (F9)                                                                                                 |
+We acknowledge reports within 2 business days and send an initial assessment within 7 days. We ask for coordinated disclosure: please give us 90 days, or until a fix is released, before publishing details. We credit reporters in the release notes unless you ask us not to.
 
-## Cele zgodności (roadmapa)
+### Scope
 
-- OWASP ASVS L2 (F9)
-- RODO: dane w UE, DPA, minimalizacja logów
-- DORA / NIS2 / komunikat chmurowy KNF: dokumentacja dla klientów regulowanych (F9)
-- SOC 2 Type I, potem Type II (po F9)
+In scope: the code in this repository, including the gateway, control plane, dashboard, connector SDK, CLI, published connector manifests and deployment files in `deploy/`.
+
+Out of scope: third-party upstream APIs that connectors call, findings that need a compromised host or a malicious operator account, and denial of service by volume alone.
+
+Never test against hosted onemcp instances you do not own. Run the stack locally (see the [README](README.md)).
+
+## Supported versions
+
+onemcp is pre-1.0. Security fixes land on `main` only.
+
+## Security model (summary)
+
+onemcp sits between AI agents, customers' money and external data sources. We assume that **any of these three parties may be hostile**. The full threat model, in Polish, is in [docs/threat-model.md](docs/threat-model.md), with an OWASP ASVS L2 self-assessment in [docs/asvs-l2.md](docs/asvs-l2.md).
+
+| Area                   | Controls                                                                                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication         | API keys stored as HMAC-SHA256 with a pepper, shown once, with rotation and expiry; OAuth 2.1 (PKCE) per the MCP authorization spec; TOTP MFA         |
+| Authorization          | per-capability scopes, per-org allow/deny policies, org roles                                                                                         |
+| Tenant isolation       | Postgres row-level security plus service-level filters; e2e isolation tests in CI                                                                     |
+| Secrets                | environment variables in development only; KMS (Vault Transit) in production; envelope encryption for BYOK; `pino.redact`                             |
+| Egress (SSRF)          | `SafeHttpClient` blocks private, link-local and metadata IPs after DNS resolution and on redirects; per-manifest host allowlist; time and size limits |
+| Prompt injection       | upstream responses wrapped in an `untrusted` envelope, review of capability descriptions, hash pinning of upstream MCP tool definitions               |
+| Connector supply chain | declarative manifests (no code), human review before publishing, immutable versions with `manifestHash`                                               |
+| Money                  | append-only double-entry ledger, idempotency, reservations, reconciliation, Stripe webhook signature verification                                     |
+| Audit                  | append-only, hash-chained audit log                                                                                                                   |
+| Transport              | TLS 1.2+ only in production, HSTS                                                                                                                     |
+| Availability           | rate limiting per org, key and capability; circuit breakers; size limits                                                                              |
+| Dependencies           | lockfile, `pnpm audit` in CI, Dependabot                                                                                                              |

@@ -32,3 +32,7 @@ deploy/backups/
 connectors-smoke-report.json
 !deploy/.env.staging.example
 .wrangler/
+
+# internal business material, never committed (see .gitattributes for tracked internal docs)
+/*.pdf
+/internal/

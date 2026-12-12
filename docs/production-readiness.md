@@ -40,15 +40,15 @@ Nie ma tu potwierdzenia, że którekolwiek z tych działań zostało wykonane po
 
 - SSO SAML/OIDC i SCIM (pozostała część OMCP-904).
 - Helm, distroless i pełny tryb air-gapped (OMCP-905).
-- Polityki i zatwierdzanie akcji zapisujących, budżety per zespół/agent i pozostałe funkcje F14 są zależne od bramek B0/B1 w TASKS.md; nie traktujemy ich jako dostarczonych.
+- Polityki i zatwierdzanie akcji zapisujących, budżety per zespół/agent i pozostałe funkcje F14 nie są zaplanowane do wydania; nie traktujemy ich jako dostarczonych.
 - WebAuthn, obsługa SMTP bounce i adaptery AWS/GCP KMS nie są dostarczone.
 
 ## Decyzja o uruchomieniu
 
 Kod nadaje się do dalszej weryfikacji na kontrolowanym środowisku pilota. Uruchomienie dla klientów regulowanych albo zobowiązanie do SLA wymaga odbioru warunków z powyższej tabeli. Repo nie jest dowodem przejścia security review klienta ani zgodności prawnej.
 
-Procedury wdrożenia i odtworzenia: [deploy.md](deploy.md). MFA i reset awaryjny: [mfa.md](mfa.md). Zagrożenia: [threat-model.md](threat-model.md). Samoocena: [asvs-l2.md](asvs-l2.md). Zadania i bramki: [TASKS.md](../TASKS.md).
+Procedury wdrożenia i odtworzenia: [deploy.md](deploy.md). MFA i reset awaryjny: [mfa.md](mfa.md). Zagrożenia: [threat-model.md](threat-model.md). Samoocena: [asvs-l2.md](asvs-l2.md).
 
 ## Materiały do następnych kroków
 
-Staging: [konfiguracja i protokół odbioru](staging.md). Walidacja rynku: [kandydaci, rozmowy i oferta pilota](b2b-validation.md). Oba procesy pozostają nieodebrane; same materiały nie potwierdzają wdrożenia ani popytu.
+Staging: [konfiguracja i protokół odbioru](staging.md). Proces pozostaje nieodebrany; same materiały nie potwierdzają wdrożenia.

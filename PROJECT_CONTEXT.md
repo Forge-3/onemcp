@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT, onemcp
 
-> Dokument „dlaczego i dla kogo”. Techniczne „jak” jest w [ARCHITECTURE.md](ARCHITECTURE.md), kolejność prac w [PLAN.md](PLAN.md), bieżące zadania w [TASKS.md](TASKS.md).
+> Dokument „dlaczego i dla kogo”. Techniczne „jak” jest w [ARCHITECTURE.md](ARCHITECTURE.md), zasady pracy w [AGENTS.md](AGENTS.md).
 
 ## 1. Jednym zdaniem
 

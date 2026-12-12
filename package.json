@@ -3,6 +3,15 @@
   "private": true,
   "type": "module",
   "description": "onemcp, search engine and unified billing layer for AI tools (MCP, APIs, websites)",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "homepage": "https://onemcp.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Forge-3/onemcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Forge-3/onemcp/issues"
+  },
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",

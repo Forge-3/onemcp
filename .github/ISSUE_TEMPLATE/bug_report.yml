@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste API keys, `.env` contents or customer data. For security issues, follow SECURITY.md instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. pnpm demo
+        2. onemcp_call coingecko.price.simple …
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: apps/gateway, apps/api, apps/web, connector <name>, packages/cli …
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Commit or version, OS, Node.js version, how you run it (pnpm demo, Docker Compose, deploy/).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant log lines with secrets removed.
+      render: text

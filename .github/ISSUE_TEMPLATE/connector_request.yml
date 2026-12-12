@@ -1,0 +1,32 @@
+name: Connector request
+description: Ask for a new data source in the catalog.
+labels: [connector]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Name and URL of the API, MCP server or registry.
+    validations:
+      required: true
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Capabilities
+      description: Which operations an agent needs, for example "latest price by ticker".
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Access
+      options:
+        - Public, no key
+        - Free key
+        - Paid key
+        - Unknown
+  - type: input
+    id: terms
+    attributes:
+      label: Terms of use
+      description: Link to the provider's terms. Sources whose terms forbid this use cannot be added.
