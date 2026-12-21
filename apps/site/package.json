@@ -20,7 +20,7 @@
   "devDependencies": {
     "node-html-markdown": "^1.3.0",
     "node-html-parser": "^6.1.13",
-    "wrangler": "^4.151.0",
+    "wrangler": "^4.176.0",
     "yaml": "^2.8.0"
   }
 }
