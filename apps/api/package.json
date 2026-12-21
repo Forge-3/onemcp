@@ -14,7 +14,7 @@
     "kms:rewrap": "node dist/cli/kms-rewrap.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.128.0",
+    "@anthropic-ai/sdk": "^1.23.0",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
