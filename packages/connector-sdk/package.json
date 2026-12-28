@@ -31,13 +31,13 @@
     "calibrate": "node dist/cli/main.js calibrate"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@onemcp/db": "workspace:*",
     "@onemcp/shared": "workspace:*",
     "ajv": "^8.17.0",
     "ajv-formats": "^3.0.1",
     "commander": "^15.1.0",
-    "ioredis": "^6.1.1",
+    "ioredis": "^6.2.0",
     "undici": "^8.14.1",
     "yaml": "^2.8.0",
     "zod": "^4.6.7"
